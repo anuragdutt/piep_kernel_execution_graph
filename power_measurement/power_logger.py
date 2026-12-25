@@ -29,6 +29,7 @@ Columns
   gpu<i>_energy_j                GPU energy since the start of this file, from the GPU's own counter (0.1 s updates).
                                  Energy of a phase = first row of the next phase minus first row of the phase.
   gpu<i>_util_pct, _mem_util_pct, _mem_used_mib, _sm_clock_mhz, _mem_clock_mhz, _temp_c (as nvidia-smi)
+  cpu_energy_j                   CPU package energy since the start of this file, from the CPU's own counter (cpu_energy.py)
   cpu_util_pct, cpu_clock_mhz, ram_used_mib, ram_used_pct      whole server; the clock is the mean over all CPUs
 """
 import argparse
@@ -46,6 +47,9 @@ from pathlib import Path
 import psutil
 import pynvml as nvml
 import serial
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cpu_energy import CpuEnergy
 
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_PORT = "/dev/ttyUSB0"
@@ -171,6 +175,7 @@ class PowerLogger:
             self.meter.start()
             self.meter.wait_for_reading()
             self.gpus = Gpus()
+            self.cpu_energy = CpuEnergy()
         except BaseException:
             self.meter.close()
             raise
@@ -194,6 +199,7 @@ class PowerLogger:
         self._file.close()
         self.meter.close()
         self.gpus.close()
+        self.cpu_energy.close()
         if exc_type is None:
             self.check()
 
@@ -243,6 +249,7 @@ class PowerLogger:
             wall_energy_wh="" if stale or watt_hours is None else watt_hours,
             meter_reading=number, meter_age_s=round(max(0.0, now - arrived), 3))
         row.update(self.gpus.sample())
+        row["cpu_energy_j"] = round(self.cpu_energy.joules(), 3)
         row.update(sample_cpu())
         return row
 
