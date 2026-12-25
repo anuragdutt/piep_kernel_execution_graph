@@ -74,3 +74,6 @@ Thumbs.db
 *.tmp
 *.bak
 *.orig
+
+# Power logs written by power_measurement/power_logger.py
+/data/
