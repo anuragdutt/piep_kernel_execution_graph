@@ -11,7 +11,7 @@
 
 Every row names its run folder, window number, start time and code commit, and the SHA-256 of its meter file.
 A window is rejected if any reading is impossible: utilization outside 0-100 %, a clock above the hardware's maximum,
-GPU and CPU power above any single wall reading, missing meter readings, or no raw file. A run is refused if it is unfinished, if its code
+GPU and CPU power above more than 3 wall readings, missing meter readings, other GPU programs, or no raw file. A run is refused if it is unfinished, if its code
 was not committed, or if it lies in piep_archive.
 """
 import argparse

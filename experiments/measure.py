@@ -130,17 +130,28 @@ class Windows:
     def _counters(self):
         return time.time(), [nvml.nvmlDeviceGetTotalEnergyConsumption(h) / 1000 for h in self.handles], self.cpu.joules()
 
+    def _other_processes(self):
+        """GPU processes that do not belong to this run. The meters cover the whole server, so they spoil a window."""
+        def ours(pid):
+            try:
+                return os.getpgid(pid) == os.getpgid(0)
+            except ProcessLookupError:
+                return True  # already gone
+        return sorted({p.pid for h in self.handles for p in nvml.nvmlDeviceGetComputeRunningProcesses(h) if not ours(p.pid)})
+
     @contextmanager
     def window(self, kind, **what):
         self.barrier()
         if self.rank == 0:
+            others = self._other_processes()
             t0, gpu0, cpu0 = self._counters()
         yield
         self.barrier()
         if self.rank == 0:
             t1, gpu1, cpu1 = self._counters()
             line = dict(kind=kind, **what, start=t0, end=t1, seconds=t1 - t0,
-                        gpu_energy_j=[b - a for a, b in zip(gpu0, gpu1)], cpu_energy_j=cpu1 - cpu0)
+                        gpu_energy_j=[b - a for a, b in zip(gpu0, gpu1)], cpu_energy_j=cpu1 - cpu0,
+                        other_gpu_processes=sorted({*others, *self._other_processes()}))
             with open(self.path, "a") as f:
                 f.write(json.dumps(line) + "\n")
 
@@ -186,7 +197,8 @@ def read_windows(folder):
         w["wall_readings"] = len(watts)
         w["wall_power_w"] = sum(watts) / len(watts) if watts else None
         w["wall_energy_j"] = w["wall_power_w"] * w["seconds"] if watts else None
-        w["wall_min_w"] = min(watts) if watts else None
+        inside = (sum(w["gpu_energy_j"]) + w["cpu_energy_j"]) / w["seconds"]  # mean power of the GPUs and the CPU
+        w["wall_readings_too_low"] = sum(p <= inside for p in watts)
         windows.append(w)
     return windows
 
@@ -196,13 +208,13 @@ def meter_problem(w):
 
     The server always draws more than its GPUs and CPU together. guppy has two power supplies, each with its own meter:
     above roughly 900 W the second supply takes over half of the load, so one meter alone then shows half of the real
-    power. The loggers add both meters; this check catches it if one is missing or on the wrong cable. Every single
-    reading is checked, because the switch can happen in the middle of a window.
+    power. The loggers add both meters; this check catches it if one is missing or on the wrong cable. When the second
+    supply switches on or off, the two meters disagree for a second or two, so up to 3 low readings are allowed.
     """
     if w["wall_readings"] < 0.9 * (w["seconds"] - 1):
         return f"only {w['wall_readings']} meter readings in {w['seconds']:.0f} s"
-    inside = (sum(w["gpu_energy_j"]) + w["cpu_energy_j"]) / w["seconds"]
-    if w["wall_min_w"] <= inside:
-        return (f"the meter showed {w['wall_min_w']:.0f} W while GPUs and CPU used {inside:.0f} W: "
-                "it does not cover the whole server")
+    if w["wall_readings_too_low"] > 3:
+        return f"{w['wall_readings_too_low']} wall readings are below the power of the GPUs and the CPU"
+    if w.get("other_gpu_processes"):
+        return f"other programs were using the GPUs: {w['other_gpu_processes']}"
     return None

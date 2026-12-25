@@ -73,4 +73,5 @@ python -m experiments.run_model --model vicuna-7b --mode tp --gpus 2    # whole-
 python -m experiments.run_modules --model vicuna-7b --gpus 2            # energy and resource use of each module
 python -m experiments.run_allreduce --model vicuna-7b --gpus 2          # AllReduce waiting and transfer times
 python -m experiments.build_dataset                                     # datasets/ from every finished run
+python -m experiments.run_all --models vicuna-7b --gpus 2               # all of the above except the comparison
 ```
