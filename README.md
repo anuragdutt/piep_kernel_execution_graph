@@ -22,8 +22,11 @@ conda activate piep-rebuild
 
 ## Power measurement
 
-Whole-server power comes from a Watts Up Pro on `/dev/ttyUSB0`, one reading per second. Your user must be in the `dialout`
-group. Only one program can read the meter at a time, so choose one logger per run. Both write a new dated file in `data/`.
+Whole-server power comes from two Watts Up Pro meters, one on each of guppy's power supply cables, one reading per second.
+**Server power is the sum of both:** above roughly 900 W the supplies share the load, and one meter alone shows half of it.
+Both meters must be connected to guppy by USB. The loggers use every `/dev/ttyUSB*` port, add the readings, and refuse to
+start unless they find two. Your user must be in the `dialout` group. Only one program can read the meters at a time, so
+choose one logger per run. Both write a new dated file in `data/`.
 
 **`wattsup_logger` (C++): whole-server power only, lowest overhead.** Use it for ground-truth energy.
 

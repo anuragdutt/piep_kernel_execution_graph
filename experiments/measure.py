@@ -58,6 +58,7 @@ class Run:
                 "host": platform.node(), "kernel": platform.release(), "python": platform.python_version(),
                 "torch": torch.__version__, "cuda": torch.version.cuda, "nccl": list(torch.cuda.nccl.version()),
                 "transformers": transformers.__version__, "driver": driver_version(),
+                "meters": {p.name: os.path.basename(os.readlink(p)) for p in Path("/dev/serial/by-id").glob("*")},
                 "nccl_environment": {k: v for k, v in os.environ.items() if k.startswith(("NCCL_", "TORCH_NCCL_"))},
                 "started": datetime.now().astimezone().isoformat(timespec="seconds")}
         (self.folder / "run.json").write_text(json.dumps(info, indent=1) + "\n")
@@ -193,9 +194,10 @@ def read_windows(folder):
 def meter_problem(w):
     """Why the wall power of this window cannot be right, or None.
 
-    The server always draws more than its GPUs and CPU together. guppy has redundant power supplies: above roughly
-    900 W the second one takes over half of the load, and a meter on only one of the two cables then shows half of the
-    real power. Every single reading is checked, because the switch can happen in the middle of a window.
+    The server always draws more than its GPUs and CPU together. guppy has two power supplies, each with its own meter:
+    above roughly 900 W the second supply takes over half of the load, so one meter alone then shows half of the real
+    power. The loggers add both meters; this check catches it if one is missing or on the wrong cable. Every single
+    reading is checked, because the switch can happen in the middle of a window.
     """
     if w["wall_readings"] < 0.9 * (w["seconds"] - 1):
         return f"only {w['wall_readings']} meter readings in {w['seconds']:.0f} s"

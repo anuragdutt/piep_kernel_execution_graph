@@ -3,8 +3,11 @@
 
 For whole-server power alone, wattsup_logger.cpp does the same job with far less load on the server.
 
-Every run writes a new file, data/power_<date>_<time>[_<label>].csv, with one row for each meter
-reading (one per second) plus one row at the moment a phase starts and one at the end.
+guppy has two power supplies with a meter on each cable. Server power is the sum of both, so the program uses every
+/dev/ttyUSB* port and refuses to start unless it finds two (--meters).
+
+Every run writes a new file, data/power_<date>_<time>[_<label>].csv, with one row each time all meters have sent a
+new reading (one per second) plus one row at the moment a phase starts and one at the end.
 
 Reading the GPUs costs power: every 0.1 s it raised guppy's idle power by about 40 W, once a second by about 2 W.
 Do not sample faster. Nothing is lost at one row per second, because the GPU energy counters are cumulative.
@@ -20,10 +23,12 @@ Do not sample faster. Nothing is lost at one row per second, because the GPU ene
 Columns
   time, unix_time_s, elapsed_s   when the row was sampled
   phase                          what was running (log, idle_before, run, idle_after, or the name given to phase())
-  wall_power_w                   latest Watts Up reading: power of everything plugged into the meter
-  wall_energy_wh                 the meter's own running energy counter (0.1 Wh steps, not reset by this program)
-  meter_reading, meter_age_s     number and age of that reading. A row written at a phase start repeats the last reading.
-                                 If no reading arrives for 3 s the wall columns are left empty.
+  wall_power_w                   whole-server power: the latest readings of all meters added up
+  wall_energy_wh                 sum of the meters' own running energy counters (0.1 Wh steps, not reset by this program)
+  meter_reading, meter_age_s     number of readings that every meter has sent, and age of the oldest one used. A row
+                                 written at a phase start repeats the last readings. If a meter is silent for 3 s the
+                                 wall columns are left empty.
+  meter<i>_power_w               each meter on its own, in the order of the ports
   gpu_power_total_w              sum of gpu<i>_power_w
   gpu<i>_power_w                 NVML power, averaged by the driver over the last second
   gpu<i>_energy_j                GPU energy since the start of this file, from the GPU's own counter (0.1 s updates).
@@ -52,7 +57,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cpu_energy import CpuEnergy
 
 REPO = Path(__file__).resolve().parent.parent
-DEFAULT_PORT = "/dev/ttyUSB0"
+METERS = 2  # guppy: one for each power supply
 METER_STALE_S = 3.0
 
 
@@ -62,12 +67,12 @@ class WattsUp(threading.Thread):
     RECORD = re.compile(rb"#d,([^;#]*);")
     START_LOGGING = b"#L,W,3,E,,1;"  # send one record per second over the serial port
 
-    def __init__(self, port=DEFAULT_PORT):
+    def __init__(self, port, new_reading=None):
         super().__init__(daemon=True)
         self.serial = serial.Serial(port, 115200, timeout=0.2, exclusive=True)  # exclusive: a second logger fails
         self.latest = None  # (reading number, monotonic arrival time, watts, watt-hours or None)
         self.error = None
-        self.new_reading = threading.Event()
+        self.new_reading = new_reading or threading.Event()  # shared by all meters of the server
         self._stop_event = threading.Event()
 
     @classmethod
@@ -112,6 +117,15 @@ class WattsUp(threading.Thread):
         if self.is_alive():
             self.join()
         self.serial.close()
+
+
+def find_ports(expected=METERS):
+    """Every USB serial port; an error unless there are exactly as many as this server has meters."""
+    ports = sorted(str(p) for p in Path("/dev").glob("ttyUSB*"))
+    if len(ports) != expected:
+        raise RuntimeError(f"found {len(ports)} meter port(s): {' '.join(ports)}, but this server needs {expected}. "
+                           "Check the USB cables, or choose the number with --meters.")
+    return ports
 
 
 class Gpus:
@@ -159,8 +173,9 @@ def sample_cpu():
 
 
 class PowerLogger:
-    def __init__(self, label="", data_dir=REPO / "data", port=DEFAULT_PORT, phase="log"):
-        self.label, self.data_dir, self.port = label, Path(data_dir), port
+    def __init__(self, label="", data_dir=REPO / "data", ports=None, phase="log", meters=METERS):
+        self.label, self.data_dir = label, Path(data_dir)
+        self.ports = [ports] if isinstance(ports, str) else ports or find_ports(meters)
         self.current_phase = phase
         self.path = None
         self.error = None
@@ -170,14 +185,19 @@ class PowerLogger:
         self._stop_event = threading.Event()
 
     def __enter__(self):
-        self.meter = WattsUp(self.port)
+        self.meters, self._new_reading = [], threading.Event()
         try:
-            self.meter.start()
-            self.meter.wait_for_reading()
+            for port in self.ports:
+                self.meters.append(WattsUp(port, self._new_reading))
+            for meter in self.meters:
+                meter.start()
+            for meter in self.meters:
+                meter.wait_for_reading()
             self.gpus = Gpus()
             self.cpu_energy = CpuEnergy()
         except BaseException:
-            self.meter.close()
+            for meter in self.meters:
+                meter.close()
             raise
         psutil.cpu_percent()  # the first call only sets the reference point
         self.data_dir.mkdir(parents=True, exist_ok=True)
@@ -185,7 +205,8 @@ class PowerLogger:
         self.path = self.data_dir / f"power_{datetime.now():%Y-%m-%d_%H-%M-%S}{label}.csv"
         self._file = open(self.path, "x", newline="", buffering=1)  # "x": never overwrite an earlier run
         self._start = time.monotonic()
-        self.meter.new_reading.clear()  # the first row below already holds this reading
+        self._new_reading.clear()  # the first row below already holds these readings
+        self._used = [meter.latest[0] for meter in self.meters]
         self._write_row(self.current_phase)
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
@@ -197,7 +218,8 @@ class PowerLogger:
         if not self.error:
             self._write_row()
         self._file.close()
-        self.meter.close()
+        for meter in self.meters:
+            meter.close()
         self.gpus.close()
         self.cpu_energy.close()
         if exc_type is None:
@@ -215,10 +237,13 @@ class PowerLogger:
 
     def _run(self):
         while not self._stop_event.is_set() and not self.error:
-            if self.meter.new_reading.wait(0.2):
-                self.meter.new_reading.clear()
+            if self._new_reading.wait(0.2):
+                self._new_reading.clear()
+            numbers = [meter.latest[0] for meter in self.meters]
+            if all(new > used for new, used in zip(numbers, self._used)):
+                self._used = numbers
                 self._write_row()
-            elif self.meter.error or time.monotonic() - self._last_row > METER_STALE_S:
+            elif any(meter.error for meter in self.meters) or time.monotonic() - self._last_row > METER_STALE_S:
                 self._write_row()
 
     def _write_row(self, new_phase=None):
@@ -237,17 +262,19 @@ class PowerLogger:
                 self.error = self.error or error
 
     def _sample(self):
-        if self.meter.error:
-            raise self.meter.error
+        for meter in self.meters:
+            if meter.error:
+                raise meter.error
         now, unix = time.monotonic(), time.time()
-        number, arrived, watts, watt_hours = self.meter.latest
-        stale = now - arrived > METER_STALE_S
+        numbers, arrivals, watts, watt_hours = zip(*(meter.latest for meter in self.meters))
+        stale = now - min(arrivals) > METER_STALE_S
         row = OrderedDict(
             time=datetime.fromtimestamp(unix).astimezone().isoformat(timespec="milliseconds"),
             unix_time_s=round(unix, 3), elapsed_s=round(now - self._start, 3), phase=self.current_phase,
-            wall_power_w="" if stale else watts,
-            wall_energy_wh="" if stale or watt_hours is None else watt_hours,
-            meter_reading=number, meter_age_s=round(max(0.0, now - arrived), 3))
+            wall_power_w="" if stale else round(sum(watts), 1),
+            wall_energy_wh="" if stale or None in watt_hours else round(sum(watt_hours), 1),
+            meter_reading=min(numbers), meter_age_s=round(max(0.0, now - min(arrivals)), 3))
+        row.update({f"meter{i}_power_w": "" if stale else w for i, w in enumerate(watts, 1)})
         row.update(self.gpus.sample())
         row["cpu_energy_j"] = round(self.cpu_energy.joules(), 3)
         row.update(sample_cpu())
@@ -292,7 +319,8 @@ def main():
     parser.add_argument("--idle-before", type=float, default=30, help="idle seconds before the command (default 30)")
     parser.add_argument("--idle-after", type=float, default=0, help="idle seconds after the command (default 0)")
     parser.add_argument("--data-dir", default=REPO / "data", help="default: data/ in this repository")
-    parser.add_argument("--port", default=DEFAULT_PORT, help=f"Watts Up serial port (default {DEFAULT_PORT})")
+    parser.add_argument("--meters", type=int, default=METERS, help=f"how many meters must be connected (default {METERS})")
+    parser.add_argument("--port", action="append", help="use this serial port; repeat it for several meters")
     parser.add_argument("command", nargs="*", help="after '--': a command to run while logging")
     args = parser.parse_args()
     if args.command and args.duration is not None:
@@ -302,7 +330,10 @@ def main():
         raise KeyboardInterrupt
 
     signal.signal(signal.SIGTERM, on_terminate)
-    log = PowerLogger(args.label, args.data_dir, args.port, "idle_before" if args.command else "log")
+    try:
+        log = PowerLogger(args.label, args.data_dir, args.port, "idle_before" if args.command else "log", args.meters)
+    except RuntimeError as error:
+        sys.exit(f"ERROR: {error}")
     process, status = None, 0
     try:
         with log:
