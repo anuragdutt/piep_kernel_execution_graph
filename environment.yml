@@ -9,10 +9,10 @@ dependencies:
   - python=3.11
   - pip
   - pip:
-      # inference (TP, PP and DP); vLLM pins the matching torch build
-      - vllm==0.10.1.1
+      # inference: our own engine on plain PyTorch; transformers is only for configs and for checking outputs
       - torch==2.7.1
       - transformers==4.55.4
+      - safetensors==0.6.2
       # power and resource measurement
       - pyserial==3.5
       - nvidia-ml-py==13.620.70
