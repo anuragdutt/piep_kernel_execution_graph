@@ -1,0 +1,26 @@
+# Conda environment for the PIE-P rebuild (guppy: 4x RTX A6000, driver 550, CUDA 12.x wheels).
+#   conda env create -f environment.yml
+#   conda activate piep-rebuild
+name: piep-rebuild
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      # inference (TP, PP and DP); vLLM pins the matching torch build
+      - vllm==0.10.1.1
+      - torch==2.7.1
+      - transformers==4.55.4
+      # power and resource measurement
+      - pyserial==3.5
+      - nvidia-ml-py==13.620.70
+      - psutil==7.2.2
+      # predictors, baselines, analysis
+      - numpy==2.2.6
+      - pandas==3.1.2
+      - scipy==1.17.1
+      - scikit-learn==1.9.1
+      - codecarbon==3.3.3
+      - matplotlib==3.11.2
