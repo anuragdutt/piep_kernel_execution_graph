@@ -1,0 +1,10 @@
+{
+ "host": "guppy",
+ "gpu": "NVIDIA RTX A6000",
+ "gpu_max_clock_mhz": 2100,
+ "gpu_max_mem_clock_mhz": 8001,
+ "cpu": "AMD EPYC 7543",
+ "cpu_max_clock_mhz": 3740,
+ "cpu_mem_clock_mhz": null,
+ "cpu_mem_clock_note": "fixed value, needs root to read (dmidecode -t memory); left empty in the datasets until it is known"
+}

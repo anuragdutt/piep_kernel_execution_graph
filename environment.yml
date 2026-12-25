@@ -13,6 +13,7 @@ dependencies:
       - torch==2.7.1
       - transformers==4.55.4
       - safetensors==0.6.2
+      - accelerate==1.10.0  # only for transformers' own tensor parallelism in experiments/compare_engines.py
       # power and resource measurement
       - pyserial==3.5
       - nvidia-ml-py==13.620.70

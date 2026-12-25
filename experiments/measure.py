@@ -10,11 +10,11 @@ Inside a window nothing is measured or logged by the process that runs the model
 read once before and once after it.
 """
 import json
+import math
 import os
 import platform
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import time
@@ -84,11 +84,18 @@ class Run:
         time.sleep(1.5)  # so that the last window's final reading is in the file
         stopped_early = self.logger.poll() is not None
         if not stopped_early:
-            self.logger.send_signal(signal.SIGINT)
-            self.logger.wait(10)
+            self.logger.terminate()  # not SIGINT: programs started in the background ignore that one
+            try:
+                self.logger.wait(10)
+            except subprocess.TimeoutExpired:
+                self.logger.kill()  # never leave the meter's port locked
+                raise
         shutil.move(next(self.folder.glob("*_wall.csv")), self.folder / "wall.csv")
         if exc_type is None and not stopped_early:
             (self.folder / "complete").touch()  # the dataset builder ignores folders without this file
+        bad = [p for p in map(meter_problem, read_windows(self.folder)) if p] if exc_type is None else []
+        if bad:
+            print(f"WARNING: wall power is unusable in {len(bad)} windows, for example: {bad[0]}", file=sys.stderr)
         if stopped_early and exc_type is None:
             raise RuntimeError("the Watts Up logger stopped during the run: " + self.logger.stderr.read())
 
@@ -143,14 +150,20 @@ class Windows:
     def repeats(self, function, seconds):
         """How often to call function() to fill `seconds`; the same number on every GPU."""
         function()  # the first call includes one-time setup
-        self.barrier()
-        start = time.perf_counter()
-        function()
-        self.barrier()
-        n = torch.tensor([max(1, -(-seconds // (time.perf_counter() - start)))], device="cuda")
-        if self.gpus > 1:
-            dist.broadcast(n, 0)
-        return int(n)
+        n = 1
+        while True:
+            self.barrier()
+            start = time.perf_counter()
+            for _ in range(n):
+                function()
+            self.barrier()
+            took = torch.tensor([time.perf_counter() - start], dtype=torch.float64, device="cuda")
+            if self.gpus > 1:
+                dist.broadcast(took, 0)
+            per_call = took.item() / n
+            if took.item() >= min(1.0, seconds):
+                return max(1, math.ceil(seconds / per_call))
+            n = max(2 * n, math.ceil(1.2 * min(1.0, seconds) / per_call))
 
 
 def read_wall(folder):
@@ -172,5 +185,22 @@ def read_windows(folder):
         w["wall_readings"] = len(watts)
         w["wall_power_w"] = sum(watts) / len(watts) if watts else None
         w["wall_energy_j"] = w["wall_power_w"] * w["seconds"] if watts else None
+        w["wall_min_w"] = min(watts) if watts else None
         windows.append(w)
     return windows
+
+
+def meter_problem(w):
+    """Why the wall power of this window cannot be right, or None.
+
+    The server always draws more than its GPUs and CPU together. guppy has redundant power supplies: above roughly
+    900 W the second one takes over half of the load, and a meter on only one of the two cables then shows half of the
+    real power. Every single reading is checked, because the switch can happen in the middle of a window.
+    """
+    if w["wall_readings"] < 0.9 * (w["seconds"] - 1):
+        return f"only {w['wall_readings']} meter readings in {w['seconds']:.0f} s"
+    inside = (sum(w["gpu_energy_j"]) + w["cpu_energy_j"]) / w["seconds"]
+    if w["wall_min_w"] <= inside:
+        return (f"the meter showed {w['wall_min_w']:.0f} W while GPUs and CPU used {inside:.0f} W: "
+                "it does not cover the whole server")
+    return None

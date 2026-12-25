@@ -6,8 +6,11 @@ Energy measurement and prediction for multi-GPU LLM inference. This is a rebuild
 | Folder | Contents |
 |---|---|
 | `docs/` | The paper |
+| `engine/` | Inference engine: plain PyTorch operations and `torch.distributed` (tensor, pipeline and data parallelism) |
+| `experiments/` | Programs that measure energy and features, and build the datasets |
 | `power_measurement/` | Power loggers |
-| `data/` | CSV files written by the loggers (not in git) |
+| `data/` | Raw measurements, one folder per run (not in git) |
+| `datasets/` | Datasets built from `data/` |
 | `piep_archive/` | Earlier kernel profiling and replay code, with its own README. Run its commands from inside `piep_archive/`. |
 
 ## Environment
@@ -43,4 +46,28 @@ Cost of each logger on guppy (EPYC 7543, 4x RTX A6000):
 | `wattsup_logger` | 0.07 ms | 1 |
 | `power_logger.py` | 17 ms | 31 |
 
-The columns are described at the top of each source file.
+The columns are described at the top of each source file. CPU package energy comes from the processor's own counter through
+`perf` (`cpu_energy.py`); that needs no root as long as `/proc/sys/kernel/perf_event_paranoid` is 0.
+
+## Engine
+
+The engine runs only the operations written in `engine/layers.py`. Transformers is used to check its outputs, not to run it.
+
+```bash
+python -m engine.check_outputs --model vicuna-7b     # same outputs as transformers on 1, 2 and 4 GPUs?
+python -m engine.check_kernels --model vicuna-7b     # every GPU kernel each module starts
+```
+
+## Experiments
+
+Run them from the repository folder, one at a time: the meter covers the whole server, so nothing else may run on it. Each
+program refuses to start while a GPU is in use, and writes a new folder in `data/`. Commit code changes first, because the
+dataset builder only accepts runs of committed code.
+
+```bash
+python -m experiments.compare_engines --model vicuna-7b                 # our engine against transformers' generate()
+python -m experiments.run_model --model vicuna-7b --mode tp --gpus 2    # whole-model energy
+python -m experiments.run_modules --model vicuna-7b --gpus 2            # energy and resource use of each module
+python -m experiments.run_allreduce --model vicuna-7b --gpus 2          # AllReduce waiting and transfer times
+python -m experiments.build_dataset                                     # datasets/ from every finished run
+```
