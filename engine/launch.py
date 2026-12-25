@@ -1,7 +1,6 @@
 """Start one process per GPU, each on its own CPU cores."""
 import datetime
 import os
-import socket
 import subprocess
 import sys
 
@@ -10,6 +9,7 @@ import torch.distributed as dist
 import torch.multiprocessing as mp
 
 CORES_PER_GPU = 8  # guppy: 32 cores for 4 GPUs
+TIMEOUT = datetime.timedelta(minutes=5)
 
 
 def _process(rank, function, gpus, port, args):
@@ -19,7 +19,9 @@ def _process(rank, function, gpus, port, args):
     os.environ.update(RANK=str(rank), LOCAL_RANK=str(rank), WORLD_SIZE=str(gpus), MASTER_ADDR="127.0.0.1",
                       MASTER_PORT=str(port))
     if gpus > 1:
-        dist.init_process_group("nccl", device_id=torch.device("cuda", rank), timeout=datetime.timedelta(minutes=5))
+        store = dist.TCPStore("127.0.0.1", port, gpus, is_master=False, timeout=TIMEOUT)
+        dist.init_process_group("nccl", store=store, rank=rank, world_size=gpus, timeout=TIMEOUT,
+                                device_id=torch.device("cuda", rank))
     try:
         function(rank, gpus, *args)
     finally:
@@ -29,10 +31,10 @@ def _process(rank, function, gpus, port, args):
 
 def launch(function, gpus, *args):
     """Run function(rank, gpus, *args) on GPUs 0..gpus-1 and wait. Raises if any of them fails."""
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    mp.spawn(_process, args=(function, gpus, port, args), nprocs=gpus, join=True)
+    # The GPU processes find each other through this store. The parent opens it on a free port and keeps it open, so no
+    # other program can take the port in between.
+    store = dist.TCPStore("127.0.0.1", 0, None, is_master=True, timeout=TIMEOUT, wait_for_workers=False)
+    mp.spawn(_process, args=(function, gpus, store.port, args), nprocs=gpus, join=True)
 
 
 def busy_gpus():
