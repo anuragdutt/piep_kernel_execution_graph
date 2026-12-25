@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Log whole-server power (Watts Up Pro) and GPU/CPU readings to one CSV file on one clock.
 
+For whole-server power alone, wattsup_logger.cpp does the same job with far less load on the server.
+
 Every run writes a new file, data/power_<date>_<time>[_<label>].csv, with one row for each meter
 reading (one per second) plus one row at the moment a phase starts and one at the end.
 
