@@ -65,7 +65,7 @@ def main():
     args = parser.parse_args()
     require_free_gpus()
     failed = 0
-    with tempfile.TemporaryDirectory(dir="/dev/shm") as folder:
+    with tempfile.TemporaryDirectory() as folder:
         launch(reference, 1, args.model, folder + "/reference")
         ref = torch.load(folder + "/reference")
         spread = ref["fp32"].std().item()
