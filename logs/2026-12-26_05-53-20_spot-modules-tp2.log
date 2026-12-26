@@ -1,0 +1,31 @@
+command   python -m experiments.run_modules --mode tp --gpus 2 --model vicuna-7b --batches 8 --lengths 128 --contexts 512 --samples 2 --warm-up none --longest-warm-up 60 --idle-seconds 3 --clock-interval 0.5 --data-dir data/spot_tests
+started   2026-12-26T05:53:20+00:00
+commit    7124f394dd7c10fd2f4bdd444a9447def7c2dac0
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 55, 29.06 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 47, 22.79 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 42, 17.17 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 48, 20.11 W, 0 MHz, 405 MHz
+
+05:53:24  writing data/spot_tests/2026-12-26_05-53-22_modules-vicuna-7b-tp2
+05:53:54  vicuna-7b tp2 batch 8 prefill embedding length 128 context 128: 2 samples of 125297 calls
+05:54:14  vicuna-7b tp2 batch 8 prefill norm length 128 context 128: 2 samples of 22144 calls
+05:54:33  vicuna-7b tp2 batch 8 prefill attention length 128 context 128: 2 samples of 6848 calls
+05:54:52  vicuna-7b tp2 batch 8 prefill mlp length 128 context 128: 2 samples of 3968 calls
+05:55:14  vicuna-7b tp2 batch 8 prefill head length 128 context 128: 2 samples of 11783 calls
+05:55:33  vicuna-7b tp2 batch 8 decode embedding length 1 context 512: 2 samples of 665907 calls
+05:55:52  vicuna-7b tp2 batch 8 decode norm length 1 context 512: 2 samples of 110080 calls
+05:56:11  vicuna-7b tp2 batch 8 decode attention length 1 context 512: 2 samples of 30496 calls
+05:56:30  vicuna-7b tp2 batch 8 decode mlp length 1 context 512: 2 samples of 24736 calls
+05:56:51  vicuna-7b tp2 batch 8 decode head length 1 context 512: 2 samples of 11784 calls
+05:56:54  finished data/spot_tests/2026-12-26_05-53-22_modules-vicuna-7b-tp2
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 74, 106.45 W, 0 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 68, 87.92 W, 480 MHz, 5000 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 17.72 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 19.86 W, 0 MHz, 405 MHz
+ended     2026-12-26T05:56:54+00:00, 214 s, exit code 0: finished
