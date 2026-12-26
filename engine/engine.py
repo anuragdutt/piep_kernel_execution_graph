@@ -133,12 +133,17 @@ class Engine:
         return self.all_gather(tokens) if self.all_gather else tokens
 
     @torch.inference_mode()
+    def prefill(self, prompt):
+        """Only the prefill: the first token [batch, 1]."""
+        return self.forward(prompt, 0)
+
+    @torch.inference_mode()
     def generate(self, prompt, new_tokens):
         """prompt [batch, length] on this GPU. Returns the generated tokens [batch, new_tokens] once the GPU is done;
         in DP, those of all GPUs."""
         batch, pos = prompt.shape
         assert pos + new_tokens - 1 <= self.max_len and batch == self.batch, "call allocate(batch) first"
-        tokens = [self.forward(prompt, 0)]  # prefill
+        tokens = [self.prefill(prompt)]
         for _ in range(new_tokens - 1):  # decode
             tokens.append(self.forward(tokens[-1], pos))
             pos += 1

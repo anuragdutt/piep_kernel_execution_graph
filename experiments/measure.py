@@ -23,6 +23,7 @@ import signal
 import subprocess
 import sys
 import time
+from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -32,6 +33,8 @@ import torch
 import torch.distributed as dist
 
 from power_measurement.cpu_energy import CpuEnergy
+
+from .settings import SAMPLE_SECONDS
 
 REPO = Path(__file__).resolve().parent.parent
 LOGGER = REPO / "power_measurement" / "wattsup_logger"
@@ -70,7 +73,7 @@ class Run:
                 "meters": {p.name: os.path.basename(os.readlink(p)) for p in Path("/dev/serial/by-id").glob("*")},
                 "nccl_environment": {k: v for k, v in os.environ.items() if k.startswith(("NCCL_", "TORCH_NCCL_"))},
                 "started": datetime.now().astimezone().isoformat(timespec="seconds")}
-        (self.folder / "run.json").write_text(json.dumps(info, indent=1) + "\n")
+        (self.folder / "run.json").write_text(json.dumps(info, indent=1, default=str) + "\n")
         program = [sys.executable, str(PYTHON_LOGGER)] if self.resources else [str(LOGGER)]
         self.logger = subprocess.Popen([*program, "--data-dir", str(self.folder), "--label", "wall"],
                                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
@@ -183,6 +186,17 @@ class Windows:
         with self.window(kind):
             time.sleep(seconds)
 
+    def note(self, kind, **what):
+        """A line without a measurement, for example a setting that does not fit in memory."""
+        if self.rank == 0:
+            self._write(dict(kind=kind, **what))
+
+    def largest_on_all(self, value):
+        value = torch.tensor([value], dtype=torch.int64, device="cuda")
+        if self.gpus > 1:
+            dist.all_reduce(value, op=dist.ReduceOp.MAX)
+        return value.item()
+
     def _same_on_all(self, value):
         """The value of GPU 0, on every GPU."""
         value = torch.tensor([value], dtype=torch.float64, device="cuda")
@@ -264,10 +278,12 @@ def integrated_energy(wall, start, end):
 def read_windows(folder):
     """The windows of a run, each with its wall power and energy added. Steady load: mean of the readings inside times
     the length. Kind "model" (whole runs, prefill and decode): integrated over the readings."""
+    if not (Path(folder) / "windows.jsonl").exists():
+        return []  # a program that measures no energy, or one that was stopped before its first window
     wall, windows = read_wall(folder), []
     for line in open(Path(folder) / "windows.jsonl"):
         w = json.loads(line)
-        if w["kind"] == "warm_up":
+        if w["kind"] in ("warm_up", "skipped"):
             windows.append(w)
             continue
         watts = [p for t, p in wall if w["start"] + 1 <= t <= w["end"]]
@@ -284,6 +300,31 @@ def read_windows(folder):
     return windows
 
 
+def good_samples(data_dir, kind, keys):
+    """{setting: number of samples in data_dir that pass the checks}, over all runs made with committed code."""
+    found = Counter()
+    for info in sorted(Path(data_dir).glob("*/run.json")):
+        if not json.loads(info.read_text())["uncommitted_changes"] and (info.parent / "windows.jsonl").exists():
+            for w in read_windows(info.parent):
+                if w["kind"] == kind and not meter_problem(w):
+                    found[tuple(w[k] for k in keys)] += 1
+    return found
+
+
+def add_common_arguments(parser, samples=True):
+    """Arguments of all measuring programs. Those without a default have not been agreed on and must be given."""
+    if samples:
+        parser.add_argument("--samples", type=int, required=True, help="samples per setting")
+    parser.add_argument("--sample-seconds", type=float, nargs=2, default=SAMPLE_SECONDS, metavar=("SHORTEST", "LONGEST"))
+    parser.add_argument("--warm-up", choices=["setting", "start", "none"], required=True,
+                        help="before every setting, once per program, or (only for spot tests) not at all")
+    parser.add_argument("--change", type=float, default=0.01, help="warm-up ends below this change of the wall power")
+    parser.add_argument("--stretch", type=float, default=30, help="seconds over which the warm-up averages the wall power")
+    parser.add_argument("--longest-warm-up", type=float, required=True, help="seconds after which a warm-up gives up")
+    parser.add_argument("--idle-seconds", type=float, required=True, help="length of the two idle measurements")
+    parser.add_argument("--data-dir", type=Path, required=True)
+
+
 def meter_problem(w):
     """Why the wall power of this window cannot be right, or None.
 
@@ -293,7 +334,7 @@ def meter_problem(w):
     supply switches on or off, the two meters disagree for a second or two, so in long windows up to 3 low readings are
     allowed, and at most one in ten. In a sample of 5 to 6 s that means none.
     """
-    if w["kind"] == "warm_up":
+    if w["kind"] in ("warm_up", "skipped"):
         return None
     expected = w["seconds"] - 1
     if w["wall_readings"] < 1 or expected - w["wall_readings"] > max(1, 0.1 * expected):

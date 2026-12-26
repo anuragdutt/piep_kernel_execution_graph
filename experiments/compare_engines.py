@@ -87,9 +87,10 @@ def main():
     parser.add_argument("--new-tokens", type=int, default=512)
     parser.add_argument("--seconds", type=float, default=30, help="minimum length of a window")
     parser.add_argument("--repeats", type=int, default=2)
+    parser.add_argument("--data-dir", required=True)
     args = parser.parse_args()
     require_free_gpus()
-    with Run(f"compare-engines_{args.model}", vars(args)) as r:
+    with Run(f"compare-engines_{args.model}", vars(args), args.data_dir, resources=False) as r:
         print("writing", r.folder, flush=True)
         Windows(r.folder).idle("idle_empty", 15)
         for gpus in args.gpus:

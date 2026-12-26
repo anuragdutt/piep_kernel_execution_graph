@@ -1,0 +1,35 @@
+command   python -m experiments.run_inside --mode tp --gpus 2 --model vicuna-7b --batches 8 --prompts 512 --new-tokens 512 --prefills 2 --decode-steps 64 --full-runs 1 --data-dir data/spot_tests
+started   2026-12-26T04:32:59+00:00
+commit    4dfe606a75f9a1bbb05fdd303b63b0b7ba7fe8cc
+changes   ['M engine/engine.py', ' M experiments/compare_engines.py', ' M experiments/measure.py', ' M experiments/run_model.py', ' M experiments/run_modules.py', ' M launchers/spot_tests.py', '?? experiments/clock_test.py', '?? experiments/run_communication.py', '?? experiments/run_inside.py', '?? experiments/workload.py', '?? launchers/collect.py', '?? tests/test_inside.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 42, 27.32 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 39, 21.70 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 39, 17.54 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 18.69 W, 0 MHz, 405 MHz
+
+04:33:02  writing data/spot_tests/2026-12-26_04-33-01_inside-vicuna-7b-tp2
+04:34:07  vicuna-7b tp2 batch 8 prompt 512: done
+04:34:10  Traceback (most recent call last):
+04:34:10    File "<frozen runpy>", line 198, in _run_module_as_main
+04:34:10    File "<frozen runpy>", line 88, in _run_code
+04:34:10    File "/home/adutt/piep_kernel_execution_graph/experiments/run_inside.py", line 219, in <module>
+04:34:10      main()
+04:34:10    File "/home/adutt/piep_kernel_execution_graph/experiments/run_inside.py", line 212, in main
+04:34:10      with Run(f"inside_{args.model}_{args.mode}{args.gpus}", vars(args), args.data_dir) as r:
+04:34:10    File "/home/adutt/piep_kernel_execution_graph/experiments/measure.py", line 110, in __exit__
+04:34:10      bad = [p for p in map(meter_problem, read_windows(self.folder)) if p] if exc_type is None else []
+04:34:10                                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+04:34:10    File "/home/adutt/piep_kernel_execution_graph/experiments/measure.py", line 282, in read_windows
+04:34:10      for line in open(Path(folder) / "windows.jsonl"):
+04:34:10                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+04:34:10  FileNotFoundError: [Errno 2] No such file or directory: 'data/spot_tests/2026-12-26_04-33-01_inside-vicuna-7b-tp2/windows.jsonl'
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 53, 89.92 W, 360 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 49, 82.56 W, 360 MHz, 5000 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 17.24 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 19.78 W, 0 MHz, 405 MHz
+ended     2026-12-26T04:34:10+00:00, 71 s, exit code 1: FAILED

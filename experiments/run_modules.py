@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""Energy and resource use of every module, run on its own with the code and tensor sizes of the full model.
+"""Energy and resource use of single modules, with the same code, weights and inputs as in a whole-model run.
 
-    python -m experiments.run_modules --model vicuna-7b --gpus 2
+    python -m experiments.run_modules --model vicuna-7b --mode tp --gpus 2 --contexts 512 1024 --samples 30 \\
+        --warm-up setting --longest-warm-up 600 --idle-seconds 30 --data-dir data/collection
 
-Each window repeats one module for at least 30 s. One pass calls it once for every block of the model, each time with
-that block's own weights and KV cache, as the full run does. Prompt processing works on 512 tokens at once; generation
-on one token, with the attention measured at three context lengths. power_logger.py records GPU, CPU and memory use.
+One setting is a module, a phase, a batch size and a length. Its samples of 5 to 6 s follow each other without a pause.
+A sample repeats the module for the blocks of the model, each with its own weights, input and KV cache. The inputs come
+from a real pass over the random prompt. Prefill: the whole prompt at once, at --lengths. Decode: one token; the
+attention is measured with --contexts tokens in the KV cache (the new one included).
 
-The module's own launch cost is part of its window: with one token the small modules are limited by how fast Python
-starts kernels, not by the GPU. build_dataset.py compares the sum of the modules with the full run.
+TP and DP: all GPUs run the module at the same time. PP: one GPU runs it while the others wait for data, as in a real
+run; the samples take the GPUs in turn.
+
+--samples takes one number for all settings, or one per module and phase: --samples mlp/decode=42 mlp/prefill=11.
+Settings that already have enough good samples in --data-dir are skipped, so the same command continues after an
+interruption and replaces rejected samples.
 """
 import argparse
 
@@ -16,83 +22,110 @@ import torch
 
 from engine.engine import Engine
 from engine.launch import launch, require_free_gpus
-from engine.models import MODELS
+from engine.models import load_config
 
-from .measure import Run, Windows
-from .run_model import fits
+from .measure import Run, Windows, add_common_arguments, good_samples
+from .settings import BATCHES, GPUS, MODES, MODULE_PREFILL_LENGTHS, PROMPTS
+from .workload import MODELS, PARTS, OneAtATime, fill_cache, module_calls, prepare, prompts, share
+
+KEYS = ("model", "mode", "gpus", "module", "phase", "batch", "length", "context")
 
 
-def passes(engine, batch, length, pos):
-    """{module: function that calls it once per block (embedding and head: once)}"""
-    c, blocks, caches = engine.config, engine.blocks, engine.caches
-    tokens = torch.randint(10, 30000, (batch, length), generator=torch.Generator().manual_seed(1)).cuda()
-    x = engine.embedding(tokens)
-    last = x[:, -1:]
-
-    def each_block(call):
-        def one_pass():
-            for block, cache in zip(blocks, caches):
-                call(block, cache)
-        return one_pass
-
-    out = {"embedding": (1, lambda: engine.embedding(tokens)),
-           "norm": (2 * len(blocks), each_block(lambda b, _: (b.norm1(x), b.norm2(x)))),
-           "attention": (len(blocks), each_block(lambda b, cache: b.attention(x, pos, cache))),
-           "mlp": (len(blocks), each_block(lambda b, _: b.mlp(x))),
-           "head": (1, lambda: engine.head(last))}
-    if engine.reduce:
-        y = torch.zeros_like(x)  # zeros: the sum stays finite however often it is repeated
-        out["allreduce"] = (2 * len(blocks), each_block(lambda b, _: (b.reduce(y), b.reduce(y))))
+def settings(args):
+    """[(batch, phase, length, context, module)]; context: tokens in the KV cache after the pass."""
+    out = []
+    for batch in args.batches:
+        for phase in args.phases:
+            for length in args.lengths if phase == "prefill" else [1]:
+                for module in args.modules:
+                    if phase == "decode" and module == "attention":
+                        out += [(batch, phase, 1, context, module) for context in args.contexts]
+                    elif phase == "decode":
+                        out.append((batch, phase, 1, min(args.contexts), module))
+                    else:
+                        out.append((batch, phase, length, length, module))
     return out
 
 
-def run(rank, gpus, args, folder):
+def run(rank, gpus, args, folder, missing):
     windows = Windows(folder, rank, gpus)
-    longest = args.prompt + args.new_tokens
-    engine = Engine(args.model, "tp", rank, gpus, max_len=longest)
-    windows.idle("idle_loaded", args.idle)
-    contexts = [args.prompt, args.prompt + args.new_tokens // 2, longest - 1]
-    with torch.inference_mode():
-        for batch in args.batches:
-            if not fits(engine, batch, longest):
-                with windows.window("skipped", model=args.model, gpus=gpus, batch=batch, reason="does not fit"):
-                    pass
-                continue
-            engine.allocate(batch)
-            plan = []
-            for phase, length, pos in [("prompt", args.prompt, 0)] + [("generation", 1, c) for c in contexts]:
-                for module, (calls, one_pass) in passes(engine, batch, length, pos).items():
-                    if module not in args.modules or (pos > args.prompt and module != "attention"):
-                        continue  # only attention depends on the context length
-                    what = dict(model=args.model, mode="tp", gpus=gpus, module=module, phase=phase, batch=batch,
-                                length=length, context=pos)
-                    plan.append((what, calls, one_pass, windows.repeats(one_pass, args.seconds)))
-            for repeat in range(args.repeats):  # all modules once, then all again: slow drift shows up between repeats
-                for what, calls, one_pass, n in plan:
-                    with windows.window("module", **what, calls=n * calls, repeat=repeat):
-                        for _ in range(n):
-                            one_pass()
+    engine = Engine(args.model, args.mode, rank, gpus, max_len=max(args.contexts + args.lengths))
+    windows.idle("idle_loaded", args.idle_seconds)
+    one_at_a_time, warm = OneAtATime(engine), False
+    for batch in args.batches:
+        todo = [(s, n) for s, n in missing if s[0] == batch]
+        if not todo:
+            continue
+        max_len = max(context for (_, _, _, context, _), _ in todo)
+        longest = max(min(max(PROMPTS), context) for (_, _, _, context, _), _ in todo)
+        what = dict(model=args.model, mode=args.mode, gpus=gpus, batch=batch)
+        if not prepare(engine, share(engine, batch), longest, max_len):
+            windows.note("skipped", **what, length=longest, context=max_len, reason="does not fit in GPU memory")
+            continue
+        prompt = prompts(engine, batch, longest)
+        tokens = fill_cache(engine, prompt, max_len)
+        for (_, phase, length, context, module), samples in todo:
+            pos = context - length
+            with torch.inference_mode():
+                calls = module_calls(engine, module, tokens[:, pos:context], pos)
+                active = [None]
+                if args.mode == "pp":
+                    active = [0] if module == "embedding" else [gpus - 1] if module == "head" else list(range(gpus))
+                count = windows.largest_on_all(len(calls))
+
+                def one_round():
+                    for call in calls:
+                        call()
+
+                def sample(number, rounds):
+                    one_at_a_time(active[number % len(active)], one_round, rounds)
+
+                rounds = windows.sample_calls(lambda: sample(0, 1), *args.sample_seconds)
+                setting = dict(what, module=module, phase=phase, length=length, context=context)
+                if args.warm_up == "setting" or args.warm_up == "start" and not warm:
+                    turn = iter(range(10**9))
+                    windows.warm_up(lambda: sample(next(turn), max(1, rounds // 5)), 1, args.change, args.stretch,
+                                    args.longest_warm_up, **setting)
+                    warm = True
+                sample(0, rounds)  # not recorded: the first meter reading of a sample still covers what ran before
+                for number in range(samples):
+                    with windows.window("module", **setting, calls=rounds * count, blocks_used=count,
+                                        active_gpu=active[number % len(active)], sample=number):
+                        sample(number, rounds)
             if rank == 0:
-                print(f"{args.model} tp{gpus} batch {batch}: done", flush=True)
+                print(f"{args.model} {args.mode}{gpus} batch {batch} {phase} {module} length {length} context {context}: "
+                      f"{samples} samples of {rounds * count} calls", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", choices=MODELS, default="vicuna-7b")
-    parser.add_argument("--gpus", type=int, default=2)
-    parser.add_argument("--batches", type=int, nargs="+", default=[8, 16, 32, 64])
-    parser.add_argument("--modules", nargs="+", default=["embedding", "norm", "attention", "mlp", "head", "allreduce"])
-    parser.add_argument("--prompt", type=int, default=512)
-    parser.add_argument("--new-tokens", type=int, default=1024, help="longest context = prompt + new tokens")
-    parser.add_argument("--seconds", type=float, default=30, help="minimum length of a window")
-    parser.add_argument("--repeats", type=int, default=5)
-    parser.add_argument("--idle", type=float, default=30)
+    parser.add_argument("--model", choices=MODELS, required=True)
+    parser.add_argument("--mode", choices=MODES, required=True)
+    parser.add_argument("--gpus", type=int, choices=GPUS, required=True)
+    parser.add_argument("--batches", type=int, nargs="+", default=BATCHES, help="total over all GPUs")
+    parser.add_argument("--lengths", type=int, nargs="+", default=MODULE_PREFILL_LENGTHS, help="prompt tokens in prefill")
+    parser.add_argument("--contexts", type=int, nargs="+", required=True, help="KV cache lengths for decode attention")
+    parser.add_argument("--phases", nargs="+", choices=["prefill", "decode"], default=["prefill", "decode"])
+    parser.add_argument("--modules", nargs="+", help="default: all compute modules of the model")
+    parser.add_argument("--samples", nargs="+", required=True, help="samples per setting")
+    add_common_arguments(parser, samples=False)
     args = parser.parse_args()
+    samples = dict(s.split("=") for s in args.samples if "=" in s)
+    if "=" not in args.samples[0]:
+        samples = dict.fromkeys((f"{m}/{p}" for m in [*PARTS, "embedding", "head"] for p in ("prefill", "decode")), args.samples[0])
+    mlp = "moe_mlp" if load_config(args.model).experts else "mlp"
+    args.modules = args.modules or ["embedding", "norm", "attention", mlp, "head"]
+    have = good_samples(args.data_dir, "module", KEYS)
+    missing = [(s, int(samples.get(f"{s[4]}/{s[1]}", 0)) - have[args.model, args.mode, args.gpus, s[4], s[1], s[0], s[2], s[3]]) for s in settings(args)]
+    missing = [(s, n) for s, n in missing if n > 0]
+    if not missing:
+        print("nothing to do: every setting has its samples")
+        return
     require_free_gpus()
-    with Run(f"modules_{args.model}_tp{args.gpus}", vars(args), resources=True) as r:
+    with Run(f"modules_{args.model}_{args.mode}{args.gpus}", vars(args), args.data_dir) as r:
         print("writing", r.folder, flush=True)
-        Windows(r.folder).idle("idle_empty", args.idle)
-        launch(run, args.gpus, args, r.folder)
+        Windows(r.folder).idle("idle_empty", args.idle_seconds)
+        launch(run, args.gpus, args, r.folder, missing)
     print("finished", r.folder)
 
 

@@ -1,0 +1,47 @@
+command   python -m experiments.run_modules --mode tp --gpus 2 --model vicuna-7b --batches 8 --lengths 128 --contexts 512 --samples 2 --warm-up none --longest-warm-up 60 --idle-seconds 3 --data-dir data/spot_tests
+started   2026-12-26T04:32:52+00:00
+commit    4dfe606a75f9a1bbb05fdd303b63b0b7ba7fe8cc
+changes   ['M engine/engine.py', ' M experiments/compare_engines.py', ' M experiments/measure.py', ' M experiments/run_model.py', ' M experiments/run_modules.py', ' M launchers/spot_tests.py', '?? experiments/clock_test.py', '?? experiments/run_communication.py', '?? experiments/run_inside.py', '?? experiments/workload.py', '?? launchers/collect.py', '?? tests/test_inside.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 52.50 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 40, 63.83 W, 0 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 40, 63.77 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 55.84 W, 0 MHz, 405 MHz
+
+04:32:54  Traceback (most recent call last):
+04:32:54    File "<frozen runpy>", line 198, in _run_module_as_main
+04:32:54    File "<frozen runpy>", line 88, in _run_code
+04:32:54    File "/home/adutt/piep_kernel_execution_graph/experiments/run_modules.py", line 133, in <module>
+04:32:54      main()
+04:32:54    File "/home/adutt/piep_kernel_execution_graph/experiments/run_modules.py", line 125, in main
+04:32:54      with Run(f"modules_{args.model}_{args.mode}{args.gpus}", vars(args), args.data_dir) as r:
+04:32:54    File "/home/adutt/piep_kernel_execution_graph/experiments/measure.py", line 76, in __enter__
+04:32:54      (self.folder / "run.json").write_text(json.dumps(info, indent=1) + "\n")
+04:32:54                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+04:32:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/json/__init__.py", line 238, in dumps
+04:32:54      **kw).encode(obj)
+04:32:54            ^^^^^^^^^^^
+04:32:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/json/encoder.py", line 202, in encode
+04:32:54      chunks = list(chunks)
+04:32:54               ^^^^^^^^^^^^
+04:32:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/json/encoder.py", line 432, in _iterencode
+04:32:54      yield from _iterencode_dict(o, _current_indent_level)
+04:32:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/json/encoder.py", line 406, in _iterencode_dict
+04:32:54      yield from chunks
+04:32:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/json/encoder.py", line 406, in _iterencode_dict
+04:32:54      yield from chunks
+04:32:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/json/encoder.py", line 439, in _iterencode
+04:32:54      o = _default(o)
+04:32:54          ^^^^^^^^^^^
+04:32:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/json/encoder.py", line 180, in default
+04:32:54      raise TypeError(f'Object of type {o.__class__.__name__} '
+04:32:54  TypeError: Object of type PosixPath is not JSON serializable
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 43, 27.26 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 40, 21.85 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 40, 17.99 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 19.15 W, 0 MHz, 405 MHz
+ended     2026-12-26T04:32:55+00:00, 3 s, exit code 1: FAILED

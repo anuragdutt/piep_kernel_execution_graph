@@ -1,0 +1,23 @@
+command   python -m experiments.run_model --mode tp --gpus 2 --model vicuna-7b --batches 8 --prompts 512 --new-tokens 512 --shortest-full-sample 5 --samples 2 --warm-up none --longest-warm-up 60 --idle-seconds 3 --data-dir data/spot_tests
+started   2026-12-26T04:38:03+00:00
+commit    4dfe606a75f9a1bbb05fdd303b63b0b7ba7fe8cc
+changes   ['M engine/engine.py', ' M experiments/compare_engines.py', ' M experiments/measure.py', ' M experiments/run_model.py', ' M experiments/run_modules.py', ' M launchers/spot_tests.py', '?? experiments/clock_test.py', '?? experiments/run_communication.py', '?? experiments/run_inside.py', '?? experiments/workload.py', '?? launchers/collect.py', '?? tests/test_inside.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 73, 108.56 W, 405 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 68, 87.81 W, 345 MHz, 5000 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 17.77 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 19.53 W, 0 MHz, 405 MHz
+
+04:38:07  writing data/spot_tests/2026-12-26_04-38-05_model-vicuna-7b-tp2
+04:39:10  vicuna-7b tp2 batch 8 prompt 512 full, 512 new tokens: 2 samples of 1 runs
+04:39:29  vicuna-7b tp2 batch 8 prompt 512 prefill, 1 new tokens: 2 samples of 13 runs
+04:39:32  finished data/spot_tests/2026-12-26_04-38-05_model-vicuna-7b-tp2
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 74, 113.08 W, 345 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 69, 91.07 W, 345 MHz, 5000 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 17.34 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 19.14 W, 0 MHz, 405 MHz
+ended     2026-12-26T04:39:32+00:00, 89 s, exit code 0: finished

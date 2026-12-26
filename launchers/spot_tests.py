@@ -4,6 +4,9 @@
     python -m launchers.spot_tests unit                                      # everything in tests/, about a minute
     python -m launchers.spot_tests unit --files tests/test_engine.py
     python -m launchers.spot_tests weights --models all --blocks 4 --full-gpus 4      # with the published weights
+    python -m launchers.spot_tests measure --model vicuna-7b                          # a few samples of everything, in
+                                                                                      # data/spot_tests
+    python -m launchers.spot_tests clocks --rounds 5 --seconds 20                     # cost of tracking the GPU clocks
 
 It goes on after a failure and lists all failures at the end.
 """
@@ -13,6 +16,29 @@ import sys
 from engine.models import MODELS
 
 from .runs import Log, stop_on_terminate
+
+
+SPOT_DATA = "data/spot_tests"
+
+
+def measure_a_little(log, args):
+    """Every measuring program with the smallest settings, 2 samples and no warm-up. Shows that they work, nothing else."""
+    failed, short = [], ["--samples", 2, "--warm-up", "none", "--longest-warm-up", 60, "--idle-seconds", 3, "--data-dir", SPOT_DATA]
+    size = {"tp": [65536, 33554432], "pp": [64, 65536, 33554432], "dp": [32768]}
+    for mode in args.modes:
+        for gpus in args.gpus:
+            where = ["--mode", mode, "--gpus", gpus]
+            steps = [("modules", "experiments.run_modules", ["--model", args.model, "--batches", 8, "--lengths", 128, "--contexts", 512, *short]),
+                     ("runs", "experiments.run_model", ["--model", args.model, "--batches", 8, "--prompts", 512, "--new-tokens", 512,
+                                                        "--shortest-full-sample", 5, *short]),
+                     ("communication", "experiments.run_communication", ["--sizes", *size[mode], "--timed", 100, *short]),
+                     ("inside", "experiments.run_inside", ["--model", args.model, "--batches", 8, "--prompts", 512, "--new-tokens", 512,
+                                                           "--prefills", 2, "--decode-steps", 64, "--full-runs", 1, "--data-dir", SPOT_DATA])]
+            for name, module, rest in steps:
+                label = f"spot {name} {mode}{gpus}"
+                if log.run(label, module, *where, *rest):
+                    failed.append(label)
+    return failed
 
 
 def main():
@@ -25,12 +51,26 @@ def main():
     weights.add_argument("--blocks", type=int, required=True, help="blocks in the exact FP32 comparison")
     weights.add_argument("--full-gpus", type=int, choices=[0, 2, 4], required=True,
                          help="GPUs for the full FP16 pass that looks for overflow; 0 skips it")
+    measure = kinds.add_parser("measure", help="a few samples with every measuring program")
+    measure.add_argument("--model", choices=MODELS, required=True)
+    measure.add_argument("--modes", nargs="+", choices=["tp", "pp", "dp"], default=["tp", "pp", "dp"])
+    measure.add_argument("--gpus", type=int, nargs="+", choices=[2, 4], default=[2, 4])
+    clocks = kinds.add_parser("clocks", help="experiments/clock_test.py")
+    clocks.add_argument("--gpus", type=int, default=2)
+    clocks.add_argument("--rounds", type=int, required=True)
+    clocks.add_argument("--seconds", type=float, required=True)
     args = parser.parse_args()
     stop_on_terminate()
     log, failed = Log(), []
     if args.kind == "unit":
         if log.run("unit tests", "pytest", "-v", "--color=no", *args.files):
             failed.append("unit tests")
+    elif args.kind == "clocks":
+        if log.run("clock test", "experiments.clock_test", "--gpus", args.gpus, "--rounds", args.rounds, "--seconds", args.seconds,
+                   "--longest-warm-up", 300, "--data-dir", SPOT_DATA):
+            failed.append("clock test")
+    elif args.kind == "measure":
+        failed += measure_a_little(log, args)
     else:
         for model in MODELS if "all" in args.models else args.models:
             if log.run(f"weights {model}", "engine.check_outputs", "--model", model, "--blocks", args.blocks,

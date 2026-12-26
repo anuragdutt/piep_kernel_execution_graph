@@ -1,0 +1,31 @@
+command   python -m experiments.run_modules --mode tp --gpus 2 --model vicuna-7b --batches 8 --lengths 128 --contexts 512 --samples 2 --warm-up none --longest-warm-up 60 --idle-seconds 3 --data-dir data/spot_tests
+started   2026-12-26T04:34:30+00:00
+commit    4dfe606a75f9a1bbb05fdd303b63b0b7ba7fe8cc
+changes   ['M engine/engine.py', ' M experiments/compare_engines.py', ' M experiments/measure.py', ' M experiments/run_model.py', ' M experiments/run_modules.py', ' M launchers/spot_tests.py', '?? experiments/clock_test.py', '?? experiments/run_communication.py', '?? experiments/run_inside.py', '?? experiments/workload.py', '?? launchers/collect.py', '?? tests/test_inside.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 48, 27.85 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 22.19 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 16.28 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 18.68 W, 0 MHz, 405 MHz
+
+04:34:33  writing data/spot_tests/2026-12-26_04-34-31_modules-vicuna-7b-tp2
+04:35:03  vicuna-7b tp2 batch 8 prefill embedding length 128 context 128: 2 samples of 125754 calls
+04:35:23  vicuna-7b tp2 batch 8 prefill norm length 128 context 128: 2 samples of 22144 calls
+04:35:42  vicuna-7b tp2 batch 8 prefill attention length 128 context 128: 2 samples of 6880 calls
+04:36:02  vicuna-7b tp2 batch 8 prefill mlp length 128 context 128: 2 samples of 4000 calls
+04:36:23  vicuna-7b tp2 batch 8 prefill head length 128 context 128: 2 samples of 11783 calls
+04:36:41  vicuna-7b tp2 batch 8 decode embedding length 1 context 512: 2 samples of 594744 calls
+04:37:01  vicuna-7b tp2 batch 8 decode norm length 1 context 512: 2 samples of 111552 calls
+04:37:20  vicuna-7b tp2 batch 8 decode attention length 1 context 512: 2 samples of 30496 calls
+04:37:39  vicuna-7b tp2 batch 8 decode mlp length 1 context 512: 2 samples of 24736 calls
+04:38:00  vicuna-7b tp2 batch 8 decode head length 1 context 512: 2 samples of 11798 calls
+04:38:02  finished data/spot_tests/2026-12-26_04-34-31_modules-vicuna-7b-tp2
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 73, 108.56 W, 450 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 69, 87.81 W, 375 MHz, 5000 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 17.77 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 19.53 W, 0 MHz, 405 MHz
+ended     2026-12-26T04:38:03+00:00, 213 s, exit code 0: finished
