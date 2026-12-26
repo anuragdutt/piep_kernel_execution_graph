@@ -1,0 +1,37 @@
+command   python -m pytest -v --color=no tests/test_measure.py
+started   2026-12-26T06:14:08+00:00
+commit    93c71c202f26009512eb4921e5d33be2e1b6f5c5
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 44 %, 54, 84.62 W, 1920 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 46, 66.77 W, 420 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 62.40 W, 450 MHz, 810 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 55.42 W, 420 MHz, 810 MHz
+
+06:14:14  ============================= test session starts ==============================
+06:14:14  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+06:14:14  cachedir: .pytest_cache
+06:14:14  rootdir: /home/adutt/piep_kernel_execution_graph
+06:14:14  collecting ... collected 10 items
+06:14:14  
+06:14:14  tests/test_measure.py::test_steady_load PASSED                           [ 10%]
+06:14:14  tests/test_measure.py::test_first_second_belongs_to_what_ran_before PASSED [ 20%]
+06:14:14  tests/test_measure.py::test_changing_power_is_integrated PASSED          [ 30%]
+06:14:14  tests/test_measure.py::test_bad_windows_are_rejected[change0-meter readings] PASSED [ 40%]
+06:14:14  tests/test_measure.py::test_bad_windows_are_rejected[change1-below the power] PASSED [ 50%]
+06:14:14  tests/test_measure.py::test_bad_windows_are_rejected[change2-below the power] PASSED [ 60%]
+06:14:14  tests/test_measure.py::test_bad_windows_are_rejected[change3-other programs] PASSED [ 70%]
+06:14:14  tests/test_measure.py::test_warm_up_rule PASSED                          [ 80%]
+06:14:14  tests/test_measure.py::test_half_written_line_is_skipped PASSED          [ 90%]
+06:14:14  tests/test_measure.py::test_starting_a_sample_does_not_count_as_calls PASSED [100%]
+06:14:14  
+06:14:14  ============================== 10 passed in 0.03s ==============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 726 MiB, 5 %, 52, 69.64 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 27.34 W, 210 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 22.46 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 23.59 W, 210 MHz, 405 MHz
+ended     2026-12-26T06:14:15+00:00, 7 s, exit code 0: finished

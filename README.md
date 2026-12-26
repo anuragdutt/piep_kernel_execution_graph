@@ -70,6 +70,7 @@ python -m launchers.spot_tests unit                                          # a
 python -m launchers.spot_tests weights --models all --blocks 4 --full-gpus 4 # all 12 models against transformers
 python -m launchers.spot_tests measure --model vicuna-7b                     # a few samples with every measuring program
 python -m launchers.spot_tests clocks --rounds 5 --seconds 20                # what tracking the GPU clocks costs
+python -m launchers.spot_tests content --rounds 3 --seconds 6                # AllReduce power on zeros and on real numbers
 python -m launchers.catalog                                                  # rebuild catalog/ and graphs/
 python -m launchers.collect --help                                           # the full data collection; --dry-run shows the plan
 python -m launchers.predictors --help                                        # datasets, then training and testing

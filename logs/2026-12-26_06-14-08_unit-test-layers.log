@@ -1,0 +1,36 @@
+command   python -m pytest -v --color=no tests/test_layers.py
+started   2026-12-26T06:14:08+00:00
+commit    93c71c202f26009512eb4921e5d33be2e1b6f5c5
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 44 %, 54, 84.62 W, 1920 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 46, 66.77 W, 420 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 62.40 W, 450 MHz, 810 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 55.42 W, 420 MHz, 810 MHz
+
+06:14:14  ============================= test session starts ==============================
+06:14:14  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+06:14:14  cachedir: .pytest_cache
+06:14:14  rootdir: /home/adutt/piep_kernel_execution_graph
+06:14:14  collecting ... collected 9 items
+06:14:14  
+06:14:15  tests/test_layers.py::test_modules_match_transformers[llama-dtype0-math-2e-05] PASSED [ 11%]
+06:14:15  tests/test_layers.py::test_modules_match_transformers[llama-dtype1-flash-0.02] PASSED [ 22%]
+06:14:15  tests/test_layers.py::test_modules_match_transformers[mistral-dtype0-math-2e-05] PASSED [ 33%]
+06:14:15  tests/test_layers.py::test_modules_match_transformers[mistral-dtype1-flash-0.02] PASSED [ 44%]
+06:14:15  tests/test_layers.py::test_modules_match_transformers[mixtral-dtype0-math-2e-05] PASSED [ 55%]
+06:14:15  tests/test_layers.py::test_modules_match_transformers[mixtral-dtype1-flash-0.02] PASSED [ 66%]
+06:14:15  tests/test_layers.py::test_modules_match_transformers[qwen3-dtype0-math-2e-05] PASSED [ 77%]
+06:14:15  tests/test_layers.py::test_modules_match_transformers[qwen3-dtype1-flash-0.02] PASSED [ 88%]
+06:14:15  tests/test_layers.py::test_moe_when_all_tokens_pick_the_same_experts PASSED [100%]
+06:14:15  
+06:14:15  ============================== 9 passed in 1.18s ===============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 1015 MiB, 4 %, 52, 83.75 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 26.45 W, 210 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 21.76 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 23.17 W, 210 MHz, 405 MHz
+ended     2026-12-26T06:14:17+00:00, 8 s, exit code 0: finished

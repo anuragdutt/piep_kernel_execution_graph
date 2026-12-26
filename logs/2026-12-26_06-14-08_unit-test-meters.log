@@ -1,0 +1,44 @@
+command   python -m pytest -v --color=no tests/test_meters.py
+started   2026-12-26T06:14:08+00:00
+commit    93c71c202f26009512eb4921e5d33be2e1b6f5c5
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 44 %, 54, 84.62 W, 1920 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 46, 66.77 W, 420 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 62.40 W, 450 MHz, 810 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 55.42 W, 420 MHz, 810 MHz
+
+06:14:14  ============================= test session starts ==============================
+06:14:14  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+06:14:14  cachedir: .pytest_cache
+06:14:14  rootdir: /home/adutt/piep_kernel_execution_graph
+06:14:14  collecting ... collected 17 items
+06:14:14  
+06:14:19  tests/test_meters.py::test_sum_of_both_meters[cpp] PASSED                [  5%]
+06:14:26  tests/test_meters.py::test_sum_of_both_meters[python] PASSED             [ 11%]
+06:14:35  tests/test_meters.py::test_one_meter_falls_silent[cpp] PASSED            [ 17%]
+06:14:45  tests/test_meters.py::test_one_meter_falls_silent[python] PASSED         [ 23%]
+06:14:52  tests/test_meters.py::test_sleeping_meter_is_switched_on[cpp] PASSED     [ 29%]
+06:14:59  tests/test_meters.py::test_sleeping_meter_is_switched_on[python] PASSED  [ 35%]
+06:15:02  tests/test_meters.py::test_unplugged_meter_ends_the_run[cpp] PASSED      [ 41%]
+06:15:07  tests/test_meters.py::test_unplugged_meter_ends_the_run[python] PASSED   [ 47%]
+06:15:07  tests/test_meters.py::test_missing_meter[cpp] PASSED                     [ 52%]
+06:15:08  tests/test_meters.py::test_missing_meter[python] PASSED                  [ 58%]
+06:15:16  tests/test_meters.py::test_meter_that_never_answers[cpp] PASSED          [ 64%]
+06:15:25  tests/test_meters.py::test_meter_that_never_answers[python] PASSED       [ 70%]
+06:15:29  tests/test_meters.py::test_damaged_records[cpp] PASSED                   [ 76%]
+06:15:35  tests/test_meters.py::test_damaged_records[python] PASSED                [ 82%]
+06:15:37  tests/test_meters.py::test_second_logger_cannot_take_the_port[cpp] PASSED [ 88%]
+06:15:40  tests/test_meters.py::test_second_logger_cannot_take_the_port[python] PASSED [ 94%]
+06:15:44  tests/test_meters.py::test_gpu_clocks_in_their_own_file PASSED           [100%]
+06:15:44  
+06:15:44  ======================== 17 passed in 89.62s (0:01:29) =========================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 40, 27.53 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 21.54 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 16.09 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 18.11 W, 0 MHz, 405 MHz
+ended     2026-12-26T06:15:45+00:00, 97 s, exit code 0: finished
