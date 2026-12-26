@@ -1,0 +1,23 @@
+command   python -m experiments.content_test --gpus 2 --sizes 65536 33554432 --rounds 3 --seconds 6.0 --data-dir data/spot_tests
+started   2026-12-26T06:07:25+00:00
+commit    0b0f5a513497b5fd4e1601ece1b560559c03e1c6
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 37, 26.38 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 20.88 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 16.16 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 18.83 W, 0 MHz, 405 MHz
+
+06:08:48  2 GPUs,     65536 bytes, zeros    wall   459.1 +-  1.2 W   GPUs   225.7 +-  0.9 W      37.6 +-  0.1 us
+06:08:48  2 GPUs,     65536 bytes, numbers  wall   463.8 +-  2.6 W   GPUs   231.8 +-  3.2 W      37.5 +-  0.2 us
+06:08:48  2 GPUs,  33554432 bytes, zeros    wall   561.4 +-  4.2 W   GPUs   298.2 +-  3.7 W    1785.2 +-  0.8 us
+06:08:48  2 GPUs,  33554432 bytes, numbers  wall   579.7 +-  3.6 W   GPUs   315.3 +-  2.2 W    1784.9 +-  0.5 us
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 52, 93.05 W, 420 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 46, 81.53 W, 435 MHz, 5000 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 21.56 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 23.17 W, 0 MHz, 405 MHz
+ended     2026-12-26T06:08:49+00:00, 84 s, exit code 0: finished

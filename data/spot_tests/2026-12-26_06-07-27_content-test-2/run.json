@@ -1,51 +1,30 @@
 {
- "label": "2026-12-26_05-37-03_communication-tp2",
+ "label": "2026-12-26_06-07-27_content-test-2",
  "command": [
-  "/home/adutt/piep_kernel_execution_graph/experiments/run_communication.py",
-  "--mode",
-  "tp",
+  "/home/adutt/piep_kernel_execution_graph/experiments/content_test.py",
   "--gpus",
   "2",
   "--sizes",
   "65536",
   "33554432",
-  "--timed",
-  "100",
-  "--samples",
-  "2",
-  "--warm-up",
-  "none",
-  "--longest-warm-up",
-  "60",
-  "--idle-seconds",
+  "--rounds",
   "3",
-  "--clock-interval",
-  "0.5",
+  "--seconds",
+  "6.0",
   "--data-dir",
   "data/spot_tests"
  ],
  "settings": {
-  "mode": "tp",
   "gpus": 2,
   "sizes": [
    65536,
    33554432
   ],
-  "timed": 100,
-  "samples": 2,
-  "sample_seconds": [
-   5,
-   6
-  ],
-  "warm_up": "none",
-  "change": 0.01,
-  "stretch": 30,
-  "longest_warm_up": 60.0,
-  "idle_seconds": 3.0,
-  "clock_interval": 0.5,
+  "rounds": 3,
+  "seconds": 6.0,
   "data_dir": "data/spot_tests"
  },
- "commit": "9ae2f8b98e07390f72f625655fe90d1316658504",
+ "commit": "0b0f5a513497b5fd4e1601ece1b560559c03e1c6",
  "uncommitted_changes": [],
  "host": "guppy.fsl.cs.sunysb.edu",
  "kernel": "6.8.0-163-generic",
@@ -64,5 +43,5 @@
   "usb-FTDI_FT232R_USB_UART_A600438N-if00-port0": "ttyUSB0"
  },
  "nccl_environment": {},
- "started": "2026-12-26T05:37:04+00:00"
+ "started": "2026-12-26T06:07:28+00:00"
 }

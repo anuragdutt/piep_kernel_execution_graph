@@ -158,3 +158,11 @@ def recordings_after_a_while(rank, gpus):
             reduce(big)
         torch.cuda.synchronize()
     assert counts == [(100, 100)] * 4, counts
+
+
+def repeated_allreduce(rank, gpus):
+    from experiments.run_communication import operation
+    call, _ = operation("allreduce", rank, gpus, 65536, None)
+    for _ in range(100):
+        x = call()
+        assert torch.isfinite(x).all() and (x != 0).float().mean() > 0.95

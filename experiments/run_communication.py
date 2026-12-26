@@ -39,12 +39,28 @@ def catalog_sizes(operations):
         return [(r["operation"], r["phase"], int(r["message_bytes"])) for r in csv.DictReader(f) if r["operation"] in operations]
 
 
+def repeated_allreduce(gpus, size, device, dtype):
+    """AllReduce of real numbers. Zeros would never overflow, but they draw up to 3 % less power (content_test.py). Every
+    call multiplies the numbers by up to the number of GPUs, so they start small and are set back before they overflow."""
+    reduce, first = AllReduce(), (torch.randn(size // 2, device=device).clamp(-5, 5) / 2**12).to(dtype)
+    x, most, done = first.clone(), 24 // (gpus.bit_length() - 1), 0
+
+    def call():
+        nonlocal done
+        if done == most:
+            x.copy_(first)
+            done = 0
+        done += 1
+        reduce(x)
+        return x
+    return call
+
+
 def operation(name, rank, gpus, size, hop, dtype=DTYPE):
     """(function that does one transfer, GPUs that take part). `hop`: the GPU that sends, for a transfer in PP."""
     device = torch.device("cuda", rank)
     if name == "allreduce":
-        reduce, x = AllReduce(), torch.zeros(size // 2, device=device, dtype=dtype)  # zeros: the sum stays finite
-        return lambda: reduce(x), list(range(gpus))
+        return repeated_allreduce(gpus, size, device, dtype), list(range(gpus))
     if name == "allgather":
         gather, tokens = AllGather(gpus), torch.randint(0, 30000, (size // 8 // gpus, 1), device=device)
         return lambda: gather(tokens), list(range(gpus))

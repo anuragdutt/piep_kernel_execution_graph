@@ -97,3 +97,8 @@ def test_allreduce_is_a_ring_and_moves_the_bytes_of_eq_2(tmp_path):
 
 def test_the_profiler_loses_no_transfer_in_a_long_program():
     launch(workers.recordings_after_a_while, 2)
+
+
+@pytest.mark.parametrize("gpus", [2, 4])
+def test_repeated_allreduce_never_overflows(gpus):
+    launch(workers.repeated_allreduce, gpus)

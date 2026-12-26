@@ -85,3 +85,5 @@ started,label,result,seconds,exit_code,commit,uncommitted_changes,command,log,la
 2026-12-26T06:05:05+00:00,unit test_predict,finished,11.6,0,cd1a392,M launchers/spot_tests.py,python -m pytest -v --color=no tests/test_predict.py,2026-12-26_06-05-04_unit-test-predict.log,736139
 2026-12-26T06:05:05+00:00,unit test_runs,finished,13.8,0,cd1a392,M launchers/spot_tests.py,python -m pytest -v --color=no tests/test_runs.py,2026-12-26_06-05-05_unit-test-runs.log,736139
 2026-12-26T06:05:06+00:00,unit test_train,finished,65.1,0,cd1a392,M launchers/spot_tests.py,python -m pytest -v --color=no tests/test_train.py,2026-12-26_06-05-06_unit-test-train.log,736139
+2026-12-26T06:07:25+00:00,content test 2,finished,83.6,0,0b0f5a5,,python -m experiments.content_test --gpus 2 --sizes 65536 33554432 --rounds 3 --seconds 6.0 --data-dir data/spot_tests,2026-12-26_06-07-25_content-test-2.log,741860
+2026-12-26T06:08:49+00:00,content test 4,finished,83.2,0,0b0f5a5,,python -m experiments.content_test --gpus 4 --sizes 65536 33554432 --rounds 3 --seconds 6.0 --data-dir data/spot_tests,2026-12-26_06-08-49_content-test-4.log,741860
