@@ -38,8 +38,11 @@ def git(*args):
 
 
 def code_state():
-    """Commit of the code, and whether files differ from it. Dataset rows are only built from committed code."""
-    return {"commit": git("rev-parse", "HEAD"), "uncommitted_changes": git("status", "--porcelain").splitlines()}
+    """Commit of the code, and whether files differ from it. Dataset rows are only built from committed code.
+    Measurements, logs and other output are not code: they change while a run is going on."""
+    output = [f":(exclude){folder}" for folder in ("data", "logs", "datasets", "results")]
+    return {"commit": git("rev-parse", "HEAD"),
+            "uncommitted_changes": git("status", "--porcelain", "--", ".", *output).splitlines()}
 
 
 class Run:

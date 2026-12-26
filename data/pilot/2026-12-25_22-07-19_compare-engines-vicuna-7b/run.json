@@ -1,0 +1,57 @@
+{
+ "label": "2026-12-25_22-07-19_compare-engines-vicuna-7b",
+ "command": [
+  "/home/adutt/piep_kernel_execution_graph/experiments/compare_engines.py",
+  "--model",
+  "vicuna-7b",
+  "--gpus",
+  "2",
+  "--batches",
+  "8",
+  "32"
+ ],
+ "settings": {
+  "model": "vicuna-7b",
+  "engines": [
+   "ours",
+   "transformers"
+  ],
+  "gpus": [
+   2
+  ],
+  "batches": [
+   8,
+   32
+  ],
+  "new_tokens": 512,
+  "seconds": 30,
+  "repeats": 2
+ },
+ "commit": "c01e497af27b0ef649d5f7d1a0a8d8cdf04ef480",
+ "uncommitted_changes": [
+  "M README.md",
+  " M environment.yml",
+  " M experiments/measure.py",
+  "?? experiments/breakdown.py",
+  "?? experiments/build_dataset.py",
+  "?? experiments/features.py",
+  "?? experiments/machine.json",
+  "?? experiments/run_allreduce.py",
+  "?? experiments/run_model.py",
+  "?? experiments/run_modules.py"
+ ],
+ "host": "guppy.fsl.cs.sunysb.edu",
+ "kernel": "6.8.0-163-generic",
+ "python": "3.11.18",
+ "torch": "2.7.1+cu126",
+ "cuda": "12.6",
+ "nccl": [
+  2,
+  26,
+  2
+ ],
+ "transformers": "4.55.4",
+ "driver": "550.163.01",
+ "nccl_environment": {},
+ "started": "2026-12-25T22:07:20+00:00"
+}

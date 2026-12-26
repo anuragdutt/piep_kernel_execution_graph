@@ -1,0 +1,52 @@
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:05<00:15,  5.01s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:09<00:09,  4.99s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:14<00:04,  4.97s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:15<00:00,  3.43s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:15<00:00,  4.00s/it]
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 102.99it/s]
+mistral-8b: logits spread 3.13; transformers torch.bfloat16 differs from its own FP32 by 8.20e-03 of that, same next token in 97%
+  tp2 fp32 difference 1.92e-06 (limit 1.0e-03), same next token 100%  ok
+  tp2 own  difference 7.94e-03 (limit 1.2e-02), same next token 96%  ok
+  dp4 fp32 difference 2.06e-06 (limit 1.0e-03), same next token 100%  ok
+  dp4 own  difference 9.49e-03 (limit 1.2e-02), same next token 97%  ok
+all passed
+writing /home/adutt/piep_kernel_execution_graph/data/2026-12-25_21-50-28_compare-engines-vicuna-7b
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 49.76it/s]
+W1225 22:06:54.860000 585278 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 595562 via signal SIGTERM
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/adutt/piep_kernel_execution_graph/experiments/compare_engines.py", line 121, in <module>
+    main()
+  File "/home/adutt/piep_kernel_execution_graph/experiments/compare_engines.py", line 97, in main
+    launch(run, gpus, args.model, engine, args.batches, args.new_tokens, args.seconds, args.repeats, r.folder)
+  File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 37, in launch
+    mp.spawn(_process, args=(function, gpus, store.port, args), nprocs=gpus, join=True)
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 340, in spawn
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 296, in start_processes
+    while not context.join():
+              ^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 215, in join
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+torch.multiprocessing.spawn.ProcessRaisedException: 
+
+-- Process 1 terminated with the following error:
+Traceback (most recent call last):
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 90, in _wrap
+    fn(i, *args)
+  File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 26, in _process
+    function(rank, gpus, *args)
+  File "/home/adutt/piep_kernel_execution_graph/experiments/compare_engines.py", line 63, in run
+    else Transformers(model, rank, gpus))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/experiments/compare_engines.py", line 28, in __init__
+    self.hf = AutoModelForCausalLM.from_pretrained(snapshot(model), torch_dtype=load_config(model).dtype,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/transformers/models/auto/auto_factory.py", line 600, in from_pretrained
+    return model_class.from_pretrained(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/transformers/modeling_utils.py", line 317, in _wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/transformers/modeling_utils.py", line 4797, in from_pretrained
+    raise ValueError(
+ValueError: Using a `device_map`, `tp_plan`, `torch.device` context manager or setting `torch.set_default_device(device)` requires `accelerate`. You can install it with `pip install accelerate`
+

@@ -1,0 +1,97 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:42<00:42, 42.08s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:58<00:00, 26.86s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:58<00:00, 29.14s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 55.49it/s]
+vicuna-7b: logits spread 2.02; transformers torch.float16 differs from its own FP32 by 1.59e-03 of that, same next token in 100%
+  tp1 fp32 difference 2.06e-06 (limit 1.0e-03), same next token 100%  ok
+  tp1 own  difference 1.45e-03 (limit 2.4e-03), same next token 100%  ok
+  tp2 fp32 difference 2.10e-06 (limit 1.0e-03), same next token 100%  ok
+  tp2 own  difference 1.50e-03 (limit 2.4e-03), same next token 100%  ok
+  tp4 fp32 difference 2.15e-06 (limit 1.0e-03), same next token 100%  ok
+  tp4 own  difference 1.56e-03 (limit 2.4e-03), same next token 99%  ok
+  pp2 fp32 difference 2.06e-06 (limit 1.0e-03), same next token 100%  ok
+  pp2 own  difference 1.45e-03 (limit 2.4e-03), same next token 100%  ok
+  pp4 fp32 difference 2.06e-06 (limit 1.0e-03), same next token 100%  ok
+  pp4 own  difference 1.45e-03 (limit 2.4e-03), same next token 100%  ok
+  dp2 fp32 difference 2.27e-06 (limit 1.0e-03), same next token 100%  ok
+  dp2 own  difference 1.41e-03 (limit 2.4e-03), same next token 100%  ok
+  dp4 fp32 difference 2.59e-06 (limit 1.0e-03), same next token 100%  ok
+  dp4 own  difference 1.45e-03 (limit 2.4e-03), same next token 100%  ok
+all passed
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:21<01:26, 21.56s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:44<01:07, 22.42s/it]Loading checkpoint shards:  60%|██████    | 3/5 [01:06<00:44, 22.14s/it]Loading checkpoint shards:  80%|████████  | 4/5 [01:24<00:20, 20.56s/it]Loading checkpoint shards: 100%|██████████| 5/5 [01:31<00:00, 15.71s/it]Loading checkpoint shards: 100%|██████████| 5/5 [01:31<00:00, 18.33s/it]
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 96.47it/s]
+qwen-8b: logits spread 1.59; transformers torch.bfloat16 differs from its own FP32 by 1.09e-02 of that, same next token in 97%
+  tp1 fp32 difference 1.86e-06 (limit 1.0e-03), same next token 100%  ok
+  tp1 own  difference 1.15e-02 (limit 1.6e-02), same next token 96%  ok
+  tp2 fp32 difference 1.82e-06 (limit 1.0e-03), same next token 100%  ok
+  tp2 own  difference 1.16e-02 (limit 1.6e-02), same next token 97%  ok
+  tp4 fp32 difference 1.81e-06 (limit 1.0e-03), same next token 100%  ok
+  tp4 own  difference 1.33e-02 (limit 1.6e-02), same next token 97%  ok
+  pp2 fp32 difference 1.86e-06 (limit 1.0e-03), same next token 100%  ok
+  pp2 own  difference 1.15e-02 (limit 1.6e-02), same next token 96%  ok
+  pp4 fp32 difference 1.86e-06 (limit 1.0e-03), same next token 100%  ok
+  pp4 own  difference 1.15e-02 (limit 1.6e-02), same next token 96%  ok
+  dp2 fp32 difference 1.83e-06 (limit 1.0e-03), same next token 100%  ok
+  dp2 own  difference 1.14e-02 (limit 1.6e-02), same next token 96%  ok
+  dp4 fp32 difference 1.85e-06 (limit 1.0e-03), same next token 100%  ok
+  dp4 own  difference 1.20e-02 (limit 1.6e-02), same next token 96%  ok
+all passed
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:27<01:21, 27.19s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:54<00:54, 27.30s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [01:22<00:27, 27.53s/it]Loading checkpoint shards: 100%|██████████| 4/4 [01:28<00:00, 19.13s/it]Loading checkpoint shards: 100%|██████████| 4/4 [01:28<00:00, 22.15s/it]
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 100.31it/s]
+mistral-8b: logits spread 3.13; transformers torch.bfloat16 differs from its own FP32 by 8.20e-03 of that, same next token in 97%
+  tp1 fp32 difference 1.82e-06 (limit 1.0e-03), same next token 100%  ok
+  tp1 own  difference 8.05e-03 (limit 1.2e-02), same next token 98%  ok
+  tp2 fp32 difference 1.92e-06 (limit 1.0e-03), same next token 100%  ok
+  tp2 own  difference 7.94e-03 (limit 1.2e-02), same next token 96%  ok
+  tp4 fp32 difference 1.84e-06 (limit 1.0e-03), same next token 100%  ok
+  tp4 own  difference 8.02e-03 (limit 1.2e-02), same next token 100%  ok
+  pp2 fp32 difference 1.82e-06 (limit 1.0e-03), same next token 100%  ok
+  pp2 own  difference 8.05e-03 (limit 1.2e-02), same next token 98%  ok
+  pp4 fp32 difference 1.82e-06 (limit 1.0e-03), same next token 100%  ok
+  pp4 own  difference 8.05e-03 (limit 1.2e-02), same next token 98%  ok
+  dp2 fp32 difference 1.93e-06 (limit 1.0e-03), same next token 100%  ok
+  dp2 own  difference 8.41e-03 (limit 1.2e-02), same next token 98%  ok
+W1225 21:46:25.537000 578934 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 583401 via signal SIGTERM
+W1225 21:46:25.538000 578934 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 583402 via signal SIGTERM
+W1225 21:46:25.539000 578934 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 583403 via signal SIGTERM
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/adutt/piep_kernel_execution_graph/engine/check_outputs.py", line 97, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/check_outputs.py", line 81, in main
+    launch(ours, gpus, args.model, mode, precision, path)
+  File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 35, in launch
+    mp.spawn(_process, args=(function, gpus, port, args), nprocs=gpus, join=True)
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 340, in spawn
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 296, in start_processes
+    while not context.join():
+              ^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 215, in join
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+torch.multiprocessing.spawn.ProcessRaisedException: 
+
+-- Process 0 terminated with the following error:
+Traceback (most recent call last):
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 90, in _wrap
+    fn(i, *args)
+  File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 22, in _process
+    dist.init_process_group("nccl", device_id=torch.device("cuda", rank), timeout=datetime.timedelta(minutes=5))
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 95, in wrapper
+    func_return = func(*args, **kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 1710, in init_process_group
+    store, rank, world_size = next(rendezvous_iterator)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/distributed/rendezvous.py", line 278, in _env_rendezvous_handler
+    store = _create_c10d_store(
+            ^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/distributed/rendezvous.py", line 198, in _create_c10d_store
+    return TCPStore(
+           ^^^^^^^^^
+torch.distributed.DistNetworkError: The server socket has failed to listen on any local network address. port: 34007, useIpv6: false, code: -98, name: EADDRINUSE, message: address already in use
+

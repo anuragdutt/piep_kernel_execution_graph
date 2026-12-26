@@ -1,0 +1,5 @@
+run,window,kind,reason
+2026-12-25_21-50-28_compare-engines-vicuna-7b,,,complete is missing
+2026-12-25_22-07-19_compare-engines-vicuna-7b,,,the code was not committed: M README.md;  M environment.yml;  M experiments/measure.py; ?? experiments/breakdown.py; ?? experiments/build_dataset.py; ?? experiments/features.py; ?? experiments/machine.json; ?? experiments/run_allreduce.py; ?? experiments/run_model.py; ?? experiments/run_modules.py
+2026-12-26_00-58-12_modules-vicuna-7b-tp2,212,skipped,does not fit
+2026-12-26_02-45-51_allreduce-vicuna-7b-tp2,,,complete is missing

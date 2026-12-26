@@ -47,9 +47,6 @@ bloom_shapes*.jsonl
 .ipynb_checkpoints
 *.ipynb
 
-# Logs
-*.log
-
 # HuggingFace cache
 .cache/
 huggingface/
@@ -74,9 +71,6 @@ Thumbs.db
 *.tmp
 *.bak
 *.orig
-
-# Power logs written by power_measurement/power_logger.py
-/data/
 
 # Compiled from power_measurement/wattsup_logger.cpp
 /power_measurement/wattsup_logger
