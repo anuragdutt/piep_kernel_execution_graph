@@ -7,7 +7,7 @@
 Both read the same 96 random tokens. Transformers gets all of it at once; the engine gets the first 64 tokens as the
 prompt and the rest one at a time through its KV cache. Two comparisons, over the logits of the last 33 positions:
   FP32   the same arithmetic without rounding noise: the logits must agree to 0.1 % of their spread.
-  own    the model's published format and the attention kernel used in the experiments: the distance to the FP32
+  own    FP16 and the attention kernel used in the experiments: the distance to the FP32
          reference may be at most 1.5 times that of transformers in the same format.
 """
 import argparse
@@ -19,7 +19,7 @@ import torch
 
 from .engine import Engine
 from .launch import launch, require_free_gpus
-from .models import MODELS, load_config, snapshot
+from .models import DTYPE, MODELS, load_config, snapshot
 
 BATCH, PROMPT, TOTAL = 4, 64, 96
 
@@ -30,10 +30,10 @@ def tokens_for(model):
 
 
 def reference(rank, gpus, model, path):
-    """Logits from transformers, FP32 and published format."""
+    """Logits from transformers, FP32 and FP16."""
     from transformers import AutoModelForCausalLM
     out, tokens = {}, tokens_for(model).cuda()
-    for name, dtype, attention in (("fp32", torch.float32, "eager"), ("own", load_config(model).dtype, "sdpa")):
+    for name, dtype, attention in (("fp32", torch.float32, "eager"), ("own", DTYPE, "sdpa")):
         hf = AutoModelForCausalLM.from_pretrained(snapshot(model), torch_dtype=dtype, attn_implementation=attention)
         hf = hf.cuda().eval()
         with torch.inference_mode():
@@ -72,7 +72,7 @@ def main():
         error = lambda x: (x - ref["fp32"]).abs().mean().item() / spread
         same = lambda x: (x.argmax(-1) == ref["fp32"].argmax(-1)).float().mean().item()
         noise = error(ref["own"])
-        print(f"{args.model}: logits spread {spread:.2f}; transformers {load_config(args.model).dtype} differs from its own "
+        print(f"{args.model}: logits spread {spread:.2f}; transformers {DTYPE} differs from its own "
               f"FP32 by {noise:.2e} of that, same next token in {same(ref['own']):.0%}")
         for setup in args.setups:
             mode, gpus = setup[:2], int(setup[2:])

@@ -14,7 +14,7 @@ import torch
 import torch.distributed as dist
 
 from .layers import MLP, AllReduce, Attention, Embedding, Head, KVCache, RMSNorm, Rotary
-from .models import Weights, load_config
+from .models import DTYPE, Weights, load_config
 
 
 class Block:
@@ -47,7 +47,7 @@ class Engine:
         use_attention_kernel(attention_kernel)
         self.config = c = load_config(model)
         self.model, self.mode, self.rank, self.gpus, self.max_len = model, mode, rank, gpus, max_len
-        self.device, self.dtype = torch.device("cuda", rank), dtype or c.dtype
+        self.device, self.dtype = torch.device("cuda", rank), dtype or DTYPE
         self.n_blocks = blocks or c.blocks
         part = (rank, gpus) if mode == "tp" else (0, 1)
         split = part[1]

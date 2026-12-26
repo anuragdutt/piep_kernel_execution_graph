@@ -7,6 +7,8 @@ from dataclasses import dataclass
 import torch
 from safetensors import safe_open
 
+DTYPE = torch.float16  # number format of every model, also of those published in BF16
+
 HUB = os.path.join(os.environ.get("HF_HOME", os.path.expanduser("~/.cache/huggingface")), "hub")
 
 MODELS = {
@@ -20,7 +22,9 @@ MODELS = {
 
 
 def snapshot(name):
-    """Local folder that holds the model's config and weights."""
+    """Local folder that holds the model's config and weights. `name` may also be such a folder itself (tests)."""
+    if os.path.isdir(name):
+        return name
     pattern = os.path.join(HUB, "models--" + MODELS[name].replace("/", "--"), "snapshots", "*", "config.json")
     for config in sorted(glob.glob(pattern)):
         folder = os.path.dirname(config)
@@ -43,12 +47,13 @@ class Config:
     eps: float
     rope_theta: float
     qk_norm: bool
-    dtype: torch.dtype  # the format the weights were published in
+    experts: int = 0  # mixture of experts (Mixtral): number of experts, 0 for a plain MLP
+    experts_per_token: int = 0
 
 
 def load_config(name):
     c = json.load(open(os.path.join(snapshot(name), "config.json")))
-    if c["model_type"] not in ("llama", "mistral", "qwen3"):
+    if c["model_type"] not in ("llama", "mistral", "mixtral", "qwen3"):
         raise NotImplementedError(f"{name}: model type {c['model_type']} is not built yet")
     # Anything below would change the computation, so refuse it instead of silently ignoring it.
     assert c["hidden_act"] == "silu" and not c.get("rope_scaling") and not c.get("attention_bias")
@@ -58,7 +63,7 @@ def load_config(name):
                   kv_heads=c.get("num_key_value_heads") or heads, head_dim=c.get("head_dim") or c["hidden_size"] // heads,
                   ffn=c["intermediate_size"], vocab=c["vocab_size"], eps=c["rms_norm_eps"],
                   rope_theta=float(c.get("rope_theta") or 10000.0), qk_norm=c["model_type"] == "qwen3",
-                  dtype={"float16": torch.float16, "bfloat16": torch.bfloat16}[c["torch_dtype"]])
+                  experts=c.get("num_local_experts", 0), experts_per_token=c.get("num_experts_per_tok", 0))
 
 
 class Weights:
@@ -67,7 +72,11 @@ class Weights:
     def __init__(self, name, device, dtype):
         self.folder, self.device, self.dtype, self.open_files = snapshot(name), device, dtype, {}
         index = glob.glob(self.folder + "/*.safetensors.index.json") or glob.glob(self.folder + "/*.bin.index.json")
-        self.file_of = json.load(open(index[0]))["weight_map"]
+        if index:
+            self.file_of = json.load(open(index[0]))["weight_map"]
+        else:  # a small model in a single file
+            with safe_open(self.folder + "/model.safetensors", "pt") as f:
+                self.file_of = {name: "model.safetensors" for name in f.keys()}
 
     def get(self, name, dim=None, part=(0, 1)):
         """Tensor `name`; with dim, only slice part[0] of part[1] equal slices along that dimension."""
