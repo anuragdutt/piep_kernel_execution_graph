@@ -1,0 +1,22 @@
+command   python -m experiments.make_catalog --out .
+started   2026-12-26T03:44:44+00:00
+commit    47f099cbe768b066091f664efe515e55658b5224
+changes   ['M engine/engine.py', ' M engine/models.py', ' M tests/workers.py', '?? engine/graph.py', '?? experiments/make_catalog.py', '?? experiments/settings.py', '?? launchers/catalog.py', '?? tests/test_graph.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 8667 MiB, 0 %, 50, 82.92 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 8627 MiB, 0 %, 45, 73.57 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 8667 MiB, 1 %, 44, 75.50 W, 1800 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 8627 MiB, 0 %, 40, 70.06 W, 1800 MHz, 7600 MHz
+
+03:44:55  modules.csv: 1104 rows
+03:44:55  message_sizes.csv: 71 rows
+03:44:56  graphs: 168 files
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 9567 MiB, 0 %, 50, 82.97 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 9547 MiB, 0 %, 45, 73.44 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 9567 MiB, 0 %, 44, 75.04 W, 1800 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 9547 MiB, 0 %, 40, 70.02 W, 1800 MHz, 7600 MHz
+ended     2026-12-26T03:44:57+00:00, 13 s, exit code 0: finished

@@ -1,0 +1,1105 @@
+model,family,mode,gpus,phase,module,predictor,calls_per_pass,runs_on,input,output,weights_on_one_gpu,positions
+vicuna-7b,vicuna,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,tp,2,prefill,norm,"norm, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 254 in steps of 4
+vicuna-7b,vicuna,tp,2,prefill,attention,"attention, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","qkv [6144, 4096]; out [4096, 2048]",3 to 251 in steps of 8
+vicuna-7b,vicuna,tp,2,prefill,allreduce,"allreduce, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,4 to 256 in steps of 4
+vicuna-7b,vicuna,tp,2,prefill,add,none: residual addition,64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,5 to 257 in steps of 4
+vicuna-7b,vicuna,tp,2,prefill,mlp,"mlp, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","gate_up [11008, 4096]; down [4096, 5504]",7 to 255 in steps of 8
+vicuna-7b,vicuna,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],258
+vicuna-7b,vicuna,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+vicuna-7b,vicuna,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,tp,2,decode,norm,"norm, decode",65,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 258 in steps of 4
+vicuna-7b,vicuna,tp,2,decode,attention,"attention, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","qkv [6144, 4096]; out [4096, 2048]",3 to 251 in steps of 8
+vicuna-7b,vicuna,tp,2,decode,allreduce,"allreduce, decode",64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,4 to 256 in steps of 4
+vicuna-7b,vicuna,tp,2,decode,add,none: residual addition,64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,5 to 257 in steps of 4
+vicuna-7b,vicuna,tp,2,decode,mlp,"mlp, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","gate_up [11008, 4096]; down [4096, 5504]",7 to 255 in steps of 8
+vicuna-7b,vicuna,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+vicuna-7b,vicuna,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,tp,4,prefill,norm,"norm, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 254 in steps of 4
+vicuna-7b,vicuna,tp,4,prefill,attention,"attention, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","qkv [3072, 4096]; out [4096, 1024]",3 to 251 in steps of 8
+vicuna-7b,vicuna,tp,4,prefill,allreduce,"allreduce, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,4 to 256 in steps of 4
+vicuna-7b,vicuna,tp,4,prefill,add,none: residual addition,64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,5 to 257 in steps of 4
+vicuna-7b,vicuna,tp,4,prefill,mlp,"mlp, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","gate_up [5504, 4096]; down [4096, 2752]",7 to 255 in steps of 8
+vicuna-7b,vicuna,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],258
+vicuna-7b,vicuna,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+vicuna-7b,vicuna,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,tp,4,decode,norm,"norm, decode",65,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 258 in steps of 4
+vicuna-7b,vicuna,tp,4,decode,attention,"attention, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","qkv [3072, 4096]; out [4096, 1024]",3 to 251 in steps of 8
+vicuna-7b,vicuna,tp,4,decode,allreduce,"allreduce, decode",64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,4 to 256 in steps of 4
+vicuna-7b,vicuna,tp,4,decode,add,none: residual addition,64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,5 to 257 in steps of 4
+vicuna-7b,vicuna,tp,4,decode,mlp,"mlp, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","gate_up [5504, 4096]; down [4096, 2752]",7 to 255 in steps of 8
+vicuna-7b,vicuna,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+vicuna-7b,vicuna,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,pp,2,prefill,norm,"norm, prefill",64,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 95 in steps of 3; 99 to 192 in steps of 3
+vicuna-7b,vicuna,pp,2,prefill,attention,"attention, prefill",32,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 93 in steps of 6; 100 to 190 in steps of 6
+vicuna-7b,vicuna,pp,2,prefill,add,none: residual addition,64,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]",,4 to 97 in steps of 3; 101 to 194 in steps of 3
+vicuna-7b,vicuna,pp,2,prefill,mlp,"mlp, prefill",32,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 96 in steps of 6; 103 to 193 in steps of 6
+vicuna-7b,vicuna,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 4096]","[B, L, 4096]",,98
+vicuna-7b,vicuna,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],195
+vicuna-7b,vicuna,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",196
+vicuna-7b,vicuna,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,197
+vicuna-7b,vicuna,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,pp,2,decode,norm,"norm, decode",65,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 95 in steps of 3; 99 to 195 in steps of 3
+vicuna-7b,vicuna,pp,2,decode,attention,"attention, decode",32,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 93 in steps of 6; 100 to 190 in steps of 6
+vicuna-7b,vicuna,pp,2,decode,add,none: residual addition,64,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]",,4 to 97 in steps of 3; 101 to 194 in steps of 3
+vicuna-7b,vicuna,pp,2,decode,mlp,"mlp, decode",32,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 96 in steps of 6; 103 to 193 in steps of 6
+vicuna-7b,vicuna,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 4096]","[B, 1, 4096]",,98
+vicuna-7b,vicuna,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",196
+vicuna-7b,vicuna,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,197
+vicuna-7b,vicuna,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,pp,4,prefill,norm,"norm, prefill",64,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 47 in steps of 3; 51 to 96 in steps of 3; 100 to 145 in steps of 3; 149 to 194 in steps of 3
+vicuna-7b,vicuna,pp,4,prefill,attention,"attention, prefill",32,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 45 in steps of 6; 52 to 94 in steps of 6; 101 to 143 in steps of 6; 150 to 192 in steps of 6
+vicuna-7b,vicuna,pp,4,prefill,add,none: residual addition,64,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]",,4 to 49 in steps of 3; 53 to 98 in steps of 3; 102 to 147 in steps of 3; 151 to 196 in steps of 3
+vicuna-7b,vicuna,pp,4,prefill,mlp,"mlp, prefill",32,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 48 in steps of 6; 55 to 97 in steps of 6; 104 to 146 in steps of 6; 153 to 195 in steps of 6
+vicuna-7b,vicuna,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 4096]","[B, L, 4096]",,50 to 148 in steps of 49
+vicuna-7b,vicuna,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],197
+vicuna-7b,vicuna,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",198
+vicuna-7b,vicuna,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,199
+vicuna-7b,vicuna,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,pp,4,decode,norm,"norm, decode",65,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 47 in steps of 3; 51 to 96 in steps of 3; 100 to 145 in steps of 3; 149 to 197 in steps of 3
+vicuna-7b,vicuna,pp,4,decode,attention,"attention, decode",32,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 45 in steps of 6; 52 to 94 in steps of 6; 101 to 143 in steps of 6; 150 to 192 in steps of 6
+vicuna-7b,vicuna,pp,4,decode,add,none: residual addition,64,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]",,4 to 49 in steps of 3; 53 to 98 in steps of 3; 102 to 147 in steps of 3; 151 to 196 in steps of 3
+vicuna-7b,vicuna,pp,4,decode,mlp,"mlp, decode",32,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 48 in steps of 6; 55 to 97 in steps of 6; 104 to 146 in steps of 6; 153 to 195 in steps of 6
+vicuna-7b,vicuna,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 4096]","[B, 1, 4096]",,50 to 148 in steps of 49
+vicuna-7b,vicuna,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",198
+vicuna-7b,vicuna,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,199
+vicuna-7b,vicuna,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,dp,2,prefill,norm,"norm, prefill",64,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]",weight [4096],2 to 191 in steps of 3
+vicuna-7b,vicuna,dp,2,prefill,attention,"attention, prefill",32,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+vicuna-7b,vicuna,dp,2,prefill,add,none: residual addition,64,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]",,4 to 193 in steps of 3
+vicuna-7b,vicuna,dp,2,prefill,mlp,"mlp, prefill",32,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 192 in steps of 6
+vicuna-7b,vicuna,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",weight [4096],194
+vicuna-7b,vicuna,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1]","weight [32000, 4096]",195
+vicuna-7b,vicuna,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,dp,2,decode,norm,"norm, decode",65,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",weight [4096],2 to 194 in steps of 3
+vicuna-7b,vicuna,dp,2,decode,attention,"attention, decode",32,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+vicuna-7b,vicuna,dp,2,decode,add,none: residual addition,64,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",,4 to 193 in steps of 3
+vicuna-7b,vicuna,dp,2,decode,mlp,"mlp, decode",32,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 192 in steps of 6
+vicuna-7b,vicuna,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1]","weight [32000, 4096]",195
+vicuna-7b,vicuna,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+vicuna-7b,vicuna,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,dp,4,prefill,norm,"norm, prefill",64,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]",weight [4096],2 to 191 in steps of 3
+vicuna-7b,vicuna,dp,4,prefill,attention,"attention, prefill",32,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+vicuna-7b,vicuna,dp,4,prefill,add,none: residual addition,64,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]",,4 to 193 in steps of 3
+vicuna-7b,vicuna,dp,4,prefill,mlp,"mlp, prefill",32,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 192 in steps of 6
+vicuna-7b,vicuna,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",weight [4096],194
+vicuna-7b,vicuna,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1]","weight [32000, 4096]",195
+vicuna-7b,vicuna,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 4096]","weight [32000, 4096]",1
+vicuna-7b,vicuna,dp,4,decode,norm,"norm, decode",65,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",weight [4096],2 to 194 in steps of 3
+vicuna-7b,vicuna,dp,4,decode,attention,"attention, decode",32,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+vicuna-7b,vicuna,dp,4,decode,add,none: residual addition,64,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",,4 to 193 in steps of 3
+vicuna-7b,vicuna,dp,4,decode,mlp,"mlp, decode",32,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 192 in steps of 6
+vicuna-7b,vicuna,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1]","weight [32000, 4096]",195
+vicuna-7b,vicuna,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1
+vicuna-13b,vicuna,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,tp,2,prefill,norm,"norm, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 318 in steps of 4
+vicuna-13b,vicuna,tp,2,prefill,attention,"attention, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","qkv [7680, 5120]; out [5120, 2560]",3 to 315 in steps of 8
+vicuna-13b,vicuna,tp,2,prefill,allreduce,"allreduce, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,4 to 320 in steps of 4
+vicuna-13b,vicuna,tp,2,prefill,add,none: residual addition,80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,5 to 321 in steps of 4
+vicuna-13b,vicuna,tp,2,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","gate_up [13824, 5120]; down [5120, 6912]",7 to 319 in steps of 8
+vicuna-13b,vicuna,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],322
+vicuna-13b,vicuna,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",323
+vicuna-13b,vicuna,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,tp,2,decode,norm,"norm, decode",81,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 322 in steps of 4
+vicuna-13b,vicuna,tp,2,decode,attention,"attention, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","qkv [7680, 5120]; out [5120, 2560]",3 to 315 in steps of 8
+vicuna-13b,vicuna,tp,2,decode,allreduce,"allreduce, decode",80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,4 to 320 in steps of 4
+vicuna-13b,vicuna,tp,2,decode,add,none: residual addition,80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,5 to 321 in steps of 4
+vicuna-13b,vicuna,tp,2,decode,mlp,"mlp, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","gate_up [13824, 5120]; down [5120, 6912]",7 to 319 in steps of 8
+vicuna-13b,vicuna,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",323
+vicuna-13b,vicuna,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,tp,4,prefill,norm,"norm, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 318 in steps of 4
+vicuna-13b,vicuna,tp,4,prefill,attention,"attention, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","qkv [3840, 5120]; out [5120, 1280]",3 to 315 in steps of 8
+vicuna-13b,vicuna,tp,4,prefill,allreduce,"allreduce, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,4 to 320 in steps of 4
+vicuna-13b,vicuna,tp,4,prefill,add,none: residual addition,80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,5 to 321 in steps of 4
+vicuna-13b,vicuna,tp,4,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","gate_up [6912, 5120]; down [5120, 3456]",7 to 319 in steps of 8
+vicuna-13b,vicuna,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],322
+vicuna-13b,vicuna,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",323
+vicuna-13b,vicuna,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,tp,4,decode,norm,"norm, decode",81,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 322 in steps of 4
+vicuna-13b,vicuna,tp,4,decode,attention,"attention, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","qkv [3840, 5120]; out [5120, 1280]",3 to 315 in steps of 8
+vicuna-13b,vicuna,tp,4,decode,allreduce,"allreduce, decode",80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,4 to 320 in steps of 4
+vicuna-13b,vicuna,tp,4,decode,add,none: residual addition,80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,5 to 321 in steps of 4
+vicuna-13b,vicuna,tp,4,decode,mlp,"mlp, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","gate_up [6912, 5120]; down [5120, 3456]",7 to 319 in steps of 8
+vicuna-13b,vicuna,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",323
+vicuna-13b,vicuna,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,pp,2,prefill,norm,"norm, prefill",80,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 119 in steps of 3; 123 to 240 in steps of 3
+vicuna-13b,vicuna,pp,2,prefill,attention,"attention, prefill",40,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 117 in steps of 6; 124 to 238 in steps of 6
+vicuna-13b,vicuna,pp,2,prefill,add,none: residual addition,80,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]",,4 to 121 in steps of 3; 125 to 242 in steps of 3
+vicuna-13b,vicuna,pp,2,prefill,mlp,"mlp, prefill",40,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 120 in steps of 6; 127 to 241 in steps of 6
+vicuna-13b,vicuna,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 5120]","[B, L, 5120]",,122
+vicuna-13b,vicuna,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],243
+vicuna-13b,vicuna,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",244
+vicuna-13b,vicuna,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,245
+vicuna-13b,vicuna,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,pp,2,decode,norm,"norm, decode",81,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 119 in steps of 3; 123 to 243 in steps of 3
+vicuna-13b,vicuna,pp,2,decode,attention,"attention, decode",40,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 117 in steps of 6; 124 to 238 in steps of 6
+vicuna-13b,vicuna,pp,2,decode,add,none: residual addition,80,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]",,4 to 121 in steps of 3; 125 to 242 in steps of 3
+vicuna-13b,vicuna,pp,2,decode,mlp,"mlp, decode",40,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 120 in steps of 6; 127 to 241 in steps of 6
+vicuna-13b,vicuna,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 5120]","[B, 1, 5120]",,122
+vicuna-13b,vicuna,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",244
+vicuna-13b,vicuna,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,245
+vicuna-13b,vicuna,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,pp,4,prefill,norm,"norm, prefill",80,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 59 in steps of 3; 63 to 120 in steps of 3; 124 to 181 in steps of 3; 185 to 242 in steps of 3
+vicuna-13b,vicuna,pp,4,prefill,attention,"attention, prefill",40,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 57 in steps of 6; 64 to 118 in steps of 6; 125 to 179 in steps of 6; 186 to 240 in steps of 6
+vicuna-13b,vicuna,pp,4,prefill,add,none: residual addition,80,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]",,4 to 61 in steps of 3; 65 to 122 in steps of 3; 126 to 183 in steps of 3; 187 to 244 in steps of 3
+vicuna-13b,vicuna,pp,4,prefill,mlp,"mlp, prefill",40,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 60 in steps of 6; 67 to 121 in steps of 6; 128 to 182 in steps of 6; 189 to 243 in steps of 6
+vicuna-13b,vicuna,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 5120]","[B, L, 5120]",,62 to 184 in steps of 61
+vicuna-13b,vicuna,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],245
+vicuna-13b,vicuna,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",246
+vicuna-13b,vicuna,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,247
+vicuna-13b,vicuna,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,pp,4,decode,norm,"norm, decode",81,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 59 in steps of 3; 63 to 120 in steps of 3; 124 to 181 in steps of 3; 185 to 245 in steps of 3
+vicuna-13b,vicuna,pp,4,decode,attention,"attention, decode",40,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 57 in steps of 6; 64 to 118 in steps of 6; 125 to 179 in steps of 6; 186 to 240 in steps of 6
+vicuna-13b,vicuna,pp,4,decode,add,none: residual addition,80,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]",,4 to 61 in steps of 3; 65 to 122 in steps of 3; 126 to 183 in steps of 3; 187 to 244 in steps of 3
+vicuna-13b,vicuna,pp,4,decode,mlp,"mlp, decode",40,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 60 in steps of 6; 67 to 121 in steps of 6; 128 to 182 in steps of 6; 189 to 243 in steps of 6
+vicuna-13b,vicuna,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 5120]","[B, 1, 5120]",,62 to 184 in steps of 61
+vicuna-13b,vicuna,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",246
+vicuna-13b,vicuna,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,247
+vicuna-13b,vicuna,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,dp,2,prefill,norm,"norm, prefill",80,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]",weight [5120],2 to 239 in steps of 3
+vicuna-13b,vicuna,dp,2,prefill,attention,"attention, prefill",40,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 237 in steps of 6
+vicuna-13b,vicuna,dp,2,prefill,add,none: residual addition,80,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]",,4 to 241 in steps of 3
+vicuna-13b,vicuna,dp,2,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 240 in steps of 6
+vicuna-13b,vicuna,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",weight [5120],242
+vicuna-13b,vicuna,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1]","weight [32000, 5120]",243
+vicuna-13b,vicuna,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,dp,2,decode,norm,"norm, decode",81,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",weight [5120],2 to 242 in steps of 3
+vicuna-13b,vicuna,dp,2,decode,attention,"attention, decode",40,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 237 in steps of 6
+vicuna-13b,vicuna,dp,2,decode,add,none: residual addition,80,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",,4 to 241 in steps of 3
+vicuna-13b,vicuna,dp,2,decode,mlp,"mlp, decode",40,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 240 in steps of 6
+vicuna-13b,vicuna,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1]","weight [32000, 5120]",243
+vicuna-13b,vicuna,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+vicuna-13b,vicuna,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,dp,4,prefill,norm,"norm, prefill",80,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]",weight [5120],2 to 239 in steps of 3
+vicuna-13b,vicuna,dp,4,prefill,attention,"attention, prefill",40,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 237 in steps of 6
+vicuna-13b,vicuna,dp,4,prefill,add,none: residual addition,80,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]",,4 to 241 in steps of 3
+vicuna-13b,vicuna,dp,4,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 240 in steps of 6
+vicuna-13b,vicuna,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",weight [5120],242
+vicuna-13b,vicuna,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1]","weight [32000, 5120]",243
+vicuna-13b,vicuna,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 5120]","weight [32000, 5120]",1
+vicuna-13b,vicuna,dp,4,decode,norm,"norm, decode",81,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",weight [5120],2 to 242 in steps of 3
+vicuna-13b,vicuna,dp,4,decode,attention,"attention, decode",40,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 237 in steps of 6
+vicuna-13b,vicuna,dp,4,decode,add,none: residual addition,80,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",,4 to 241 in steps of 3
+vicuna-13b,vicuna,dp,4,decode,mlp,"mlp, decode",40,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 240 in steps of 6
+vicuna-13b,vicuna,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1]","weight [32000, 5120]",243
+vicuna-13b,vicuna,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1
+vicuna-33b,vicuna,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,tp,2,prefill,norm,"norm, prefill",120,all GPUs at once,"[B, L, 6656]","[B, L, 6656]",weight [6656],2 to 478 in steps of 4
+vicuna-33b,vicuna,tp,2,prefill,attention,"attention, prefill",60,all GPUs at once,"[B, L, 6656]","[B, L, 6656]","qkv [9984, 6656]; out [6656, 3328]",3 to 475 in steps of 8
+vicuna-33b,vicuna,tp,2,prefill,allreduce,"allreduce, prefill",120,all GPUs at once,"[B, L, 6656]","[B, L, 6656]",,4 to 480 in steps of 4
+vicuna-33b,vicuna,tp,2,prefill,add,none: residual addition,120,all GPUs at once,"[B, L, 6656]","[B, L, 6656]",,5 to 481 in steps of 4
+vicuna-33b,vicuna,tp,2,prefill,mlp,"mlp, prefill",60,all GPUs at once,"[B, L, 6656]","[B, L, 6656]","gate_up [17920, 6656]; down [6656, 8960]",7 to 479 in steps of 8
+vicuna-33b,vicuna,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]",weight [6656],482
+vicuna-33b,vicuna,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 6656]","[B, 1]","weight [32000, 6656]",483
+vicuna-33b,vicuna,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,tp,2,decode,norm,"norm, decode",121,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]",weight [6656],2 to 482 in steps of 4
+vicuna-33b,vicuna,tp,2,decode,attention,"attention, decode",60,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]","qkv [9984, 6656]; out [6656, 3328]",3 to 475 in steps of 8
+vicuna-33b,vicuna,tp,2,decode,allreduce,"allreduce, decode",120,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]",,4 to 480 in steps of 4
+vicuna-33b,vicuna,tp,2,decode,add,none: residual addition,120,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]",,5 to 481 in steps of 4
+vicuna-33b,vicuna,tp,2,decode,mlp,"mlp, decode",60,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]","gate_up [17920, 6656]; down [6656, 8960]",7 to 479 in steps of 8
+vicuna-33b,vicuna,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 6656]","[B, 1]","weight [32000, 6656]",483
+vicuna-33b,vicuna,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,tp,4,prefill,norm,"norm, prefill",120,all GPUs at once,"[B, L, 6656]","[B, L, 6656]",weight [6656],2 to 478 in steps of 4
+vicuna-33b,vicuna,tp,4,prefill,attention,"attention, prefill",60,all GPUs at once,"[B, L, 6656]","[B, L, 6656]","qkv [4992, 6656]; out [6656, 1664]",3 to 475 in steps of 8
+vicuna-33b,vicuna,tp,4,prefill,allreduce,"allreduce, prefill",120,all GPUs at once,"[B, L, 6656]","[B, L, 6656]",,4 to 480 in steps of 4
+vicuna-33b,vicuna,tp,4,prefill,add,none: residual addition,120,all GPUs at once,"[B, L, 6656]","[B, L, 6656]",,5 to 481 in steps of 4
+vicuna-33b,vicuna,tp,4,prefill,mlp,"mlp, prefill",60,all GPUs at once,"[B, L, 6656]","[B, L, 6656]","gate_up [8960, 6656]; down [6656, 4480]",7 to 479 in steps of 8
+vicuna-33b,vicuna,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]",weight [6656],482
+vicuna-33b,vicuna,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 6656]","[B, 1]","weight [32000, 6656]",483
+vicuna-33b,vicuna,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,tp,4,decode,norm,"norm, decode",121,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]",weight [6656],2 to 482 in steps of 4
+vicuna-33b,vicuna,tp,4,decode,attention,"attention, decode",60,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]","qkv [4992, 6656]; out [6656, 1664]",3 to 475 in steps of 8
+vicuna-33b,vicuna,tp,4,decode,allreduce,"allreduce, decode",120,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]",,4 to 480 in steps of 4
+vicuna-33b,vicuna,tp,4,decode,add,none: residual addition,120,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]",,5 to 481 in steps of 4
+vicuna-33b,vicuna,tp,4,decode,mlp,"mlp, decode",60,all GPUs at once,"[B, 1, 6656]","[B, 1, 6656]","gate_up [8960, 6656]; down [6656, 4480]",7 to 479 in steps of 8
+vicuna-33b,vicuna,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 6656]","[B, 1]","weight [32000, 6656]",483
+vicuna-33b,vicuna,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,pp,2,prefill,norm,"norm, prefill",120,"GPU 0, then 1","[B, L, 6656]","[B, L, 6656]",weight [6656],2 to 179 in steps of 3; 183 to 360 in steps of 3
+vicuna-33b,vicuna,pp,2,prefill,attention,"attention, prefill",60,"GPU 0, then 1","[B, L, 6656]","[B, L, 6656]","qkv [19968, 6656]; out [6656, 6656]",3 to 177 in steps of 6; 184 to 358 in steps of 6
+vicuna-33b,vicuna,pp,2,prefill,add,none: residual addition,120,"GPU 0, then 1","[B, L, 6656]","[B, L, 6656]",,4 to 181 in steps of 3; 185 to 362 in steps of 3
+vicuna-33b,vicuna,pp,2,prefill,mlp,"mlp, prefill",60,"GPU 0, then 1","[B, L, 6656]","[B, L, 6656]","gate_up [35840, 6656]; down [6656, 17920]",6 to 180 in steps of 6; 187 to 361 in steps of 6
+vicuna-33b,vicuna,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 6656]","[B, L, 6656]",,182
+vicuna-33b,vicuna,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 6656]","[B, 1, 6656]",weight [6656],363
+vicuna-33b,vicuna,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 6656]","[B, 1]","weight [32000, 6656]",364
+vicuna-33b,vicuna,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,365
+vicuna-33b,vicuna,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,pp,2,decode,norm,"norm, decode",121,"GPU 0, then 1","[B, 1, 6656]","[B, 1, 6656]",weight [6656],2 to 179 in steps of 3; 183 to 363 in steps of 3
+vicuna-33b,vicuna,pp,2,decode,attention,"attention, decode",60,"GPU 0, then 1","[B, 1, 6656]","[B, 1, 6656]","qkv [19968, 6656]; out [6656, 6656]",3 to 177 in steps of 6; 184 to 358 in steps of 6
+vicuna-33b,vicuna,pp,2,decode,add,none: residual addition,120,"GPU 0, then 1","[B, 1, 6656]","[B, 1, 6656]",,4 to 181 in steps of 3; 185 to 362 in steps of 3
+vicuna-33b,vicuna,pp,2,decode,mlp,"mlp, decode",60,"GPU 0, then 1","[B, 1, 6656]","[B, 1, 6656]","gate_up [35840, 6656]; down [6656, 17920]",6 to 180 in steps of 6; 187 to 361 in steps of 6
+vicuna-33b,vicuna,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 6656]","[B, 1, 6656]",,182
+vicuna-33b,vicuna,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 6656]","[B, 1]","weight [32000, 6656]",364
+vicuna-33b,vicuna,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,365
+vicuna-33b,vicuna,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,pp,4,prefill,norm,"norm, prefill",120,"GPU 0, then 1, then 2, then 3","[B, L, 6656]","[B, L, 6656]",weight [6656],2 to 89 in steps of 3; 93 to 180 in steps of 3; 184 to 271 in steps of 3; 275 to 362 in steps of 3
+vicuna-33b,vicuna,pp,4,prefill,attention,"attention, prefill",60,"GPU 0, then 1, then 2, then 3","[B, L, 6656]","[B, L, 6656]","qkv [19968, 6656]; out [6656, 6656]",3 to 87 in steps of 6; 94 to 178 in steps of 6; 185 to 269 in steps of 6; 276 to 360 in steps of 6
+vicuna-33b,vicuna,pp,4,prefill,add,none: residual addition,120,"GPU 0, then 1, then 2, then 3","[B, L, 6656]","[B, L, 6656]",,4 to 91 in steps of 3; 95 to 182 in steps of 3; 186 to 273 in steps of 3; 277 to 364 in steps of 3
+vicuna-33b,vicuna,pp,4,prefill,mlp,"mlp, prefill",60,"GPU 0, then 1, then 2, then 3","[B, L, 6656]","[B, L, 6656]","gate_up [35840, 6656]; down [6656, 17920]",6 to 90 in steps of 6; 97 to 181 in steps of 6; 188 to 272 in steps of 6; 279 to 363 in steps of 6
+vicuna-33b,vicuna,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 6656]","[B, L, 6656]",,92 to 274 in steps of 91
+vicuna-33b,vicuna,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 6656]","[B, 1, 6656]",weight [6656],365
+vicuna-33b,vicuna,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 6656]","[B, 1]","weight [32000, 6656]",366
+vicuna-33b,vicuna,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,367
+vicuna-33b,vicuna,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,pp,4,decode,norm,"norm, decode",121,"GPU 0, then 1, then 2, then 3","[B, 1, 6656]","[B, 1, 6656]",weight [6656],2 to 89 in steps of 3; 93 to 180 in steps of 3; 184 to 271 in steps of 3; 275 to 365 in steps of 3
+vicuna-33b,vicuna,pp,4,decode,attention,"attention, decode",60,"GPU 0, then 1, then 2, then 3","[B, 1, 6656]","[B, 1, 6656]","qkv [19968, 6656]; out [6656, 6656]",3 to 87 in steps of 6; 94 to 178 in steps of 6; 185 to 269 in steps of 6; 276 to 360 in steps of 6
+vicuna-33b,vicuna,pp,4,decode,add,none: residual addition,120,"GPU 0, then 1, then 2, then 3","[B, 1, 6656]","[B, 1, 6656]",,4 to 91 in steps of 3; 95 to 182 in steps of 3; 186 to 273 in steps of 3; 277 to 364 in steps of 3
+vicuna-33b,vicuna,pp,4,decode,mlp,"mlp, decode",60,"GPU 0, then 1, then 2, then 3","[B, 1, 6656]","[B, 1, 6656]","gate_up [35840, 6656]; down [6656, 17920]",6 to 90 in steps of 6; 97 to 181 in steps of 6; 188 to 272 in steps of 6; 279 to 363 in steps of 6
+vicuna-33b,vicuna,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 6656]","[B, 1, 6656]",,92 to 274 in steps of 91
+vicuna-33b,vicuna,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 6656]","[B, 1]","weight [32000, 6656]",366
+vicuna-33b,vicuna,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,367
+vicuna-33b,vicuna,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,dp,2,prefill,norm,"norm, prefill",120,all GPUs at once,"[B/2, L, 6656]","[B/2, L, 6656]",weight [6656],2 to 359 in steps of 3
+vicuna-33b,vicuna,dp,2,prefill,attention,"attention, prefill",60,all GPUs at once,"[B/2, L, 6656]","[B/2, L, 6656]","qkv [19968, 6656]; out [6656, 6656]",3 to 357 in steps of 6
+vicuna-33b,vicuna,dp,2,prefill,add,none: residual addition,120,all GPUs at once,"[B/2, L, 6656]","[B/2, L, 6656]",,4 to 361 in steps of 3
+vicuna-33b,vicuna,dp,2,prefill,mlp,"mlp, prefill",60,all GPUs at once,"[B/2, L, 6656]","[B/2, L, 6656]","gate_up [35840, 6656]; down [6656, 17920]",6 to 360 in steps of 6
+vicuna-33b,vicuna,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 6656]","[B/2, 1, 6656]",weight [6656],362
+vicuna-33b,vicuna,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 6656]","[B/2, 1]","weight [32000, 6656]",363
+vicuna-33b,vicuna,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,dp,2,decode,norm,"norm, decode",121,all GPUs at once,"[B/2, 1, 6656]","[B/2, 1, 6656]",weight [6656],2 to 362 in steps of 3
+vicuna-33b,vicuna,dp,2,decode,attention,"attention, decode",60,all GPUs at once,"[B/2, 1, 6656]","[B/2, 1, 6656]","qkv [19968, 6656]; out [6656, 6656]",3 to 357 in steps of 6
+vicuna-33b,vicuna,dp,2,decode,add,none: residual addition,120,all GPUs at once,"[B/2, 1, 6656]","[B/2, 1, 6656]",,4 to 361 in steps of 3
+vicuna-33b,vicuna,dp,2,decode,mlp,"mlp, decode",60,all GPUs at once,"[B/2, 1, 6656]","[B/2, 1, 6656]","gate_up [35840, 6656]; down [6656, 17920]",6 to 360 in steps of 6
+vicuna-33b,vicuna,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 6656]","[B/2, 1]","weight [32000, 6656]",363
+vicuna-33b,vicuna,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+vicuna-33b,vicuna,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,dp,4,prefill,norm,"norm, prefill",120,all GPUs at once,"[B/4, L, 6656]","[B/4, L, 6656]",weight [6656],2 to 359 in steps of 3
+vicuna-33b,vicuna,dp,4,prefill,attention,"attention, prefill",60,all GPUs at once,"[B/4, L, 6656]","[B/4, L, 6656]","qkv [19968, 6656]; out [6656, 6656]",3 to 357 in steps of 6
+vicuna-33b,vicuna,dp,4,prefill,add,none: residual addition,120,all GPUs at once,"[B/4, L, 6656]","[B/4, L, 6656]",,4 to 361 in steps of 3
+vicuna-33b,vicuna,dp,4,prefill,mlp,"mlp, prefill",60,all GPUs at once,"[B/4, L, 6656]","[B/4, L, 6656]","gate_up [35840, 6656]; down [6656, 17920]",6 to 360 in steps of 6
+vicuna-33b,vicuna,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 6656]","[B/4, 1, 6656]",weight [6656],362
+vicuna-33b,vicuna,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 6656]","[B/4, 1]","weight [32000, 6656]",363
+vicuna-33b,vicuna,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 6656]","weight [32000, 6656]",1
+vicuna-33b,vicuna,dp,4,decode,norm,"norm, decode",121,all GPUs at once,"[B/4, 1, 6656]","[B/4, 1, 6656]",weight [6656],2 to 362 in steps of 3
+vicuna-33b,vicuna,dp,4,decode,attention,"attention, decode",60,all GPUs at once,"[B/4, 1, 6656]","[B/4, 1, 6656]","qkv [19968, 6656]; out [6656, 6656]",3 to 357 in steps of 6
+vicuna-33b,vicuna,dp,4,decode,add,none: residual addition,120,all GPUs at once,"[B/4, 1, 6656]","[B/4, 1, 6656]",,4 to 361 in steps of 3
+vicuna-33b,vicuna,dp,4,decode,mlp,"mlp, decode",60,all GPUs at once,"[B/4, 1, 6656]","[B/4, 1, 6656]","gate_up [35840, 6656]; down [6656, 17920]",6 to 360 in steps of 6
+vicuna-33b,vicuna,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 6656]","[B/4, 1]","weight [32000, 6656]",363
+vicuna-33b,vicuna,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1
+llama-7b,llama,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+llama-7b,llama,tp,2,prefill,norm,"norm, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 254 in steps of 4
+llama-7b,llama,tp,2,prefill,attention,"attention, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","qkv [6144, 4096]; out [4096, 2048]",3 to 251 in steps of 8
+llama-7b,llama,tp,2,prefill,allreduce,"allreduce, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,4 to 256 in steps of 4
+llama-7b,llama,tp,2,prefill,add,none: residual addition,64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,5 to 257 in steps of 4
+llama-7b,llama,tp,2,prefill,mlp,"mlp, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","gate_up [11008, 4096]; down [4096, 5504]",7 to 255 in steps of 8
+llama-7b,llama,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],258
+llama-7b,llama,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+llama-7b,llama,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+llama-7b,llama,tp,2,decode,norm,"norm, decode",65,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 258 in steps of 4
+llama-7b,llama,tp,2,decode,attention,"attention, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","qkv [6144, 4096]; out [4096, 2048]",3 to 251 in steps of 8
+llama-7b,llama,tp,2,decode,allreduce,"allreduce, decode",64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,4 to 256 in steps of 4
+llama-7b,llama,tp,2,decode,add,none: residual addition,64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,5 to 257 in steps of 4
+llama-7b,llama,tp,2,decode,mlp,"mlp, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","gate_up [11008, 4096]; down [4096, 5504]",7 to 255 in steps of 8
+llama-7b,llama,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+llama-7b,llama,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+llama-7b,llama,tp,4,prefill,norm,"norm, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 254 in steps of 4
+llama-7b,llama,tp,4,prefill,attention,"attention, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","qkv [3072, 4096]; out [4096, 1024]",3 to 251 in steps of 8
+llama-7b,llama,tp,4,prefill,allreduce,"allreduce, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,4 to 256 in steps of 4
+llama-7b,llama,tp,4,prefill,add,none: residual addition,64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,5 to 257 in steps of 4
+llama-7b,llama,tp,4,prefill,mlp,"mlp, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","gate_up [5504, 4096]; down [4096, 2752]",7 to 255 in steps of 8
+llama-7b,llama,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],258
+llama-7b,llama,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+llama-7b,llama,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+llama-7b,llama,tp,4,decode,norm,"norm, decode",65,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 258 in steps of 4
+llama-7b,llama,tp,4,decode,attention,"attention, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","qkv [3072, 4096]; out [4096, 1024]",3 to 251 in steps of 8
+llama-7b,llama,tp,4,decode,allreduce,"allreduce, decode",64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,4 to 256 in steps of 4
+llama-7b,llama,tp,4,decode,add,none: residual addition,64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,5 to 257 in steps of 4
+llama-7b,llama,tp,4,decode,mlp,"mlp, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","gate_up [5504, 4096]; down [4096, 2752]",7 to 255 in steps of 8
+llama-7b,llama,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+llama-7b,llama,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+llama-7b,llama,pp,2,prefill,norm,"norm, prefill",64,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 95 in steps of 3; 99 to 192 in steps of 3
+llama-7b,llama,pp,2,prefill,attention,"attention, prefill",32,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 93 in steps of 6; 100 to 190 in steps of 6
+llama-7b,llama,pp,2,prefill,add,none: residual addition,64,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]",,4 to 97 in steps of 3; 101 to 194 in steps of 3
+llama-7b,llama,pp,2,prefill,mlp,"mlp, prefill",32,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 96 in steps of 6; 103 to 193 in steps of 6
+llama-7b,llama,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 4096]","[B, L, 4096]",,98
+llama-7b,llama,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],195
+llama-7b,llama,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",196
+llama-7b,llama,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,197
+llama-7b,llama,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+llama-7b,llama,pp,2,decode,norm,"norm, decode",65,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 95 in steps of 3; 99 to 195 in steps of 3
+llama-7b,llama,pp,2,decode,attention,"attention, decode",32,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 93 in steps of 6; 100 to 190 in steps of 6
+llama-7b,llama,pp,2,decode,add,none: residual addition,64,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]",,4 to 97 in steps of 3; 101 to 194 in steps of 3
+llama-7b,llama,pp,2,decode,mlp,"mlp, decode",32,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 96 in steps of 6; 103 to 193 in steps of 6
+llama-7b,llama,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 4096]","[B, 1, 4096]",,98
+llama-7b,llama,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",196
+llama-7b,llama,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,197
+llama-7b,llama,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+llama-7b,llama,pp,4,prefill,norm,"norm, prefill",64,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 47 in steps of 3; 51 to 96 in steps of 3; 100 to 145 in steps of 3; 149 to 194 in steps of 3
+llama-7b,llama,pp,4,prefill,attention,"attention, prefill",32,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 45 in steps of 6; 52 to 94 in steps of 6; 101 to 143 in steps of 6; 150 to 192 in steps of 6
+llama-7b,llama,pp,4,prefill,add,none: residual addition,64,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]",,4 to 49 in steps of 3; 53 to 98 in steps of 3; 102 to 147 in steps of 3; 151 to 196 in steps of 3
+llama-7b,llama,pp,4,prefill,mlp,"mlp, prefill",32,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 48 in steps of 6; 55 to 97 in steps of 6; 104 to 146 in steps of 6; 153 to 195 in steps of 6
+llama-7b,llama,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 4096]","[B, L, 4096]",,50 to 148 in steps of 49
+llama-7b,llama,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],197
+llama-7b,llama,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",198
+llama-7b,llama,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,199
+llama-7b,llama,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+llama-7b,llama,pp,4,decode,norm,"norm, decode",65,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 47 in steps of 3; 51 to 96 in steps of 3; 100 to 145 in steps of 3; 149 to 197 in steps of 3
+llama-7b,llama,pp,4,decode,attention,"attention, decode",32,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 45 in steps of 6; 52 to 94 in steps of 6; 101 to 143 in steps of 6; 150 to 192 in steps of 6
+llama-7b,llama,pp,4,decode,add,none: residual addition,64,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]",,4 to 49 in steps of 3; 53 to 98 in steps of 3; 102 to 147 in steps of 3; 151 to 196 in steps of 3
+llama-7b,llama,pp,4,decode,mlp,"mlp, decode",32,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 48 in steps of 6; 55 to 97 in steps of 6; 104 to 146 in steps of 6; 153 to 195 in steps of 6
+llama-7b,llama,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 4096]","[B, 1, 4096]",,50 to 148 in steps of 49
+llama-7b,llama,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",198
+llama-7b,llama,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,199
+llama-7b,llama,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 4096]","weight [32000, 4096]",1
+llama-7b,llama,dp,2,prefill,norm,"norm, prefill",64,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]",weight [4096],2 to 191 in steps of 3
+llama-7b,llama,dp,2,prefill,attention,"attention, prefill",32,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+llama-7b,llama,dp,2,prefill,add,none: residual addition,64,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]",,4 to 193 in steps of 3
+llama-7b,llama,dp,2,prefill,mlp,"mlp, prefill",32,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 192 in steps of 6
+llama-7b,llama,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",weight [4096],194
+llama-7b,llama,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1]","weight [32000, 4096]",195
+llama-7b,llama,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 4096]","weight [32000, 4096]",1
+llama-7b,llama,dp,2,decode,norm,"norm, decode",65,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",weight [4096],2 to 194 in steps of 3
+llama-7b,llama,dp,2,decode,attention,"attention, decode",32,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+llama-7b,llama,dp,2,decode,add,none: residual addition,64,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",,4 to 193 in steps of 3
+llama-7b,llama,dp,2,decode,mlp,"mlp, decode",32,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 192 in steps of 6
+llama-7b,llama,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1]","weight [32000, 4096]",195
+llama-7b,llama,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+llama-7b,llama,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 4096]","weight [32000, 4096]",1
+llama-7b,llama,dp,4,prefill,norm,"norm, prefill",64,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]",weight [4096],2 to 191 in steps of 3
+llama-7b,llama,dp,4,prefill,attention,"attention, prefill",32,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+llama-7b,llama,dp,4,prefill,add,none: residual addition,64,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]",,4 to 193 in steps of 3
+llama-7b,llama,dp,4,prefill,mlp,"mlp, prefill",32,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 192 in steps of 6
+llama-7b,llama,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",weight [4096],194
+llama-7b,llama,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1]","weight [32000, 4096]",195
+llama-7b,llama,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 4096]","weight [32000, 4096]",1
+llama-7b,llama,dp,4,decode,norm,"norm, decode",65,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",weight [4096],2 to 194 in steps of 3
+llama-7b,llama,dp,4,decode,attention,"attention, decode",32,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]","qkv [12288, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+llama-7b,llama,dp,4,decode,add,none: residual addition,64,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",,4 to 193 in steps of 3
+llama-7b,llama,dp,4,decode,mlp,"mlp, decode",32,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]","gate_up [22016, 4096]; down [4096, 11008]",6 to 192 in steps of 6
+llama-7b,llama,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1]","weight [32000, 4096]",195
+llama-7b,llama,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1
+llama-13b,llama,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 5120]","weight [32000, 5120]",1
+llama-13b,llama,tp,2,prefill,norm,"norm, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 318 in steps of 4
+llama-13b,llama,tp,2,prefill,attention,"attention, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","qkv [7680, 5120]; out [5120, 2560]",3 to 315 in steps of 8
+llama-13b,llama,tp,2,prefill,allreduce,"allreduce, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,4 to 320 in steps of 4
+llama-13b,llama,tp,2,prefill,add,none: residual addition,80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,5 to 321 in steps of 4
+llama-13b,llama,tp,2,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","gate_up [13824, 5120]; down [5120, 6912]",7 to 319 in steps of 8
+llama-13b,llama,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],322
+llama-13b,llama,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",323
+llama-13b,llama,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 5120]","weight [32000, 5120]",1
+llama-13b,llama,tp,2,decode,norm,"norm, decode",81,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 322 in steps of 4
+llama-13b,llama,tp,2,decode,attention,"attention, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","qkv [7680, 5120]; out [5120, 2560]",3 to 315 in steps of 8
+llama-13b,llama,tp,2,decode,allreduce,"allreduce, decode",80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,4 to 320 in steps of 4
+llama-13b,llama,tp,2,decode,add,none: residual addition,80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,5 to 321 in steps of 4
+llama-13b,llama,tp,2,decode,mlp,"mlp, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","gate_up [13824, 5120]; down [5120, 6912]",7 to 319 in steps of 8
+llama-13b,llama,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",323
+llama-13b,llama,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 5120]","weight [32000, 5120]",1
+llama-13b,llama,tp,4,prefill,norm,"norm, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 318 in steps of 4
+llama-13b,llama,tp,4,prefill,attention,"attention, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","qkv [3840, 5120]; out [5120, 1280]",3 to 315 in steps of 8
+llama-13b,llama,tp,4,prefill,allreduce,"allreduce, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,4 to 320 in steps of 4
+llama-13b,llama,tp,4,prefill,add,none: residual addition,80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,5 to 321 in steps of 4
+llama-13b,llama,tp,4,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","gate_up [6912, 5120]; down [5120, 3456]",7 to 319 in steps of 8
+llama-13b,llama,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],322
+llama-13b,llama,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",323
+llama-13b,llama,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 5120]","weight [32000, 5120]",1
+llama-13b,llama,tp,4,decode,norm,"norm, decode",81,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 322 in steps of 4
+llama-13b,llama,tp,4,decode,attention,"attention, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","qkv [3840, 5120]; out [5120, 1280]",3 to 315 in steps of 8
+llama-13b,llama,tp,4,decode,allreduce,"allreduce, decode",80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,4 to 320 in steps of 4
+llama-13b,llama,tp,4,decode,add,none: residual addition,80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,5 to 321 in steps of 4
+llama-13b,llama,tp,4,decode,mlp,"mlp, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","gate_up [6912, 5120]; down [5120, 3456]",7 to 319 in steps of 8
+llama-13b,llama,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",323
+llama-13b,llama,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 5120]","weight [32000, 5120]",1
+llama-13b,llama,pp,2,prefill,norm,"norm, prefill",80,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 119 in steps of 3; 123 to 240 in steps of 3
+llama-13b,llama,pp,2,prefill,attention,"attention, prefill",40,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 117 in steps of 6; 124 to 238 in steps of 6
+llama-13b,llama,pp,2,prefill,add,none: residual addition,80,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]",,4 to 121 in steps of 3; 125 to 242 in steps of 3
+llama-13b,llama,pp,2,prefill,mlp,"mlp, prefill",40,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 120 in steps of 6; 127 to 241 in steps of 6
+llama-13b,llama,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 5120]","[B, L, 5120]",,122
+llama-13b,llama,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],243
+llama-13b,llama,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",244
+llama-13b,llama,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,245
+llama-13b,llama,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 5120]","weight [32000, 5120]",1
+llama-13b,llama,pp,2,decode,norm,"norm, decode",81,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 119 in steps of 3; 123 to 243 in steps of 3
+llama-13b,llama,pp,2,decode,attention,"attention, decode",40,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 117 in steps of 6; 124 to 238 in steps of 6
+llama-13b,llama,pp,2,decode,add,none: residual addition,80,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]",,4 to 121 in steps of 3; 125 to 242 in steps of 3
+llama-13b,llama,pp,2,decode,mlp,"mlp, decode",40,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 120 in steps of 6; 127 to 241 in steps of 6
+llama-13b,llama,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 5120]","[B, 1, 5120]",,122
+llama-13b,llama,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",244
+llama-13b,llama,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,245
+llama-13b,llama,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 5120]","weight [32000, 5120]",1
+llama-13b,llama,pp,4,prefill,norm,"norm, prefill",80,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 59 in steps of 3; 63 to 120 in steps of 3; 124 to 181 in steps of 3; 185 to 242 in steps of 3
+llama-13b,llama,pp,4,prefill,attention,"attention, prefill",40,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 57 in steps of 6; 64 to 118 in steps of 6; 125 to 179 in steps of 6; 186 to 240 in steps of 6
+llama-13b,llama,pp,4,prefill,add,none: residual addition,80,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]",,4 to 61 in steps of 3; 65 to 122 in steps of 3; 126 to 183 in steps of 3; 187 to 244 in steps of 3
+llama-13b,llama,pp,4,prefill,mlp,"mlp, prefill",40,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 60 in steps of 6; 67 to 121 in steps of 6; 128 to 182 in steps of 6; 189 to 243 in steps of 6
+llama-13b,llama,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 5120]","[B, L, 5120]",,62 to 184 in steps of 61
+llama-13b,llama,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],245
+llama-13b,llama,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",246
+llama-13b,llama,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,247
+llama-13b,llama,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 5120]","weight [32000, 5120]",1
+llama-13b,llama,pp,4,decode,norm,"norm, decode",81,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 59 in steps of 3; 63 to 120 in steps of 3; 124 to 181 in steps of 3; 185 to 245 in steps of 3
+llama-13b,llama,pp,4,decode,attention,"attention, decode",40,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 57 in steps of 6; 64 to 118 in steps of 6; 125 to 179 in steps of 6; 186 to 240 in steps of 6
+llama-13b,llama,pp,4,decode,add,none: residual addition,80,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]",,4 to 61 in steps of 3; 65 to 122 in steps of 3; 126 to 183 in steps of 3; 187 to 244 in steps of 3
+llama-13b,llama,pp,4,decode,mlp,"mlp, decode",40,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 60 in steps of 6; 67 to 121 in steps of 6; 128 to 182 in steps of 6; 189 to 243 in steps of 6
+llama-13b,llama,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 5120]","[B, 1, 5120]",,62 to 184 in steps of 61
+llama-13b,llama,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 5120]","[B, 1]","weight [32000, 5120]",246
+llama-13b,llama,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,247
+llama-13b,llama,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 5120]","weight [32000, 5120]",1
+llama-13b,llama,dp,2,prefill,norm,"norm, prefill",80,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]",weight [5120],2 to 239 in steps of 3
+llama-13b,llama,dp,2,prefill,attention,"attention, prefill",40,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 237 in steps of 6
+llama-13b,llama,dp,2,prefill,add,none: residual addition,80,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]",,4 to 241 in steps of 3
+llama-13b,llama,dp,2,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 240 in steps of 6
+llama-13b,llama,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",weight [5120],242
+llama-13b,llama,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1]","weight [32000, 5120]",243
+llama-13b,llama,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 5120]","weight [32000, 5120]",1
+llama-13b,llama,dp,2,decode,norm,"norm, decode",81,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",weight [5120],2 to 242 in steps of 3
+llama-13b,llama,dp,2,decode,attention,"attention, decode",40,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 237 in steps of 6
+llama-13b,llama,dp,2,decode,add,none: residual addition,80,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",,4 to 241 in steps of 3
+llama-13b,llama,dp,2,decode,mlp,"mlp, decode",40,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 240 in steps of 6
+llama-13b,llama,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1]","weight [32000, 5120]",243
+llama-13b,llama,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+llama-13b,llama,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 5120]","weight [32000, 5120]",1
+llama-13b,llama,dp,4,prefill,norm,"norm, prefill",80,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]",weight [5120],2 to 239 in steps of 3
+llama-13b,llama,dp,4,prefill,attention,"attention, prefill",40,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 237 in steps of 6
+llama-13b,llama,dp,4,prefill,add,none: residual addition,80,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]",,4 to 241 in steps of 3
+llama-13b,llama,dp,4,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 240 in steps of 6
+llama-13b,llama,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",weight [5120],242
+llama-13b,llama,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1]","weight [32000, 5120]",243
+llama-13b,llama,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 5120]","weight [32000, 5120]",1
+llama-13b,llama,dp,4,decode,norm,"norm, decode",81,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",weight [5120],2 to 242 in steps of 3
+llama-13b,llama,dp,4,decode,attention,"attention, decode",40,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]","qkv [15360, 5120]; out [5120, 5120]",3 to 237 in steps of 6
+llama-13b,llama,dp,4,decode,add,none: residual addition,80,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",,4 to 241 in steps of 3
+llama-13b,llama,dp,4,decode,mlp,"mlp, decode",40,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]","gate_up [27648, 5120]; down [5120, 13824]",6 to 240 in steps of 6
+llama-13b,llama,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1]","weight [32000, 5120]",243
+llama-13b,llama,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1
+llama-70b,llama,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 8192]","weight [32000, 8192]",1
+llama-70b,llama,tp,2,prefill,norm,"norm, prefill",160,all GPUs at once,"[B, L, 8192]","[B, L, 8192]",weight [8192],2 to 638 in steps of 4
+llama-70b,llama,tp,2,prefill,attention,"attention, prefill",80,all GPUs at once,"[B, L, 8192]","[B, L, 8192]","qkv [5120, 8192]; out [8192, 4096]",3 to 635 in steps of 8
+llama-70b,llama,tp,2,prefill,allreduce,"allreduce, prefill",160,all GPUs at once,"[B, L, 8192]","[B, L, 8192]",,4 to 640 in steps of 4
+llama-70b,llama,tp,2,prefill,add,none: residual addition,160,all GPUs at once,"[B, L, 8192]","[B, L, 8192]",,5 to 641 in steps of 4
+llama-70b,llama,tp,2,prefill,mlp,"mlp, prefill",80,all GPUs at once,"[B, L, 8192]","[B, L, 8192]","gate_up [28672, 8192]; down [8192, 14336]",7 to 639 in steps of 8
+llama-70b,llama,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]",weight [8192],642
+llama-70b,llama,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 8192]","[B, 1]","weight [32000, 8192]",643
+llama-70b,llama,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 8192]","weight [32000, 8192]",1
+llama-70b,llama,tp,2,decode,norm,"norm, decode",161,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]",weight [8192],2 to 642 in steps of 4
+llama-70b,llama,tp,2,decode,attention,"attention, decode",80,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]","qkv [5120, 8192]; out [8192, 4096]",3 to 635 in steps of 8
+llama-70b,llama,tp,2,decode,allreduce,"allreduce, decode",160,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]",,4 to 640 in steps of 4
+llama-70b,llama,tp,2,decode,add,none: residual addition,160,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]",,5 to 641 in steps of 4
+llama-70b,llama,tp,2,decode,mlp,"mlp, decode",80,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]","gate_up [28672, 8192]; down [8192, 14336]",7 to 639 in steps of 8
+llama-70b,llama,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 8192]","[B, 1]","weight [32000, 8192]",643
+llama-70b,llama,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 8192]","weight [32000, 8192]",1
+llama-70b,llama,tp,4,prefill,norm,"norm, prefill",160,all GPUs at once,"[B, L, 8192]","[B, L, 8192]",weight [8192],2 to 638 in steps of 4
+llama-70b,llama,tp,4,prefill,attention,"attention, prefill",80,all GPUs at once,"[B, L, 8192]","[B, L, 8192]","qkv [2560, 8192]; out [8192, 2048]",3 to 635 in steps of 8
+llama-70b,llama,tp,4,prefill,allreduce,"allreduce, prefill",160,all GPUs at once,"[B, L, 8192]","[B, L, 8192]",,4 to 640 in steps of 4
+llama-70b,llama,tp,4,prefill,add,none: residual addition,160,all GPUs at once,"[B, L, 8192]","[B, L, 8192]",,5 to 641 in steps of 4
+llama-70b,llama,tp,4,prefill,mlp,"mlp, prefill",80,all GPUs at once,"[B, L, 8192]","[B, L, 8192]","gate_up [14336, 8192]; down [8192, 7168]",7 to 639 in steps of 8
+llama-70b,llama,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]",weight [8192],642
+llama-70b,llama,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 8192]","[B, 1]","weight [32000, 8192]",643
+llama-70b,llama,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 8192]","weight [32000, 8192]",1
+llama-70b,llama,tp,4,decode,norm,"norm, decode",161,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]",weight [8192],2 to 642 in steps of 4
+llama-70b,llama,tp,4,decode,attention,"attention, decode",80,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]","qkv [2560, 8192]; out [8192, 2048]",3 to 635 in steps of 8
+llama-70b,llama,tp,4,decode,allreduce,"allreduce, decode",160,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]",,4 to 640 in steps of 4
+llama-70b,llama,tp,4,decode,add,none: residual addition,160,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]",,5 to 641 in steps of 4
+llama-70b,llama,tp,4,decode,mlp,"mlp, decode",80,all GPUs at once,"[B, 1, 8192]","[B, 1, 8192]","gate_up [14336, 8192]; down [8192, 7168]",7 to 639 in steps of 8
+llama-70b,llama,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 8192]","[B, 1]","weight [32000, 8192]",643
+llama-70b,llama,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 8192]","weight [32000, 8192]",1
+llama-70b,llama,pp,2,prefill,norm,"norm, prefill",160,"GPU 0, then 1","[B, L, 8192]","[B, L, 8192]",weight [8192],2 to 239 in steps of 3; 243 to 480 in steps of 3
+llama-70b,llama,pp,2,prefill,attention,"attention, prefill",80,"GPU 0, then 1","[B, L, 8192]","[B, L, 8192]","qkv [10240, 8192]; out [8192, 8192]",3 to 237 in steps of 6; 244 to 478 in steps of 6
+llama-70b,llama,pp,2,prefill,add,none: residual addition,160,"GPU 0, then 1","[B, L, 8192]","[B, L, 8192]",,4 to 241 in steps of 3; 245 to 482 in steps of 3
+llama-70b,llama,pp,2,prefill,mlp,"mlp, prefill",80,"GPU 0, then 1","[B, L, 8192]","[B, L, 8192]","gate_up [57344, 8192]; down [8192, 28672]",6 to 240 in steps of 6; 247 to 481 in steps of 6
+llama-70b,llama,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 8192]","[B, L, 8192]",,242
+llama-70b,llama,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 8192]","[B, 1, 8192]",weight [8192],483
+llama-70b,llama,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 8192]","[B, 1]","weight [32000, 8192]",484
+llama-70b,llama,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,485
+llama-70b,llama,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 8192]","weight [32000, 8192]",1
+llama-70b,llama,pp,2,decode,norm,"norm, decode",161,"GPU 0, then 1","[B, 1, 8192]","[B, 1, 8192]",weight [8192],2 to 239 in steps of 3; 243 to 483 in steps of 3
+llama-70b,llama,pp,2,decode,attention,"attention, decode",80,"GPU 0, then 1","[B, 1, 8192]","[B, 1, 8192]","qkv [10240, 8192]; out [8192, 8192]",3 to 237 in steps of 6; 244 to 478 in steps of 6
+llama-70b,llama,pp,2,decode,add,none: residual addition,160,"GPU 0, then 1","[B, 1, 8192]","[B, 1, 8192]",,4 to 241 in steps of 3; 245 to 482 in steps of 3
+llama-70b,llama,pp,2,decode,mlp,"mlp, decode",80,"GPU 0, then 1","[B, 1, 8192]","[B, 1, 8192]","gate_up [57344, 8192]; down [8192, 28672]",6 to 240 in steps of 6; 247 to 481 in steps of 6
+llama-70b,llama,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 8192]","[B, 1, 8192]",,242
+llama-70b,llama,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 8192]","[B, 1]","weight [32000, 8192]",484
+llama-70b,llama,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,485
+llama-70b,llama,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 8192]","weight [32000, 8192]",1
+llama-70b,llama,pp,4,prefill,norm,"norm, prefill",160,"GPU 0, then 1, then 2, then 3","[B, L, 8192]","[B, L, 8192]",weight [8192],2 to 119 in steps of 3; 123 to 240 in steps of 3; 244 to 361 in steps of 3; 365 to 482 in steps of 3
+llama-70b,llama,pp,4,prefill,attention,"attention, prefill",80,"GPU 0, then 1, then 2, then 3","[B, L, 8192]","[B, L, 8192]","qkv [10240, 8192]; out [8192, 8192]",3 to 117 in steps of 6; 124 to 238 in steps of 6; 245 to 359 in steps of 6; 366 to 480 in steps of 6
+llama-70b,llama,pp,4,prefill,add,none: residual addition,160,"GPU 0, then 1, then 2, then 3","[B, L, 8192]","[B, L, 8192]",,4 to 121 in steps of 3; 125 to 242 in steps of 3; 246 to 363 in steps of 3; 367 to 484 in steps of 3
+llama-70b,llama,pp,4,prefill,mlp,"mlp, prefill",80,"GPU 0, then 1, then 2, then 3","[B, L, 8192]","[B, L, 8192]","gate_up [57344, 8192]; down [8192, 28672]",6 to 120 in steps of 6; 127 to 241 in steps of 6; 248 to 362 in steps of 6; 369 to 483 in steps of 6
+llama-70b,llama,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 8192]","[B, L, 8192]",,122 to 364 in steps of 121
+llama-70b,llama,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 8192]","[B, 1, 8192]",weight [8192],485
+llama-70b,llama,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 8192]","[B, 1]","weight [32000, 8192]",486
+llama-70b,llama,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,487
+llama-70b,llama,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 8192]","weight [32000, 8192]",1
+llama-70b,llama,pp,4,decode,norm,"norm, decode",161,"GPU 0, then 1, then 2, then 3","[B, 1, 8192]","[B, 1, 8192]",weight [8192],2 to 119 in steps of 3; 123 to 240 in steps of 3; 244 to 361 in steps of 3; 365 to 485 in steps of 3
+llama-70b,llama,pp,4,decode,attention,"attention, decode",80,"GPU 0, then 1, then 2, then 3","[B, 1, 8192]","[B, 1, 8192]","qkv [10240, 8192]; out [8192, 8192]",3 to 117 in steps of 6; 124 to 238 in steps of 6; 245 to 359 in steps of 6; 366 to 480 in steps of 6
+llama-70b,llama,pp,4,decode,add,none: residual addition,160,"GPU 0, then 1, then 2, then 3","[B, 1, 8192]","[B, 1, 8192]",,4 to 121 in steps of 3; 125 to 242 in steps of 3; 246 to 363 in steps of 3; 367 to 484 in steps of 3
+llama-70b,llama,pp,4,decode,mlp,"mlp, decode",80,"GPU 0, then 1, then 2, then 3","[B, 1, 8192]","[B, 1, 8192]","gate_up [57344, 8192]; down [8192, 28672]",6 to 120 in steps of 6; 127 to 241 in steps of 6; 248 to 362 in steps of 6; 369 to 483 in steps of 6
+llama-70b,llama,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 8192]","[B, 1, 8192]",,122 to 364 in steps of 121
+llama-70b,llama,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 8192]","[B, 1]","weight [32000, 8192]",486
+llama-70b,llama,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,487
+llama-70b,llama,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 8192]","weight [32000, 8192]",1
+llama-70b,llama,dp,2,prefill,norm,"norm, prefill",160,all GPUs at once,"[B/2, L, 8192]","[B/2, L, 8192]",weight [8192],2 to 479 in steps of 3
+llama-70b,llama,dp,2,prefill,attention,"attention, prefill",80,all GPUs at once,"[B/2, L, 8192]","[B/2, L, 8192]","qkv [10240, 8192]; out [8192, 8192]",3 to 477 in steps of 6
+llama-70b,llama,dp,2,prefill,add,none: residual addition,160,all GPUs at once,"[B/2, L, 8192]","[B/2, L, 8192]",,4 to 481 in steps of 3
+llama-70b,llama,dp,2,prefill,mlp,"mlp, prefill",80,all GPUs at once,"[B/2, L, 8192]","[B/2, L, 8192]","gate_up [57344, 8192]; down [8192, 28672]",6 to 480 in steps of 6
+llama-70b,llama,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 8192]","[B/2, 1, 8192]",weight [8192],482
+llama-70b,llama,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 8192]","[B/2, 1]","weight [32000, 8192]",483
+llama-70b,llama,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 8192]","weight [32000, 8192]",1
+llama-70b,llama,dp,2,decode,norm,"norm, decode",161,all GPUs at once,"[B/2, 1, 8192]","[B/2, 1, 8192]",weight [8192],2 to 482 in steps of 3
+llama-70b,llama,dp,2,decode,attention,"attention, decode",80,all GPUs at once,"[B/2, 1, 8192]","[B/2, 1, 8192]","qkv [10240, 8192]; out [8192, 8192]",3 to 477 in steps of 6
+llama-70b,llama,dp,2,decode,add,none: residual addition,160,all GPUs at once,"[B/2, 1, 8192]","[B/2, 1, 8192]",,4 to 481 in steps of 3
+llama-70b,llama,dp,2,decode,mlp,"mlp, decode",80,all GPUs at once,"[B/2, 1, 8192]","[B/2, 1, 8192]","gate_up [57344, 8192]; down [8192, 28672]",6 to 480 in steps of 6
+llama-70b,llama,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 8192]","[B/2, 1]","weight [32000, 8192]",483
+llama-70b,llama,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+llama-70b,llama,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 8192]","weight [32000, 8192]",1
+llama-70b,llama,dp,4,prefill,norm,"norm, prefill",160,all GPUs at once,"[B/4, L, 8192]","[B/4, L, 8192]",weight [8192],2 to 479 in steps of 3
+llama-70b,llama,dp,4,prefill,attention,"attention, prefill",80,all GPUs at once,"[B/4, L, 8192]","[B/4, L, 8192]","qkv [10240, 8192]; out [8192, 8192]",3 to 477 in steps of 6
+llama-70b,llama,dp,4,prefill,add,none: residual addition,160,all GPUs at once,"[B/4, L, 8192]","[B/4, L, 8192]",,4 to 481 in steps of 3
+llama-70b,llama,dp,4,prefill,mlp,"mlp, prefill",80,all GPUs at once,"[B/4, L, 8192]","[B/4, L, 8192]","gate_up [57344, 8192]; down [8192, 28672]",6 to 480 in steps of 6
+llama-70b,llama,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 8192]","[B/4, 1, 8192]",weight [8192],482
+llama-70b,llama,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 8192]","[B/4, 1]","weight [32000, 8192]",483
+llama-70b,llama,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 8192]","weight [32000, 8192]",1
+llama-70b,llama,dp,4,decode,norm,"norm, decode",161,all GPUs at once,"[B/4, 1, 8192]","[B/4, 1, 8192]",weight [8192],2 to 482 in steps of 3
+llama-70b,llama,dp,4,decode,attention,"attention, decode",80,all GPUs at once,"[B/4, 1, 8192]","[B/4, 1, 8192]","qkv [10240, 8192]; out [8192, 8192]",3 to 477 in steps of 6
+llama-70b,llama,dp,4,decode,add,none: residual addition,160,all GPUs at once,"[B/4, 1, 8192]","[B/4, 1, 8192]",,4 to 481 in steps of 3
+llama-70b,llama,dp,4,decode,mlp,"mlp, decode",80,all GPUs at once,"[B/4, 1, 8192]","[B/4, 1, 8192]","gate_up [57344, 8192]; down [8192, 28672]",6 to 480 in steps of 6
+llama-70b,llama,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 8192]","[B/4, 1]","weight [32000, 8192]",483
+llama-70b,llama,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1
+mistral-8b,mistral,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,tp,2,prefill,norm,"norm, prefill",72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 286 in steps of 4
+mistral-8b,mistral,tp,2,prefill,attention,"attention, prefill",36,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","qkv [3072, 4096]; out [4096, 2048]",3 to 283 in steps of 8
+mistral-8b,mistral,tp,2,prefill,allreduce,"allreduce, prefill",72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,4 to 288 in steps of 4
+mistral-8b,mistral,tp,2,prefill,add,none: residual addition,72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,5 to 289 in steps of 4
+mistral-8b,mistral,tp,2,prefill,mlp,"mlp, prefill",36,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","gate_up [12288, 4096]; down [4096, 6144]",7 to 287 in steps of 8
+mistral-8b,mistral,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],290
+mistral-8b,mistral,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [131072, 4096]",291
+mistral-8b,mistral,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,tp,2,decode,norm,"norm, decode",73,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 290 in steps of 4
+mistral-8b,mistral,tp,2,decode,attention,"attention, decode",36,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","qkv [3072, 4096]; out [4096, 2048]",3 to 283 in steps of 8
+mistral-8b,mistral,tp,2,decode,allreduce,"allreduce, decode",72,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,4 to 288 in steps of 4
+mistral-8b,mistral,tp,2,decode,add,none: residual addition,72,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,5 to 289 in steps of 4
+mistral-8b,mistral,tp,2,decode,mlp,"mlp, decode",36,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","gate_up [12288, 4096]; down [4096, 6144]",7 to 287 in steps of 8
+mistral-8b,mistral,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [131072, 4096]",291
+mistral-8b,mistral,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,tp,4,prefill,norm,"norm, prefill",72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 286 in steps of 4
+mistral-8b,mistral,tp,4,prefill,attention,"attention, prefill",36,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","qkv [1536, 4096]; out [4096, 1024]",3 to 283 in steps of 8
+mistral-8b,mistral,tp,4,prefill,allreduce,"allreduce, prefill",72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,4 to 288 in steps of 4
+mistral-8b,mistral,tp,4,prefill,add,none: residual addition,72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,5 to 289 in steps of 4
+mistral-8b,mistral,tp,4,prefill,mlp,"mlp, prefill",36,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","gate_up [6144, 4096]; down [4096, 3072]",7 to 287 in steps of 8
+mistral-8b,mistral,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],290
+mistral-8b,mistral,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [131072, 4096]",291
+mistral-8b,mistral,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,tp,4,decode,norm,"norm, decode",73,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 290 in steps of 4
+mistral-8b,mistral,tp,4,decode,attention,"attention, decode",36,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","qkv [1536, 4096]; out [4096, 1024]",3 to 283 in steps of 8
+mistral-8b,mistral,tp,4,decode,allreduce,"allreduce, decode",72,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,4 to 288 in steps of 4
+mistral-8b,mistral,tp,4,decode,add,none: residual addition,72,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,5 to 289 in steps of 4
+mistral-8b,mistral,tp,4,decode,mlp,"mlp, decode",36,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","gate_up [6144, 4096]; down [4096, 3072]",7 to 287 in steps of 8
+mistral-8b,mistral,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [131072, 4096]",291
+mistral-8b,mistral,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,pp,2,prefill,norm,"norm, prefill",72,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 107 in steps of 3; 111 to 216 in steps of 3
+mistral-8b,mistral,pp,2,prefill,attention,"attention, prefill",36,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 105 in steps of 6; 112 to 214 in steps of 6
+mistral-8b,mistral,pp,2,prefill,add,none: residual addition,72,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]",,4 to 109 in steps of 3; 113 to 218 in steps of 3
+mistral-8b,mistral,pp,2,prefill,mlp,"mlp, prefill",36,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 108 in steps of 6; 115 to 217 in steps of 6
+mistral-8b,mistral,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 4096]","[B, L, 4096]",,110
+mistral-8b,mistral,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],219
+mistral-8b,mistral,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 4096]","[B, 1]","weight [131072, 4096]",220
+mistral-8b,mistral,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,221
+mistral-8b,mistral,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,pp,2,decode,norm,"norm, decode",73,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 107 in steps of 3; 111 to 219 in steps of 3
+mistral-8b,mistral,pp,2,decode,attention,"attention, decode",36,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 105 in steps of 6; 112 to 214 in steps of 6
+mistral-8b,mistral,pp,2,decode,add,none: residual addition,72,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]",,4 to 109 in steps of 3; 113 to 218 in steps of 3
+mistral-8b,mistral,pp,2,decode,mlp,"mlp, decode",36,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 108 in steps of 6; 115 to 217 in steps of 6
+mistral-8b,mistral,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 4096]","[B, 1, 4096]",,110
+mistral-8b,mistral,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 4096]","[B, 1]","weight [131072, 4096]",220
+mistral-8b,mistral,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,221
+mistral-8b,mistral,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,pp,4,prefill,norm,"norm, prefill",72,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 53 in steps of 3; 57 to 108 in steps of 3; 112 to 163 in steps of 3; 167 to 218 in steps of 3
+mistral-8b,mistral,pp,4,prefill,attention,"attention, prefill",36,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 51 in steps of 6; 58 to 106 in steps of 6; 113 to 161 in steps of 6; 168 to 216 in steps of 6
+mistral-8b,mistral,pp,4,prefill,add,none: residual addition,72,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]",,4 to 55 in steps of 3; 59 to 110 in steps of 3; 114 to 165 in steps of 3; 169 to 220 in steps of 3
+mistral-8b,mistral,pp,4,prefill,mlp,"mlp, prefill",36,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 54 in steps of 6; 61 to 109 in steps of 6; 116 to 164 in steps of 6; 171 to 219 in steps of 6
+mistral-8b,mistral,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 4096]","[B, L, 4096]",,56 to 166 in steps of 55
+mistral-8b,mistral,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],221
+mistral-8b,mistral,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 4096]","[B, 1]","weight [131072, 4096]",222
+mistral-8b,mistral,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,223
+mistral-8b,mistral,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,pp,4,decode,norm,"norm, decode",73,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 53 in steps of 3; 57 to 108 in steps of 3; 112 to 163 in steps of 3; 167 to 221 in steps of 3
+mistral-8b,mistral,pp,4,decode,attention,"attention, decode",36,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 51 in steps of 6; 58 to 106 in steps of 6; 113 to 161 in steps of 6; 168 to 216 in steps of 6
+mistral-8b,mistral,pp,4,decode,add,none: residual addition,72,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]",,4 to 55 in steps of 3; 59 to 110 in steps of 3; 114 to 165 in steps of 3; 169 to 220 in steps of 3
+mistral-8b,mistral,pp,4,decode,mlp,"mlp, decode",36,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 54 in steps of 6; 61 to 109 in steps of 6; 116 to 164 in steps of 6; 171 to 219 in steps of 6
+mistral-8b,mistral,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 4096]","[B, 1, 4096]",,56 to 166 in steps of 55
+mistral-8b,mistral,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 4096]","[B, 1]","weight [131072, 4096]",222
+mistral-8b,mistral,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,223
+mistral-8b,mistral,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,dp,2,prefill,norm,"norm, prefill",72,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]",weight [4096],2 to 215 in steps of 3
+mistral-8b,mistral,dp,2,prefill,attention,"attention, prefill",36,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 213 in steps of 6
+mistral-8b,mistral,dp,2,prefill,add,none: residual addition,72,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]",,4 to 217 in steps of 3
+mistral-8b,mistral,dp,2,prefill,mlp,"mlp, prefill",36,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 216 in steps of 6
+mistral-8b,mistral,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",weight [4096],218
+mistral-8b,mistral,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1]","weight [131072, 4096]",219
+mistral-8b,mistral,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,dp,2,decode,norm,"norm, decode",73,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",weight [4096],2 to 218 in steps of 3
+mistral-8b,mistral,dp,2,decode,attention,"attention, decode",36,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 213 in steps of 6
+mistral-8b,mistral,dp,2,decode,add,none: residual addition,72,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",,4 to 217 in steps of 3
+mistral-8b,mistral,dp,2,decode,mlp,"mlp, decode",36,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 216 in steps of 6
+mistral-8b,mistral,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1]","weight [131072, 4096]",219
+mistral-8b,mistral,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+mistral-8b,mistral,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,dp,4,prefill,norm,"norm, prefill",72,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]",weight [4096],2 to 215 in steps of 3
+mistral-8b,mistral,dp,4,prefill,attention,"attention, prefill",36,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 213 in steps of 6
+mistral-8b,mistral,dp,4,prefill,add,none: residual addition,72,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]",,4 to 217 in steps of 3
+mistral-8b,mistral,dp,4,prefill,mlp,"mlp, prefill",36,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 216 in steps of 6
+mistral-8b,mistral,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",weight [4096],218
+mistral-8b,mistral,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1]","weight [131072, 4096]",219
+mistral-8b,mistral,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 4096]","weight [131072, 4096]",1
+mistral-8b,mistral,dp,4,decode,norm,"norm, decode",73,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",weight [4096],2 to 218 in steps of 3
+mistral-8b,mistral,dp,4,decode,attention,"attention, decode",36,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 213 in steps of 6
+mistral-8b,mistral,dp,4,decode,add,none: residual addition,72,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",,4 to 217 in steps of 3
+mistral-8b,mistral,dp,4,decode,mlp,"mlp, decode",36,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 216 in steps of 6
+mistral-8b,mistral,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1]","weight [131072, 4096]",219
+mistral-8b,mistral,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1
+mistral-24b,mistral,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,tp,2,prefill,norm,"norm, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 318 in steps of 4
+mistral-24b,mistral,tp,2,prefill,attention,"attention, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","qkv [3072, 5120]; out [5120, 2048]",3 to 315 in steps of 8
+mistral-24b,mistral,tp,2,prefill,allreduce,"allreduce, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,4 to 320 in steps of 4
+mistral-24b,mistral,tp,2,prefill,add,none: residual addition,80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,5 to 321 in steps of 4
+mistral-24b,mistral,tp,2,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","gate_up [32768, 5120]; down [5120, 16384]",7 to 319 in steps of 8
+mistral-24b,mistral,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],322
+mistral-24b,mistral,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [131072, 5120]",323
+mistral-24b,mistral,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,tp,2,decode,norm,"norm, decode",81,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 322 in steps of 4
+mistral-24b,mistral,tp,2,decode,attention,"attention, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","qkv [3072, 5120]; out [5120, 2048]",3 to 315 in steps of 8
+mistral-24b,mistral,tp,2,decode,allreduce,"allreduce, decode",80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,4 to 320 in steps of 4
+mistral-24b,mistral,tp,2,decode,add,none: residual addition,80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,5 to 321 in steps of 4
+mistral-24b,mistral,tp,2,decode,mlp,"mlp, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","gate_up [32768, 5120]; down [5120, 16384]",7 to 319 in steps of 8
+mistral-24b,mistral,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [131072, 5120]",323
+mistral-24b,mistral,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,tp,4,prefill,norm,"norm, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 318 in steps of 4
+mistral-24b,mistral,tp,4,prefill,attention,"attention, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","qkv [1536, 5120]; out [5120, 1024]",3 to 315 in steps of 8
+mistral-24b,mistral,tp,4,prefill,allreduce,"allreduce, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,4 to 320 in steps of 4
+mistral-24b,mistral,tp,4,prefill,add,none: residual addition,80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,5 to 321 in steps of 4
+mistral-24b,mistral,tp,4,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","gate_up [16384, 5120]; down [5120, 8192]",7 to 319 in steps of 8
+mistral-24b,mistral,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],322
+mistral-24b,mistral,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [131072, 5120]",323
+mistral-24b,mistral,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,tp,4,decode,norm,"norm, decode",81,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 322 in steps of 4
+mistral-24b,mistral,tp,4,decode,attention,"attention, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","qkv [1536, 5120]; out [5120, 1024]",3 to 315 in steps of 8
+mistral-24b,mistral,tp,4,decode,allreduce,"allreduce, decode",80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,4 to 320 in steps of 4
+mistral-24b,mistral,tp,4,decode,add,none: residual addition,80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,5 to 321 in steps of 4
+mistral-24b,mistral,tp,4,decode,mlp,"mlp, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","gate_up [16384, 5120]; down [5120, 8192]",7 to 319 in steps of 8
+mistral-24b,mistral,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [131072, 5120]",323
+mistral-24b,mistral,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,pp,2,prefill,norm,"norm, prefill",80,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 119 in steps of 3; 123 to 240 in steps of 3
+mistral-24b,mistral,pp,2,prefill,attention,"attention, prefill",40,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]","qkv [6144, 5120]; out [5120, 4096]",3 to 117 in steps of 6; 124 to 238 in steps of 6
+mistral-24b,mistral,pp,2,prefill,add,none: residual addition,80,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]",,4 to 121 in steps of 3; 125 to 242 in steps of 3
+mistral-24b,mistral,pp,2,prefill,mlp,"mlp, prefill",40,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]","gate_up [65536, 5120]; down [5120, 32768]",6 to 120 in steps of 6; 127 to 241 in steps of 6
+mistral-24b,mistral,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 5120]","[B, L, 5120]",,122
+mistral-24b,mistral,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],243
+mistral-24b,mistral,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 5120]","[B, 1]","weight [131072, 5120]",244
+mistral-24b,mistral,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,245
+mistral-24b,mistral,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,pp,2,decode,norm,"norm, decode",81,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 119 in steps of 3; 123 to 243 in steps of 3
+mistral-24b,mistral,pp,2,decode,attention,"attention, decode",40,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]","qkv [6144, 5120]; out [5120, 4096]",3 to 117 in steps of 6; 124 to 238 in steps of 6
+mistral-24b,mistral,pp,2,decode,add,none: residual addition,80,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]",,4 to 121 in steps of 3; 125 to 242 in steps of 3
+mistral-24b,mistral,pp,2,decode,mlp,"mlp, decode",40,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]","gate_up [65536, 5120]; down [5120, 32768]",6 to 120 in steps of 6; 127 to 241 in steps of 6
+mistral-24b,mistral,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 5120]","[B, 1, 5120]",,122
+mistral-24b,mistral,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 5120]","[B, 1]","weight [131072, 5120]",244
+mistral-24b,mistral,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,245
+mistral-24b,mistral,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,pp,4,prefill,norm,"norm, prefill",80,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 59 in steps of 3; 63 to 120 in steps of 3; 124 to 181 in steps of 3; 185 to 242 in steps of 3
+mistral-24b,mistral,pp,4,prefill,attention,"attention, prefill",40,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]","qkv [6144, 5120]; out [5120, 4096]",3 to 57 in steps of 6; 64 to 118 in steps of 6; 125 to 179 in steps of 6; 186 to 240 in steps of 6
+mistral-24b,mistral,pp,4,prefill,add,none: residual addition,80,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]",,4 to 61 in steps of 3; 65 to 122 in steps of 3; 126 to 183 in steps of 3; 187 to 244 in steps of 3
+mistral-24b,mistral,pp,4,prefill,mlp,"mlp, prefill",40,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]","gate_up [65536, 5120]; down [5120, 32768]",6 to 60 in steps of 6; 67 to 121 in steps of 6; 128 to 182 in steps of 6; 189 to 243 in steps of 6
+mistral-24b,mistral,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 5120]","[B, L, 5120]",,62 to 184 in steps of 61
+mistral-24b,mistral,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],245
+mistral-24b,mistral,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 5120]","[B, 1]","weight [131072, 5120]",246
+mistral-24b,mistral,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,247
+mistral-24b,mistral,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,pp,4,decode,norm,"norm, decode",81,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 59 in steps of 3; 63 to 120 in steps of 3; 124 to 181 in steps of 3; 185 to 245 in steps of 3
+mistral-24b,mistral,pp,4,decode,attention,"attention, decode",40,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]","qkv [6144, 5120]; out [5120, 4096]",3 to 57 in steps of 6; 64 to 118 in steps of 6; 125 to 179 in steps of 6; 186 to 240 in steps of 6
+mistral-24b,mistral,pp,4,decode,add,none: residual addition,80,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]",,4 to 61 in steps of 3; 65 to 122 in steps of 3; 126 to 183 in steps of 3; 187 to 244 in steps of 3
+mistral-24b,mistral,pp,4,decode,mlp,"mlp, decode",40,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]","gate_up [65536, 5120]; down [5120, 32768]",6 to 60 in steps of 6; 67 to 121 in steps of 6; 128 to 182 in steps of 6; 189 to 243 in steps of 6
+mistral-24b,mistral,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 5120]","[B, 1, 5120]",,62 to 184 in steps of 61
+mistral-24b,mistral,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 5120]","[B, 1]","weight [131072, 5120]",246
+mistral-24b,mistral,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,247
+mistral-24b,mistral,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,dp,2,prefill,norm,"norm, prefill",80,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]",weight [5120],2 to 239 in steps of 3
+mistral-24b,mistral,dp,2,prefill,attention,"attention, prefill",40,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]","qkv [6144, 5120]; out [5120, 4096]",3 to 237 in steps of 6
+mistral-24b,mistral,dp,2,prefill,add,none: residual addition,80,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]",,4 to 241 in steps of 3
+mistral-24b,mistral,dp,2,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]","gate_up [65536, 5120]; down [5120, 32768]",6 to 240 in steps of 6
+mistral-24b,mistral,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",weight [5120],242
+mistral-24b,mistral,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1]","weight [131072, 5120]",243
+mistral-24b,mistral,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,dp,2,decode,norm,"norm, decode",81,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",weight [5120],2 to 242 in steps of 3
+mistral-24b,mistral,dp,2,decode,attention,"attention, decode",40,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]","qkv [6144, 5120]; out [5120, 4096]",3 to 237 in steps of 6
+mistral-24b,mistral,dp,2,decode,add,none: residual addition,80,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",,4 to 241 in steps of 3
+mistral-24b,mistral,dp,2,decode,mlp,"mlp, decode",40,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]","gate_up [65536, 5120]; down [5120, 32768]",6 to 240 in steps of 6
+mistral-24b,mistral,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1]","weight [131072, 5120]",243
+mistral-24b,mistral,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+mistral-24b,mistral,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,dp,4,prefill,norm,"norm, prefill",80,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]",weight [5120],2 to 239 in steps of 3
+mistral-24b,mistral,dp,4,prefill,attention,"attention, prefill",40,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]","qkv [6144, 5120]; out [5120, 4096]",3 to 237 in steps of 6
+mistral-24b,mistral,dp,4,prefill,add,none: residual addition,80,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]",,4 to 241 in steps of 3
+mistral-24b,mistral,dp,4,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]","gate_up [65536, 5120]; down [5120, 32768]",6 to 240 in steps of 6
+mistral-24b,mistral,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",weight [5120],242
+mistral-24b,mistral,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1]","weight [131072, 5120]",243
+mistral-24b,mistral,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 5120]","weight [131072, 5120]",1
+mistral-24b,mistral,dp,4,decode,norm,"norm, decode",81,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",weight [5120],2 to 242 in steps of 3
+mistral-24b,mistral,dp,4,decode,attention,"attention, decode",40,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]","qkv [6144, 5120]; out [5120, 4096]",3 to 237 in steps of 6
+mistral-24b,mistral,dp,4,decode,add,none: residual addition,80,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",,4 to 241 in steps of 3
+mistral-24b,mistral,dp,4,decode,mlp,"mlp, decode",40,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]","gate_up [65536, 5120]; down [5120, 32768]",6 to 240 in steps of 6
+mistral-24b,mistral,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1]","weight [131072, 5120]",243
+mistral-24b,mistral,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1
+mixtral-8x7b,mistral,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,tp,2,prefill,norm,"norm, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 254 in steps of 4
+mixtral-8x7b,mistral,tp,2,prefill,attention,"attention, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","qkv [3072, 4096]; out [4096, 2048]",3 to 251 in steps of 8
+mixtral-8x7b,mistral,tp,2,prefill,allreduce,"allreduce, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,4 to 256 in steps of 4
+mixtral-8x7b,mistral,tp,2,prefill,add,none: residual addition,64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,5 to 257 in steps of 4
+mixtral-8x7b,mistral,tp,2,prefill,moe_mlp,"moe_mlp, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","gate [8, 4096]; 8x gate_up [14336, 4096]; 8x down [4096, 7168]",7 to 255 in steps of 8
+mixtral-8x7b,mistral,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],258
+mixtral-8x7b,mistral,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+mixtral-8x7b,mistral,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,tp,2,decode,norm,"norm, decode",65,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 258 in steps of 4
+mixtral-8x7b,mistral,tp,2,decode,attention,"attention, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","qkv [3072, 4096]; out [4096, 2048]",3 to 251 in steps of 8
+mixtral-8x7b,mistral,tp,2,decode,allreduce,"allreduce, decode",64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,4 to 256 in steps of 4
+mixtral-8x7b,mistral,tp,2,decode,add,none: residual addition,64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,5 to 257 in steps of 4
+mixtral-8x7b,mistral,tp,2,decode,moe_mlp,"moe_mlp, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","gate [8, 4096]; 8x gate_up [14336, 4096]; 8x down [4096, 7168]",7 to 255 in steps of 8
+mixtral-8x7b,mistral,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+mixtral-8x7b,mistral,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,tp,4,prefill,norm,"norm, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 254 in steps of 4
+mixtral-8x7b,mistral,tp,4,prefill,attention,"attention, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","qkv [1536, 4096]; out [4096, 1024]",3 to 251 in steps of 8
+mixtral-8x7b,mistral,tp,4,prefill,allreduce,"allreduce, prefill",64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,4 to 256 in steps of 4
+mixtral-8x7b,mistral,tp,4,prefill,add,none: residual addition,64,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,5 to 257 in steps of 4
+mixtral-8x7b,mistral,tp,4,prefill,moe_mlp,"moe_mlp, prefill",32,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","gate [8, 4096]; 8x gate_up [7168, 4096]; 8x down [4096, 3584]",7 to 255 in steps of 8
+mixtral-8x7b,mistral,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],258
+mixtral-8x7b,mistral,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+mixtral-8x7b,mistral,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,tp,4,decode,norm,"norm, decode",65,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 258 in steps of 4
+mixtral-8x7b,mistral,tp,4,decode,attention,"attention, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","qkv [1536, 4096]; out [4096, 1024]",3 to 251 in steps of 8
+mixtral-8x7b,mistral,tp,4,decode,allreduce,"allreduce, decode",64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,4 to 256 in steps of 4
+mixtral-8x7b,mistral,tp,4,decode,add,none: residual addition,64,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,5 to 257 in steps of 4
+mixtral-8x7b,mistral,tp,4,decode,moe_mlp,"moe_mlp, decode",32,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","gate [8, 4096]; 8x gate_up [7168, 4096]; 8x down [4096, 3584]",7 to 255 in steps of 8
+mixtral-8x7b,mistral,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",259
+mixtral-8x7b,mistral,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,pp,2,prefill,norm,"norm, prefill",64,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 95 in steps of 3; 99 to 192 in steps of 3
+mixtral-8x7b,mistral,pp,2,prefill,attention,"attention, prefill",32,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 93 in steps of 6; 100 to 190 in steps of 6
+mixtral-8x7b,mistral,pp,2,prefill,add,none: residual addition,64,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]",,4 to 97 in steps of 3; 101 to 194 in steps of 3
+mixtral-8x7b,mistral,pp,2,prefill,moe_mlp,"moe_mlp, prefill",32,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]","gate [8, 4096]; 8x gate_up [28672, 4096]; 8x down [4096, 14336]",6 to 96 in steps of 6; 103 to 193 in steps of 6
+mixtral-8x7b,mistral,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 4096]","[B, L, 4096]",,98
+mixtral-8x7b,mistral,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],195
+mixtral-8x7b,mistral,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",196
+mixtral-8x7b,mistral,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,197
+mixtral-8x7b,mistral,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,pp,2,decode,norm,"norm, decode",65,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 95 in steps of 3; 99 to 195 in steps of 3
+mixtral-8x7b,mistral,pp,2,decode,attention,"attention, decode",32,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 93 in steps of 6; 100 to 190 in steps of 6
+mixtral-8x7b,mistral,pp,2,decode,add,none: residual addition,64,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]",,4 to 97 in steps of 3; 101 to 194 in steps of 3
+mixtral-8x7b,mistral,pp,2,decode,moe_mlp,"moe_mlp, decode",32,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]","gate [8, 4096]; 8x gate_up [28672, 4096]; 8x down [4096, 14336]",6 to 96 in steps of 6; 103 to 193 in steps of 6
+mixtral-8x7b,mistral,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 4096]","[B, 1, 4096]",,98
+mixtral-8x7b,mistral,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",196
+mixtral-8x7b,mistral,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,197
+mixtral-8x7b,mistral,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,pp,4,prefill,norm,"norm, prefill",64,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 47 in steps of 3; 51 to 96 in steps of 3; 100 to 145 in steps of 3; 149 to 194 in steps of 3
+mixtral-8x7b,mistral,pp,4,prefill,attention,"attention, prefill",32,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 45 in steps of 6; 52 to 94 in steps of 6; 101 to 143 in steps of 6; 150 to 192 in steps of 6
+mixtral-8x7b,mistral,pp,4,prefill,add,none: residual addition,64,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]",,4 to 49 in steps of 3; 53 to 98 in steps of 3; 102 to 147 in steps of 3; 151 to 196 in steps of 3
+mixtral-8x7b,mistral,pp,4,prefill,moe_mlp,"moe_mlp, prefill",32,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]","gate [8, 4096]; 8x gate_up [28672, 4096]; 8x down [4096, 14336]",6 to 48 in steps of 6; 55 to 97 in steps of 6; 104 to 146 in steps of 6; 153 to 195 in steps of 6
+mixtral-8x7b,mistral,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 4096]","[B, L, 4096]",,50 to 148 in steps of 49
+mixtral-8x7b,mistral,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],197
+mixtral-8x7b,mistral,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",198
+mixtral-8x7b,mistral,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,199
+mixtral-8x7b,mistral,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,pp,4,decode,norm,"norm, decode",65,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 47 in steps of 3; 51 to 96 in steps of 3; 100 to 145 in steps of 3; 149 to 197 in steps of 3
+mixtral-8x7b,mistral,pp,4,decode,attention,"attention, decode",32,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 45 in steps of 6; 52 to 94 in steps of 6; 101 to 143 in steps of 6; 150 to 192 in steps of 6
+mixtral-8x7b,mistral,pp,4,decode,add,none: residual addition,64,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]",,4 to 49 in steps of 3; 53 to 98 in steps of 3; 102 to 147 in steps of 3; 151 to 196 in steps of 3
+mixtral-8x7b,mistral,pp,4,decode,moe_mlp,"moe_mlp, decode",32,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]","gate [8, 4096]; 8x gate_up [28672, 4096]; 8x down [4096, 14336]",6 to 48 in steps of 6; 55 to 97 in steps of 6; 104 to 146 in steps of 6; 153 to 195 in steps of 6
+mixtral-8x7b,mistral,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 4096]","[B, 1, 4096]",,50 to 148 in steps of 49
+mixtral-8x7b,mistral,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 4096]","[B, 1]","weight [32000, 4096]",198
+mixtral-8x7b,mistral,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,199
+mixtral-8x7b,mistral,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,dp,2,prefill,norm,"norm, prefill",64,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]",weight [4096],2 to 191 in steps of 3
+mixtral-8x7b,mistral,dp,2,prefill,attention,"attention, prefill",32,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+mixtral-8x7b,mistral,dp,2,prefill,add,none: residual addition,64,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]",,4 to 193 in steps of 3
+mixtral-8x7b,mistral,dp,2,prefill,moe_mlp,"moe_mlp, prefill",32,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]","gate [8, 4096]; 8x gate_up [28672, 4096]; 8x down [4096, 14336]",6 to 192 in steps of 6
+mixtral-8x7b,mistral,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",weight [4096],194
+mixtral-8x7b,mistral,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1]","weight [32000, 4096]",195
+mixtral-8x7b,mistral,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,dp,2,decode,norm,"norm, decode",65,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",weight [4096],2 to 194 in steps of 3
+mixtral-8x7b,mistral,dp,2,decode,attention,"attention, decode",32,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+mixtral-8x7b,mistral,dp,2,decode,add,none: residual addition,64,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",,4 to 193 in steps of 3
+mixtral-8x7b,mistral,dp,2,decode,moe_mlp,"moe_mlp, decode",32,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]","gate [8, 4096]; 8x gate_up [28672, 4096]; 8x down [4096, 14336]",6 to 192 in steps of 6
+mixtral-8x7b,mistral,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1]","weight [32000, 4096]",195
+mixtral-8x7b,mistral,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+mixtral-8x7b,mistral,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,dp,4,prefill,norm,"norm, prefill",64,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]",weight [4096],2 to 191 in steps of 3
+mixtral-8x7b,mistral,dp,4,prefill,attention,"attention, prefill",32,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+mixtral-8x7b,mistral,dp,4,prefill,add,none: residual addition,64,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]",,4 to 193 in steps of 3
+mixtral-8x7b,mistral,dp,4,prefill,moe_mlp,"moe_mlp, prefill",32,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]","gate [8, 4096]; 8x gate_up [28672, 4096]; 8x down [4096, 14336]",6 to 192 in steps of 6
+mixtral-8x7b,mistral,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",weight [4096],194
+mixtral-8x7b,mistral,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1]","weight [32000, 4096]",195
+mixtral-8x7b,mistral,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 4096]","weight [32000, 4096]",1
+mixtral-8x7b,mistral,dp,4,decode,norm,"norm, decode",65,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",weight [4096],2 to 194 in steps of 3
+mixtral-8x7b,mistral,dp,4,decode,attention,"attention, decode",32,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]",3 to 189 in steps of 6
+mixtral-8x7b,mistral,dp,4,decode,add,none: residual addition,64,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",,4 to 193 in steps of 3
+mixtral-8x7b,mistral,dp,4,decode,moe_mlp,"moe_mlp, decode",32,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]","gate [8, 4096]; 8x gate_up [28672, 4096]; 8x down [4096, 14336]",6 to 192 in steps of 6
+mixtral-8x7b,mistral,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1]","weight [32000, 4096]",195
+mixtral-8x7b,mistral,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1
+qwen-8b,qwen,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,tp,2,prefill,norm,"norm, prefill",72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 286 in steps of 4
+qwen-8b,qwen,tp,2,prefill,attention,"attention, prefill",36,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","qkv [3072, 4096]; out [4096, 2048]; q_norm [128]; k_norm [128]",3 to 283 in steps of 8
+qwen-8b,qwen,tp,2,prefill,allreduce,"allreduce, prefill",72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,4 to 288 in steps of 4
+qwen-8b,qwen,tp,2,prefill,add,none: residual addition,72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,5 to 289 in steps of 4
+qwen-8b,qwen,tp,2,prefill,mlp,"mlp, prefill",36,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","gate_up [12288, 4096]; down [4096, 6144]",7 to 287 in steps of 8
+qwen-8b,qwen,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],290
+qwen-8b,qwen,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [151936, 4096]",291
+qwen-8b,qwen,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,tp,2,decode,norm,"norm, decode",73,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 290 in steps of 4
+qwen-8b,qwen,tp,2,decode,attention,"attention, decode",36,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","qkv [3072, 4096]; out [4096, 2048]; q_norm [128]; k_norm [128]",3 to 283 in steps of 8
+qwen-8b,qwen,tp,2,decode,allreduce,"allreduce, decode",72,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,4 to 288 in steps of 4
+qwen-8b,qwen,tp,2,decode,add,none: residual addition,72,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,5 to 289 in steps of 4
+qwen-8b,qwen,tp,2,decode,mlp,"mlp, decode",36,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","gate_up [12288, 4096]; down [4096, 6144]",7 to 287 in steps of 8
+qwen-8b,qwen,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [151936, 4096]",291
+qwen-8b,qwen,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,tp,4,prefill,norm,"norm, prefill",72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 286 in steps of 4
+qwen-8b,qwen,tp,4,prefill,attention,"attention, prefill",36,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","qkv [1536, 4096]; out [4096, 1024]; q_norm [128]; k_norm [128]",3 to 283 in steps of 8
+qwen-8b,qwen,tp,4,prefill,allreduce,"allreduce, prefill",72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,4 to 288 in steps of 4
+qwen-8b,qwen,tp,4,prefill,add,none: residual addition,72,all GPUs at once,"[B, L, 4096]","[B, L, 4096]",,5 to 289 in steps of 4
+qwen-8b,qwen,tp,4,prefill,mlp,"mlp, prefill",36,all GPUs at once,"[B, L, 4096]","[B, L, 4096]","gate_up [6144, 4096]; down [4096, 3072]",7 to 287 in steps of 8
+qwen-8b,qwen,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],290
+qwen-8b,qwen,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [151936, 4096]",291
+qwen-8b,qwen,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,tp,4,decode,norm,"norm, decode",73,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 290 in steps of 4
+qwen-8b,qwen,tp,4,decode,attention,"attention, decode",36,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","qkv [1536, 4096]; out [4096, 1024]; q_norm [128]; k_norm [128]",3 to 283 in steps of 8
+qwen-8b,qwen,tp,4,decode,allreduce,"allreduce, decode",72,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,4 to 288 in steps of 4
+qwen-8b,qwen,tp,4,decode,add,none: residual addition,72,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]",,5 to 289 in steps of 4
+qwen-8b,qwen,tp,4,decode,mlp,"mlp, decode",36,all GPUs at once,"[B, 1, 4096]","[B, 1, 4096]","gate_up [6144, 4096]; down [4096, 3072]",7 to 287 in steps of 8
+qwen-8b,qwen,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 4096]","[B, 1]","weight [151936, 4096]",291
+qwen-8b,qwen,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,pp,2,prefill,norm,"norm, prefill",72,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 107 in steps of 3; 111 to 216 in steps of 3
+qwen-8b,qwen,pp,2,prefill,attention,"attention, prefill",36,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]","qkv [6144, 4096]; out [4096, 4096]; q_norm [128]; k_norm [128]",3 to 105 in steps of 6; 112 to 214 in steps of 6
+qwen-8b,qwen,pp,2,prefill,add,none: residual addition,72,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]",,4 to 109 in steps of 3; 113 to 218 in steps of 3
+qwen-8b,qwen,pp,2,prefill,mlp,"mlp, prefill",36,"GPU 0, then 1","[B, L, 4096]","[B, L, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 108 in steps of 6; 115 to 217 in steps of 6
+qwen-8b,qwen,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 4096]","[B, L, 4096]",,110
+qwen-8b,qwen,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],219
+qwen-8b,qwen,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 4096]","[B, 1]","weight [151936, 4096]",220
+qwen-8b,qwen,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,221
+qwen-8b,qwen,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,pp,2,decode,norm,"norm, decode",73,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 107 in steps of 3; 111 to 219 in steps of 3
+qwen-8b,qwen,pp,2,decode,attention,"attention, decode",36,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]; q_norm [128]; k_norm [128]",3 to 105 in steps of 6; 112 to 214 in steps of 6
+qwen-8b,qwen,pp,2,decode,add,none: residual addition,72,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]",,4 to 109 in steps of 3; 113 to 218 in steps of 3
+qwen-8b,qwen,pp,2,decode,mlp,"mlp, decode",36,"GPU 0, then 1","[B, 1, 4096]","[B, 1, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 108 in steps of 6; 115 to 217 in steps of 6
+qwen-8b,qwen,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 4096]","[B, 1, 4096]",,110
+qwen-8b,qwen,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 4096]","[B, 1]","weight [151936, 4096]",220
+qwen-8b,qwen,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,221
+qwen-8b,qwen,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,pp,4,prefill,norm,"norm, prefill",72,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]",weight [4096],2 to 53 in steps of 3; 57 to 108 in steps of 3; 112 to 163 in steps of 3; 167 to 218 in steps of 3
+qwen-8b,qwen,pp,4,prefill,attention,"attention, prefill",36,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]","qkv [6144, 4096]; out [4096, 4096]; q_norm [128]; k_norm [128]",3 to 51 in steps of 6; 58 to 106 in steps of 6; 113 to 161 in steps of 6; 168 to 216 in steps of 6
+qwen-8b,qwen,pp,4,prefill,add,none: residual addition,72,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]",,4 to 55 in steps of 3; 59 to 110 in steps of 3; 114 to 165 in steps of 3; 169 to 220 in steps of 3
+qwen-8b,qwen,pp,4,prefill,mlp,"mlp, prefill",36,"GPU 0, then 1, then 2, then 3","[B, L, 4096]","[B, L, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 54 in steps of 6; 61 to 109 in steps of 6; 116 to 164 in steps of 6; 171 to 219 in steps of 6
+qwen-8b,qwen,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 4096]","[B, L, 4096]",,56 to 166 in steps of 55
+qwen-8b,qwen,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 4096]","[B, 1, 4096]",weight [4096],221
+qwen-8b,qwen,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 4096]","[B, 1]","weight [151936, 4096]",222
+qwen-8b,qwen,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,223
+qwen-8b,qwen,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,pp,4,decode,norm,"norm, decode",73,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]",weight [4096],2 to 53 in steps of 3; 57 to 108 in steps of 3; 112 to 163 in steps of 3; 167 to 221 in steps of 3
+qwen-8b,qwen,pp,4,decode,attention,"attention, decode",36,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]; q_norm [128]; k_norm [128]",3 to 51 in steps of 6; 58 to 106 in steps of 6; 113 to 161 in steps of 6; 168 to 216 in steps of 6
+qwen-8b,qwen,pp,4,decode,add,none: residual addition,72,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]",,4 to 55 in steps of 3; 59 to 110 in steps of 3; 114 to 165 in steps of 3; 169 to 220 in steps of 3
+qwen-8b,qwen,pp,4,decode,mlp,"mlp, decode",36,"GPU 0, then 1, then 2, then 3","[B, 1, 4096]","[B, 1, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 54 in steps of 6; 61 to 109 in steps of 6; 116 to 164 in steps of 6; 171 to 219 in steps of 6
+qwen-8b,qwen,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 4096]","[B, 1, 4096]",,56 to 166 in steps of 55
+qwen-8b,qwen,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 4096]","[B, 1]","weight [151936, 4096]",222
+qwen-8b,qwen,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,223
+qwen-8b,qwen,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,dp,2,prefill,norm,"norm, prefill",72,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]",weight [4096],2 to 215 in steps of 3
+qwen-8b,qwen,dp,2,prefill,attention,"attention, prefill",36,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]","qkv [6144, 4096]; out [4096, 4096]; q_norm [128]; k_norm [128]",3 to 213 in steps of 6
+qwen-8b,qwen,dp,2,prefill,add,none: residual addition,72,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]",,4 to 217 in steps of 3
+qwen-8b,qwen,dp,2,prefill,mlp,"mlp, prefill",36,all GPUs at once,"[B/2, L, 4096]","[B/2, L, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 216 in steps of 6
+qwen-8b,qwen,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",weight [4096],218
+qwen-8b,qwen,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1]","weight [151936, 4096]",219
+qwen-8b,qwen,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,dp,2,decode,norm,"norm, decode",73,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",weight [4096],2 to 218 in steps of 3
+qwen-8b,qwen,dp,2,decode,attention,"attention, decode",36,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]; q_norm [128]; k_norm [128]",3 to 213 in steps of 6
+qwen-8b,qwen,dp,2,decode,add,none: residual addition,72,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]",,4 to 217 in steps of 3
+qwen-8b,qwen,dp,2,decode,mlp,"mlp, decode",36,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 216 in steps of 6
+qwen-8b,qwen,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 4096]","[B/2, 1]","weight [151936, 4096]",219
+qwen-8b,qwen,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+qwen-8b,qwen,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,dp,4,prefill,norm,"norm, prefill",72,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]",weight [4096],2 to 215 in steps of 3
+qwen-8b,qwen,dp,4,prefill,attention,"attention, prefill",36,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]","qkv [6144, 4096]; out [4096, 4096]; q_norm [128]; k_norm [128]",3 to 213 in steps of 6
+qwen-8b,qwen,dp,4,prefill,add,none: residual addition,72,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]",,4 to 217 in steps of 3
+qwen-8b,qwen,dp,4,prefill,mlp,"mlp, prefill",36,all GPUs at once,"[B/4, L, 4096]","[B/4, L, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 216 in steps of 6
+qwen-8b,qwen,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",weight [4096],218
+qwen-8b,qwen,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1]","weight [151936, 4096]",219
+qwen-8b,qwen,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 4096]","weight [151936, 4096]",1
+qwen-8b,qwen,dp,4,decode,norm,"norm, decode",73,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",weight [4096],2 to 218 in steps of 3
+qwen-8b,qwen,dp,4,decode,attention,"attention, decode",36,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]","qkv [6144, 4096]; out [4096, 4096]; q_norm [128]; k_norm [128]",3 to 213 in steps of 6
+qwen-8b,qwen,dp,4,decode,add,none: residual addition,72,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]",,4 to 217 in steps of 3
+qwen-8b,qwen,dp,4,decode,mlp,"mlp, decode",36,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1, 4096]","gate_up [24576, 4096]; down [4096, 12288]",6 to 216 in steps of 6
+qwen-8b,qwen,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 4096]","[B/4, 1]","weight [151936, 4096]",219
+qwen-8b,qwen,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1
+qwen-14b,qwen,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,tp,2,prefill,norm,"norm, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 318 in steps of 4
+qwen-14b,qwen,tp,2,prefill,attention,"attention, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","qkv [3584, 5120]; out [5120, 2560]; q_norm [128]; k_norm [128]",3 to 315 in steps of 8
+qwen-14b,qwen,tp,2,prefill,allreduce,"allreduce, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,4 to 320 in steps of 4
+qwen-14b,qwen,tp,2,prefill,add,none: residual addition,80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,5 to 321 in steps of 4
+qwen-14b,qwen,tp,2,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","gate_up [17408, 5120]; down [5120, 8704]",7 to 319 in steps of 8
+qwen-14b,qwen,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],322
+qwen-14b,qwen,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",323
+qwen-14b,qwen,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,tp,2,decode,norm,"norm, decode",81,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 322 in steps of 4
+qwen-14b,qwen,tp,2,decode,attention,"attention, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","qkv [3584, 5120]; out [5120, 2560]; q_norm [128]; k_norm [128]",3 to 315 in steps of 8
+qwen-14b,qwen,tp,2,decode,allreduce,"allreduce, decode",80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,4 to 320 in steps of 4
+qwen-14b,qwen,tp,2,decode,add,none: residual addition,80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,5 to 321 in steps of 4
+qwen-14b,qwen,tp,2,decode,mlp,"mlp, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","gate_up [17408, 5120]; down [5120, 8704]",7 to 319 in steps of 8
+qwen-14b,qwen,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",323
+qwen-14b,qwen,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,tp,4,prefill,norm,"norm, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 318 in steps of 4
+qwen-14b,qwen,tp,4,prefill,attention,"attention, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","qkv [1792, 5120]; out [5120, 1280]; q_norm [128]; k_norm [128]",3 to 315 in steps of 8
+qwen-14b,qwen,tp,4,prefill,allreduce,"allreduce, prefill",80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,4 to 320 in steps of 4
+qwen-14b,qwen,tp,4,prefill,add,none: residual addition,80,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,5 to 321 in steps of 4
+qwen-14b,qwen,tp,4,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","gate_up [8704, 5120]; down [5120, 4352]",7 to 319 in steps of 8
+qwen-14b,qwen,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],322
+qwen-14b,qwen,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",323
+qwen-14b,qwen,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,tp,4,decode,norm,"norm, decode",81,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 322 in steps of 4
+qwen-14b,qwen,tp,4,decode,attention,"attention, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","qkv [1792, 5120]; out [5120, 1280]; q_norm [128]; k_norm [128]",3 to 315 in steps of 8
+qwen-14b,qwen,tp,4,decode,allreduce,"allreduce, decode",80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,4 to 320 in steps of 4
+qwen-14b,qwen,tp,4,decode,add,none: residual addition,80,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,5 to 321 in steps of 4
+qwen-14b,qwen,tp,4,decode,mlp,"mlp, decode",40,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","gate_up [8704, 5120]; down [5120, 4352]",7 to 319 in steps of 8
+qwen-14b,qwen,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",323
+qwen-14b,qwen,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,pp,2,prefill,norm,"norm, prefill",80,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 119 in steps of 3; 123 to 240 in steps of 3
+qwen-14b,qwen,pp,2,prefill,attention,"attention, prefill",40,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]","qkv [7168, 5120]; out [5120, 5120]; q_norm [128]; k_norm [128]",3 to 117 in steps of 6; 124 to 238 in steps of 6
+qwen-14b,qwen,pp,2,prefill,add,none: residual addition,80,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]",,4 to 121 in steps of 3; 125 to 242 in steps of 3
+qwen-14b,qwen,pp,2,prefill,mlp,"mlp, prefill",40,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]","gate_up [34816, 5120]; down [5120, 17408]",6 to 120 in steps of 6; 127 to 241 in steps of 6
+qwen-14b,qwen,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 5120]","[B, L, 5120]",,122
+qwen-14b,qwen,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],243
+qwen-14b,qwen,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",244
+qwen-14b,qwen,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,245
+qwen-14b,qwen,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,pp,2,decode,norm,"norm, decode",81,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 119 in steps of 3; 123 to 243 in steps of 3
+qwen-14b,qwen,pp,2,decode,attention,"attention, decode",40,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]","qkv [7168, 5120]; out [5120, 5120]; q_norm [128]; k_norm [128]",3 to 117 in steps of 6; 124 to 238 in steps of 6
+qwen-14b,qwen,pp,2,decode,add,none: residual addition,80,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]",,4 to 121 in steps of 3; 125 to 242 in steps of 3
+qwen-14b,qwen,pp,2,decode,mlp,"mlp, decode",40,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]","gate_up [34816, 5120]; down [5120, 17408]",6 to 120 in steps of 6; 127 to 241 in steps of 6
+qwen-14b,qwen,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 5120]","[B, 1, 5120]",,122
+qwen-14b,qwen,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",244
+qwen-14b,qwen,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,245
+qwen-14b,qwen,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,pp,4,prefill,norm,"norm, prefill",80,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 59 in steps of 3; 63 to 120 in steps of 3; 124 to 181 in steps of 3; 185 to 242 in steps of 3
+qwen-14b,qwen,pp,4,prefill,attention,"attention, prefill",40,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]","qkv [7168, 5120]; out [5120, 5120]; q_norm [128]; k_norm [128]",3 to 57 in steps of 6; 64 to 118 in steps of 6; 125 to 179 in steps of 6; 186 to 240 in steps of 6
+qwen-14b,qwen,pp,4,prefill,add,none: residual addition,80,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]",,4 to 61 in steps of 3; 65 to 122 in steps of 3; 126 to 183 in steps of 3; 187 to 244 in steps of 3
+qwen-14b,qwen,pp,4,prefill,mlp,"mlp, prefill",40,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]","gate_up [34816, 5120]; down [5120, 17408]",6 to 60 in steps of 6; 67 to 121 in steps of 6; 128 to 182 in steps of 6; 189 to 243 in steps of 6
+qwen-14b,qwen,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 5120]","[B, L, 5120]",,62 to 184 in steps of 61
+qwen-14b,qwen,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],245
+qwen-14b,qwen,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",246
+qwen-14b,qwen,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,247
+qwen-14b,qwen,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,pp,4,decode,norm,"norm, decode",81,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 59 in steps of 3; 63 to 120 in steps of 3; 124 to 181 in steps of 3; 185 to 245 in steps of 3
+qwen-14b,qwen,pp,4,decode,attention,"attention, decode",40,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]","qkv [7168, 5120]; out [5120, 5120]; q_norm [128]; k_norm [128]",3 to 57 in steps of 6; 64 to 118 in steps of 6; 125 to 179 in steps of 6; 186 to 240 in steps of 6
+qwen-14b,qwen,pp,4,decode,add,none: residual addition,80,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]",,4 to 61 in steps of 3; 65 to 122 in steps of 3; 126 to 183 in steps of 3; 187 to 244 in steps of 3
+qwen-14b,qwen,pp,4,decode,mlp,"mlp, decode",40,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]","gate_up [34816, 5120]; down [5120, 17408]",6 to 60 in steps of 6; 67 to 121 in steps of 6; 128 to 182 in steps of 6; 189 to 243 in steps of 6
+qwen-14b,qwen,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 5120]","[B, 1, 5120]",,62 to 184 in steps of 61
+qwen-14b,qwen,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",246
+qwen-14b,qwen,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,247
+qwen-14b,qwen,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,dp,2,prefill,norm,"norm, prefill",80,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]",weight [5120],2 to 239 in steps of 3
+qwen-14b,qwen,dp,2,prefill,attention,"attention, prefill",40,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]","qkv [7168, 5120]; out [5120, 5120]; q_norm [128]; k_norm [128]",3 to 237 in steps of 6
+qwen-14b,qwen,dp,2,prefill,add,none: residual addition,80,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]",,4 to 241 in steps of 3
+qwen-14b,qwen,dp,2,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]","gate_up [34816, 5120]; down [5120, 17408]",6 to 240 in steps of 6
+qwen-14b,qwen,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",weight [5120],242
+qwen-14b,qwen,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1]","weight [151936, 5120]",243
+qwen-14b,qwen,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,dp,2,decode,norm,"norm, decode",81,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",weight [5120],2 to 242 in steps of 3
+qwen-14b,qwen,dp,2,decode,attention,"attention, decode",40,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]","qkv [7168, 5120]; out [5120, 5120]; q_norm [128]; k_norm [128]",3 to 237 in steps of 6
+qwen-14b,qwen,dp,2,decode,add,none: residual addition,80,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",,4 to 241 in steps of 3
+qwen-14b,qwen,dp,2,decode,mlp,"mlp, decode",40,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]","gate_up [34816, 5120]; down [5120, 17408]",6 to 240 in steps of 6
+qwen-14b,qwen,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1]","weight [151936, 5120]",243
+qwen-14b,qwen,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+qwen-14b,qwen,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,dp,4,prefill,norm,"norm, prefill",80,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]",weight [5120],2 to 239 in steps of 3
+qwen-14b,qwen,dp,4,prefill,attention,"attention, prefill",40,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]","qkv [7168, 5120]; out [5120, 5120]; q_norm [128]; k_norm [128]",3 to 237 in steps of 6
+qwen-14b,qwen,dp,4,prefill,add,none: residual addition,80,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]",,4 to 241 in steps of 3
+qwen-14b,qwen,dp,4,prefill,mlp,"mlp, prefill",40,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]","gate_up [34816, 5120]; down [5120, 17408]",6 to 240 in steps of 6
+qwen-14b,qwen,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",weight [5120],242
+qwen-14b,qwen,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1]","weight [151936, 5120]",243
+qwen-14b,qwen,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 5120]","weight [151936, 5120]",1
+qwen-14b,qwen,dp,4,decode,norm,"norm, decode",81,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",weight [5120],2 to 242 in steps of 3
+qwen-14b,qwen,dp,4,decode,attention,"attention, decode",40,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]","qkv [7168, 5120]; out [5120, 5120]; q_norm [128]; k_norm [128]",3 to 237 in steps of 6
+qwen-14b,qwen,dp,4,decode,add,none: residual addition,80,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",,4 to 241 in steps of 3
+qwen-14b,qwen,dp,4,decode,mlp,"mlp, decode",40,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]","gate_up [34816, 5120]; down [5120, 17408]",6 to 240 in steps of 6
+qwen-14b,qwen,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1]","weight [151936, 5120]",243
+qwen-14b,qwen,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1
+qwen-32b,qwen,tp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,tp,2,prefill,norm,"norm, prefill",128,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 510 in steps of 4
+qwen-32b,qwen,tp,2,prefill,attention,"attention, prefill",64,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","qkv [5120, 5120]; out [5120, 4096]; q_norm [128]; k_norm [128]",3 to 507 in steps of 8
+qwen-32b,qwen,tp,2,prefill,allreduce,"allreduce, prefill",128,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,4 to 512 in steps of 4
+qwen-32b,qwen,tp,2,prefill,add,none: residual addition,128,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,5 to 513 in steps of 4
+qwen-32b,qwen,tp,2,prefill,mlp,"mlp, prefill",64,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","gate_up [25600, 5120]; down [5120, 12800]",7 to 511 in steps of 8
+qwen-32b,qwen,tp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],514
+qwen-32b,qwen,tp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",515
+qwen-32b,qwen,tp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,tp,2,decode,norm,"norm, decode",129,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 514 in steps of 4
+qwen-32b,qwen,tp,2,decode,attention,"attention, decode",64,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","qkv [5120, 5120]; out [5120, 4096]; q_norm [128]; k_norm [128]",3 to 507 in steps of 8
+qwen-32b,qwen,tp,2,decode,allreduce,"allreduce, decode",128,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,4 to 512 in steps of 4
+qwen-32b,qwen,tp,2,decode,add,none: residual addition,128,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,5 to 513 in steps of 4
+qwen-32b,qwen,tp,2,decode,mlp,"mlp, decode",64,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","gate_up [25600, 5120]; down [5120, 12800]",7 to 511 in steps of 8
+qwen-32b,qwen,tp,2,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",515
+qwen-32b,qwen,tp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B, L]","[B, L, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,tp,4,prefill,norm,"norm, prefill",128,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 510 in steps of 4
+qwen-32b,qwen,tp,4,prefill,attention,"attention, prefill",64,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","qkv [2560, 5120]; out [5120, 2048]; q_norm [128]; k_norm [128]",3 to 507 in steps of 8
+qwen-32b,qwen,tp,4,prefill,allreduce,"allreduce, prefill",128,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,4 to 512 in steps of 4
+qwen-32b,qwen,tp,4,prefill,add,none: residual addition,128,all GPUs at once,"[B, L, 5120]","[B, L, 5120]",,5 to 513 in steps of 4
+qwen-32b,qwen,tp,4,prefill,mlp,"mlp, prefill",64,all GPUs at once,"[B, L, 5120]","[B, L, 5120]","gate_up [12800, 5120]; down [5120, 6400]",7 to 511 in steps of 8
+qwen-32b,qwen,tp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],514
+qwen-32b,qwen,tp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",515
+qwen-32b,qwen,tp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B, 1]","[B, 1, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,tp,4,decode,norm,"norm, decode",129,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 514 in steps of 4
+qwen-32b,qwen,tp,4,decode,attention,"attention, decode",64,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","qkv [2560, 5120]; out [5120, 2048]; q_norm [128]; k_norm [128]",3 to 507 in steps of 8
+qwen-32b,qwen,tp,4,decode,allreduce,"allreduce, decode",128,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,4 to 512 in steps of 4
+qwen-32b,qwen,tp,4,decode,add,none: residual addition,128,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]",,5 to 513 in steps of 4
+qwen-32b,qwen,tp,4,decode,mlp,"mlp, decode",64,all GPUs at once,"[B, 1, 5120]","[B, 1, 5120]","gate_up [12800, 5120]; down [5120, 6400]",7 to 511 in steps of 8
+qwen-32b,qwen,tp,4,decode,head,"head, decode",1,all GPUs at once,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",515
+qwen-32b,qwen,pp,2,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,pp,2,prefill,norm,"norm, prefill",128,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 191 in steps of 3; 195 to 384 in steps of 3
+qwen-32b,qwen,pp,2,prefill,attention,"attention, prefill",64,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]","qkv [10240, 5120]; out [5120, 8192]; q_norm [128]; k_norm [128]",3 to 189 in steps of 6; 196 to 382 in steps of 6
+qwen-32b,qwen,pp,2,prefill,add,none: residual addition,128,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]",,4 to 193 in steps of 3; 197 to 386 in steps of 3
+qwen-32b,qwen,pp,2,prefill,mlp,"mlp, prefill",64,"GPU 0, then 1","[B, L, 5120]","[B, L, 5120]","gate_up [51200, 5120]; down [5120, 25600]",6 to 192 in steps of 6; 199 to 385 in steps of 6
+qwen-32b,qwen,pp,2,prefill,transfer,"transfer, prefill",1,GPU 0>1,"[B, L, 5120]","[B, L, 5120]",,194
+qwen-32b,qwen,pp,2,prefill,norm,"norm, decode (same size)",1,GPU 1,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],387
+qwen-32b,qwen,pp,2,prefill,head,"head, prefill",1,GPU 1,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",388
+qwen-32b,qwen,pp,2,prefill,token_return,"token_return, prefill",1,GPU 1>0,"[B, 1]","[B, 1]",,389
+qwen-32b,qwen,pp,2,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,pp,2,decode,norm,"norm, decode",129,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 191 in steps of 3; 195 to 387 in steps of 3
+qwen-32b,qwen,pp,2,decode,attention,"attention, decode",64,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]","qkv [10240, 5120]; out [5120, 8192]; q_norm [128]; k_norm [128]",3 to 189 in steps of 6; 196 to 382 in steps of 6
+qwen-32b,qwen,pp,2,decode,add,none: residual addition,128,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]",,4 to 193 in steps of 3; 197 to 386 in steps of 3
+qwen-32b,qwen,pp,2,decode,mlp,"mlp, decode",64,"GPU 0, then 1","[B, 1, 5120]","[B, 1, 5120]","gate_up [51200, 5120]; down [5120, 25600]",6 to 192 in steps of 6; 199 to 385 in steps of 6
+qwen-32b,qwen,pp,2,decode,transfer,"transfer, decode",1,GPU 0>1,"[B, 1, 5120]","[B, 1, 5120]",,194
+qwen-32b,qwen,pp,2,decode,head,"head, decode",1,GPU 1,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",388
+qwen-32b,qwen,pp,2,decode,token_return,"token_return, decode",1,GPU 1>0,"[B, 1]","[B, 1]",,389
+qwen-32b,qwen,pp,4,prefill,embedding,"embedding, prefill",1,GPU 0,"[B, L]","[B, L, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,pp,4,prefill,norm,"norm, prefill",128,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]",weight [5120],2 to 95 in steps of 3; 99 to 192 in steps of 3; 196 to 289 in steps of 3; 293 to 386 in steps of 3
+qwen-32b,qwen,pp,4,prefill,attention,"attention, prefill",64,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]","qkv [10240, 5120]; out [5120, 8192]; q_norm [128]; k_norm [128]",3 to 93 in steps of 6; 100 to 190 in steps of 6; 197 to 287 in steps of 6; 294 to 384 in steps of 6
+qwen-32b,qwen,pp,4,prefill,add,none: residual addition,128,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]",,4 to 97 in steps of 3; 101 to 194 in steps of 3; 198 to 291 in steps of 3; 295 to 388 in steps of 3
+qwen-32b,qwen,pp,4,prefill,mlp,"mlp, prefill",64,"GPU 0, then 1, then 2, then 3","[B, L, 5120]","[B, L, 5120]","gate_up [51200, 5120]; down [5120, 25600]",6 to 96 in steps of 6; 103 to 193 in steps of 6; 200 to 290 in steps of 6; 297 to 387 in steps of 6
+qwen-32b,qwen,pp,4,prefill,transfer,"transfer, prefill",3,"GPU 0>1, then 1>2, then 2>3","[B, L, 5120]","[B, L, 5120]",,98 to 292 in steps of 97
+qwen-32b,qwen,pp,4,prefill,norm,"norm, decode (same size)",1,GPU 3,"[B, 1, 5120]","[B, 1, 5120]",weight [5120],389
+qwen-32b,qwen,pp,4,prefill,head,"head, prefill",1,GPU 3,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",390
+qwen-32b,qwen,pp,4,prefill,token_return,"token_return, prefill",1,GPU 3>0,"[B, 1]","[B, 1]",,391
+qwen-32b,qwen,pp,4,decode,embedding,"embedding, decode",1,GPU 0,"[B, 1]","[B, 1, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,pp,4,decode,norm,"norm, decode",129,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]",weight [5120],2 to 95 in steps of 3; 99 to 192 in steps of 3; 196 to 289 in steps of 3; 293 to 389 in steps of 3
+qwen-32b,qwen,pp,4,decode,attention,"attention, decode",64,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]","qkv [10240, 5120]; out [5120, 8192]; q_norm [128]; k_norm [128]",3 to 93 in steps of 6; 100 to 190 in steps of 6; 197 to 287 in steps of 6; 294 to 384 in steps of 6
+qwen-32b,qwen,pp,4,decode,add,none: residual addition,128,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]",,4 to 97 in steps of 3; 101 to 194 in steps of 3; 198 to 291 in steps of 3; 295 to 388 in steps of 3
+qwen-32b,qwen,pp,4,decode,mlp,"mlp, decode",64,"GPU 0, then 1, then 2, then 3","[B, 1, 5120]","[B, 1, 5120]","gate_up [51200, 5120]; down [5120, 25600]",6 to 96 in steps of 6; 103 to 193 in steps of 6; 200 to 290 in steps of 6; 297 to 387 in steps of 6
+qwen-32b,qwen,pp,4,decode,transfer,"transfer, decode",3,"GPU 0>1, then 1>2, then 2>3","[B, 1, 5120]","[B, 1, 5120]",,98 to 292 in steps of 97
+qwen-32b,qwen,pp,4,decode,head,"head, decode",1,GPU 3,"[B, 1, 5120]","[B, 1]","weight [151936, 5120]",390
+qwen-32b,qwen,pp,4,decode,token_return,"token_return, decode",1,GPU 3>0,"[B, 1]","[B, 1]",,391
+qwen-32b,qwen,dp,2,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/2, L]","[B/2, L, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,dp,2,prefill,norm,"norm, prefill",128,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]",weight [5120],2 to 383 in steps of 3
+qwen-32b,qwen,dp,2,prefill,attention,"attention, prefill",64,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]","qkv [10240, 5120]; out [5120, 8192]; q_norm [128]; k_norm [128]",3 to 381 in steps of 6
+qwen-32b,qwen,dp,2,prefill,add,none: residual addition,128,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]",,4 to 385 in steps of 3
+qwen-32b,qwen,dp,2,prefill,mlp,"mlp, prefill",64,all GPUs at once,"[B/2, L, 5120]","[B/2, L, 5120]","gate_up [51200, 5120]; down [5120, 25600]",6 to 384 in steps of 6
+qwen-32b,qwen,dp,2,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",weight [5120],386
+qwen-32b,qwen,dp,2,prefill,head,"head, prefill",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1]","weight [151936, 5120]",387
+qwen-32b,qwen,dp,2,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/2, 1]","[B/2, 1, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,dp,2,decode,norm,"norm, decode",129,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",weight [5120],2 to 386 in steps of 3
+qwen-32b,qwen,dp,2,decode,attention,"attention, decode",64,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]","qkv [10240, 5120]; out [5120, 8192]; q_norm [128]; k_norm [128]",3 to 381 in steps of 6
+qwen-32b,qwen,dp,2,decode,add,none: residual addition,128,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]",,4 to 385 in steps of 3
+qwen-32b,qwen,dp,2,decode,mlp,"mlp, decode",64,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1, 5120]","gate_up [51200, 5120]; down [5120, 25600]",6 to 384 in steps of 6
+qwen-32b,qwen,dp,2,decode,head,"head, decode",1,all GPUs at once,"[B/2, 1, 5120]","[B/2, 1]","weight [151936, 5120]",387
+qwen-32b,qwen,dp,2,end,allgather,"allgather, end",1,all GPUs at once,"[B/2, N]","[B, N]",,1
+qwen-32b,qwen,dp,4,prefill,embedding,"embedding, prefill",1,all GPUs at once,"[B/4, L]","[B/4, L, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,dp,4,prefill,norm,"norm, prefill",128,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]",weight [5120],2 to 383 in steps of 3
+qwen-32b,qwen,dp,4,prefill,attention,"attention, prefill",64,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]","qkv [10240, 5120]; out [5120, 8192]; q_norm [128]; k_norm [128]",3 to 381 in steps of 6
+qwen-32b,qwen,dp,4,prefill,add,none: residual addition,128,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]",,4 to 385 in steps of 3
+qwen-32b,qwen,dp,4,prefill,mlp,"mlp, prefill",64,all GPUs at once,"[B/4, L, 5120]","[B/4, L, 5120]","gate_up [51200, 5120]; down [5120, 25600]",6 to 384 in steps of 6
+qwen-32b,qwen,dp,4,prefill,norm,"norm, decode (same size)",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",weight [5120],386
+qwen-32b,qwen,dp,4,prefill,head,"head, prefill",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1]","weight [151936, 5120]",387
+qwen-32b,qwen,dp,4,decode,embedding,"embedding, decode",1,all GPUs at once,"[B/4, 1]","[B/4, 1, 5120]","weight [151936, 5120]",1
+qwen-32b,qwen,dp,4,decode,norm,"norm, decode",129,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",weight [5120],2 to 386 in steps of 3
+qwen-32b,qwen,dp,4,decode,attention,"attention, decode",64,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]","qkv [10240, 5120]; out [5120, 8192]; q_norm [128]; k_norm [128]",3 to 381 in steps of 6
+qwen-32b,qwen,dp,4,decode,add,none: residual addition,128,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]",,4 to 385 in steps of 3
+qwen-32b,qwen,dp,4,decode,mlp,"mlp, decode",64,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1, 5120]","gate_up [51200, 5120]; down [5120, 25600]",6 to 384 in steps of 6
+qwen-32b,qwen,dp,4,decode,head,"head, decode",1,all GPUs at once,"[B/4, 1, 5120]","[B/4, 1]","weight [151936, 5120]",387
+qwen-32b,qwen,dp,4,end,allgather,"allgather, end",1,all GPUs at once,"[B/4, N]","[B, N]",,1

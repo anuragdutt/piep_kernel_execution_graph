@@ -25,3 +25,79 @@ def logits_and_tokens(rank, gpus, folders, modes, path):
             generated = engine.generate(mine[:, :PROMPT], TOTAL - PROMPT)
             out[folder, mode] = (torch.cat(steps, 1).cpu() if engine.is_last else None, generated.cpu())
     torch.save(out, f"{path}/{gpus}.{rank}")
+
+
+class Recorded:
+    """Stands in for a module and notes that it was called, and with which sizes."""
+
+    def __init__(self, module, name, calls):
+        self.module, self.name, self.calls = module, name, calls
+
+    def __call__(self, *args):
+        out = self.module(*args)
+        given = tuple(args[0].shape) if isinstance(args[0], torch.Tensor) else ()
+        self.calls.append((self.name, given, tuple(out.shape) if out is not None else ()))
+        return out
+
+    def __getattr__(self, name):
+        return getattr(self.module, name)
+
+
+class Halves:
+    def __init__(self, reduce, block, calls):
+        self.both, self.n = [Recorded(reduce, f"block{block}.allreduce{i}", calls) for i in (1, 2)], 0
+
+    def __call__(self, x):
+        self.n += 1
+        return self.both[(self.n - 1) % 2](x)
+
+
+def record(engine):
+    calls = []
+    for name in ("embedding", "norm", "head", "receive", "send", "return_token", "all_gather"):
+        if getattr(engine, name):
+            setattr(engine, name, Recorded(getattr(engine, name), "last_norm" if name == "norm" else name, calls))
+    for i, b in enumerate(engine.blocks, engine.first):
+        for name in ("norm1", "attention", "norm2", "mlp"):
+            setattr(b, name, Recorded(getattr(b, name), f"block{i}.{name}", calls))
+        if b.reduce:
+            b.reduce = Halves(b.reduce, i, calls)
+    return calls
+
+
+@torch.inference_mode()
+def graph_against_engine(rank, gpus, folders, path):
+    """For each model and mode: the calls the engine really makes, those in the graph, and whether running the graph
+    module by module gives the engine's result."""
+    from engine.graph import Runner, one_gpu, trace
+    out = {}
+    for folder in folders:
+        for mode in ("tp", "pp", "dp"):
+            if gpus == 1 and mode != "tp":
+                continue
+            prompt = (tokens() if mode != "dp" else tokens().chunk(gpus)[rank])[:, :PROMPT].cuda()
+            build = lambda: Engine(folder, mode, rank, gpus, torch.float32, "math", max_len=TOTAL)  # noqa: E731
+            engine = build()
+            engine.allocate(len(prompt))
+            calls = record(engine)
+            expected, real = [], {}
+            token = prompt
+            for phase, pos in (("prefill", 0), ("decode", PROMPT)):
+                calls.clear()
+                token = engine.forward(token, pos)
+                expected.append(token.cpu())
+                real[phase] = list(calls)
+            calls.clear()
+            engine.finish(torch.cat([token] * 5, 1))
+            real["end"] = list(calls)
+            graph = {phase: [(n.name, n.input, n.output) for n in one_gpu(folder, mode, rank, gpus, phase, len(prompt),
+                                                                          length, pos) if n.module != "add"]
+                     for phase, length, pos in (("prefill", PROMPT, 0), ("decode", 1, PROMPT), ("end", 5, 0))}
+            engine = build()
+            engine.allocate(len(prompt))
+            traced, got, token = trace(engine), [], prompt
+            for pos in (0, PROMPT):  # the same graph serves both phases
+                token = Runner(traced, meta=False).run(token, pos)
+                got.append(token.cpu())
+            out[folder, mode] = real, graph, all(torch.equal(a, b) for a, b in zip(got, expected))
+    torch.save(out, f"{path}/graph{gpus}.{rank}")

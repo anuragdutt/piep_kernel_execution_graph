@@ -1,2 +1,6 @@
 started,label,result,seconds,exit_code,commit,uncommitted_changes,command,log,launcher_pid
 2026-12-26T03:37:46+00:00,unit tests,FAILED,21.7,1,57fa7f9,M engine/check_outputs.py; ?? launchers/spot_tests.py,python -m pytest -v --color=no tests,2026-12-26_03-37-46_unit-tests.log,661708
+2026-12-26T03:38:13+00:00,weights vicuna-7b,finished,42.6,0,9547b02,,python -m engine.check_outputs --model vicuna-7b --blocks 4 --full-gpus 4,2026-12-26_03-38-13_weights-vicuna-7b.log,662814
+2026-12-26T03:38:56+00:00,weights vicuna-13b,finished,168.7,0,9547b02,,python -m engine.check_outputs --model vicuna-13b --blocks 4 --full-gpus 4,2026-12-26_03-38-56_weights-vicuna-13b.log,662814
+2026-12-26T03:41:44+00:00,weights vicuna-33b,running,,,47f099c,,python -m engine.check_outputs --model vicuna-33b --blocks 4 --full-gpus 4,2026-12-26_03-41-44_weights-vicuna-33b.log,662814
+2026-12-26T03:44:44+00:00,catalog,finished,12.8,0,47f099c,M engine/engine.py;  M engine/models.py;  M tests/workers.py; ?? engine/graph.py; ?? experiments/make_catalog.py; ?? experiments/settings.py; ?? launchers/catalog.py; ?? tests/test_graph.py,python -m experiments.make_catalog --out .,2026-12-26_03-44-44_catalog.log,669637

@@ -1,0 +1,72 @@
+operation,phase,message_bytes,models
+allreduce,decode,65536,vicuna-7b llama-7b mistral-8b mixtral-8x7b qwen-8b
+allreduce,decode,81920,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+allreduce,decode,106496,vicuna-33b
+allreduce,decode,131072,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+allreduce,decode,163840,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+allreduce,decode,212992,vicuna-33b
+allreduce,decode,262144,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+allreduce,decode,327680,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+allreduce,decode,425984,vicuna-33b
+allreduce,decode,524288,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+allreduce,decode,655360,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+allreduce,decode,851968,vicuna-33b
+allreduce,decode,1048576,llama-70b
+allreduce,prefill,33554432,vicuna-7b llama-7b mistral-8b mixtral-8x7b qwen-8b
+allreduce,prefill,41943040,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+allreduce,prefill,54525952,vicuna-33b
+allreduce,prefill,67108864,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+allreduce,prefill,83886080,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+allreduce,prefill,109051904,vicuna-33b
+allreduce,prefill,134217728,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+allreduce,prefill,167772160,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+allreduce,prefill,218103808,vicuna-33b
+allreduce,prefill,268435456,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+allreduce,prefill,335544320,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+allreduce,prefill,436207616,vicuna-33b
+allreduce,prefill,536870912,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+allreduce,prefill,671088640,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+allreduce,prefill,872415232,vicuna-33b
+allreduce,prefill,1073741824,llama-70b
+transfer,decode,65536,vicuna-7b llama-7b mistral-8b mixtral-8x7b qwen-8b
+transfer,decode,81920,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+transfer,decode,106496,vicuna-33b
+transfer,decode,131072,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+transfer,decode,163840,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+transfer,decode,212992,vicuna-33b
+transfer,decode,262144,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+transfer,decode,327680,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+transfer,decode,425984,vicuna-33b
+transfer,decode,524288,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+transfer,decode,655360,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+transfer,decode,851968,vicuna-33b
+transfer,decode,1048576,llama-70b
+transfer,prefill,33554432,vicuna-7b llama-7b mistral-8b mixtral-8x7b qwen-8b
+transfer,prefill,41943040,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+transfer,prefill,54525952,vicuna-33b
+transfer,prefill,67108864,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+transfer,prefill,83886080,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+transfer,prefill,109051904,vicuna-33b
+transfer,prefill,134217728,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+transfer,prefill,167772160,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+transfer,prefill,218103808,vicuna-33b
+transfer,prefill,268435456,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+transfer,prefill,335544320,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+transfer,prefill,436207616,vicuna-33b
+transfer,prefill,536870912,vicuna-7b llama-7b llama-70b mistral-8b mixtral-8x7b qwen-8b
+transfer,prefill,671088640,vicuna-13b llama-13b mistral-24b qwen-14b qwen-32b
+transfer,prefill,872415232,vicuna-33b
+transfer,prefill,1073741824,llama-70b
+token_return,decode,64,all
+token_return,decode,128,all
+token_return,decode,256,all
+token_return,decode,512,all
+token_return,prefill,64,all
+token_return,prefill,128,all
+token_return,prefill,256,all
+token_return,prefill,512,all
+allgather,end,32768,all
+allgather,end,65536,all
+allgather,end,131072,all
+allgather,end,262144,all
+allgather,end,524288,all

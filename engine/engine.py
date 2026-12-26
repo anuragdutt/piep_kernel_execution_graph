@@ -45,13 +45,14 @@ def use_attention_kernel(name):
 
 
 class Engine:
-    def __init__(self, model, mode="tp", rank=0, gpus=1, dtype=None, attention_kernel="flash", max_len=1536, blocks=None):
-        """blocks: load only the first few blocks (for quick tests)."""
+    def __init__(self, model, mode="tp", rank=0, gpus=1, dtype=None, attention_kernel="flash", max_len=1536, blocks=None,
+                 device=None):
+        """blocks: load only the first few blocks (for quick tests). device: "meta" builds it without numbers (graph.py)."""
         assert mode in ("tp", "pp", "dp")
         use_attention_kernel(attention_kernel)
         self.config = c = load_config(model)
         self.model, self.mode, self.rank, self.gpus, self.max_len = model, mode, rank, gpus, max_len
-        self.device, self.dtype = torch.device("cuda", rank), dtype or DTYPE
+        self.device, self.dtype = torch.device(device or f"cuda:{rank}"), dtype or DTYPE
         self.n_blocks = blocks or c.blocks
         part = (rank, gpus) if mode == "tp" else (0, 1)
         split = part[1]
@@ -127,6 +128,10 @@ class Engine:
         x = self._hidden(tokens, pos)
         return self.head.logits(x) if self.is_last else None
 
+    def finish(self, tokens):
+        """After the last token: in DP, every GPU gets the tokens of all GPUs."""
+        return self.all_gather(tokens) if self.all_gather else tokens
+
     @torch.inference_mode()
     def generate(self, prompt, new_tokens):
         """prompt [batch, length] on this GPU. Returns the generated tokens [batch, new_tokens] once the GPU is done;
@@ -137,8 +142,6 @@ class Engine:
         for _ in range(new_tokens - 1):  # decode
             tokens.append(self.forward(tokens[-1], pos))
             pos += 1
-        result = torch.cat(tokens, 1)
-        if self.all_gather:
-            result = self.all_gather(result)
+        result = self.finish(torch.cat(tokens, 1))
         torch.cuda.synchronize()
         return result

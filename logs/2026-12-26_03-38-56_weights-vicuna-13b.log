@@ -1,0 +1,27 @@
+command   python -m engine.check_outputs --model vicuna-13b --blocks 4 --full-gpus 4
+started   2026-12-26T03:38:56+00:00
+commit    9547b024dd954bbfa8f5b541b50520cd16e317ed
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 6 %, 44, 80.70 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 20 %, 40, 73.12 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 35 %, 36, 71.33 W, 1800 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 70.12 W, 1830 MHz, 7600 MHz
+
+03:39:42  vicuna-13b FP32 4 blocks tp2: difference 1.3e-06 (limit 1e-3)  ok
+03:39:42  vicuna-13b FP32 4 blocks pp2: difference 1.4e-06 (limit 1e-3)  ok
+03:39:42  vicuna-13b FP32 4 blocks dp2: difference 1.3e-06 (limit 1e-3)  ok
+03:39:53  vicuna-13b FP32 4 blocks tp4: difference 1.3e-06 (limit 1e-3)  ok
+03:39:53  vicuna-13b FP32 4 blocks pp4: difference 1.4e-06 (limit 1e-3)  ok
+03:39:53  vicuna-13b FP32 4 blocks dp4: difference 1.4e-06 (limit 1e-3)  ok
+03:41:44  vicuna-13b FP16 all blocks tp4: 808 module outputs, 0 not finite; largest number 1798 of 65504 (GPU 0, block 2 allreduce); against transformers in FP16: difference 1.9e-03, same next token 100%  ok
+03:41:44  vicuna-13b: all passed
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 44 %, 49, 84.16 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 67 %, 44, 75.88 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 85 %, 43, 77.86 W, 1920 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 75 %, 40, 72.45 W, 1935 MHz, 7600 MHz
+ended     2026-12-26T03:41:44+00:00, 169 s, exit code 0: finished

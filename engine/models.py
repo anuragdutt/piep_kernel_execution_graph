@@ -67,7 +67,8 @@ def load_config(name):
 
 
 class Weights:
-    """Reads single tensors, or one slice of them, without loading whole files."""
+    """Reads single tensors, or one slice of them, without loading whole files. On the "meta" device a tensor has a shape
+    but no numbers, and nothing is read."""
 
     def __init__(self, name, device, dtype):
         self.folder, self.device, self.dtype, self.open_files = snapshot(name), device, dtype, {}
@@ -87,6 +88,9 @@ class Weights:
         source = self.open_files[file]
         tensor = source.get_slice(name) if file.endswith(".safetensors") else source[name]
         shape = tensor.get_shape() if file.endswith(".safetensors") else tensor.shape
+        if torch.device(self.device).type == "meta":
+            shape = [n // part[1] if i == dim else n for i, n in enumerate(shape)]
+            return torch.empty(shape, device="meta", dtype=self.dtype)
         if dim is None:
             tensor = tensor[:]
         else:

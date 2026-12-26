@@ -1,0 +1,17 @@
+command   python -m engine.check_outputs --model vicuna-33b --blocks 4 --full-gpus 4
+started   2026-12-26T03:41:44+00:00
+commit    47f099cbe768b066091f664efe515e55658b5224
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 49, 84.80 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 76.58 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 43, 78.73 W, 1920 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 40, 73.59 W, 1935 MHz, 7600 MHz
+
+03:42:49  vicuna-33b FP32 4 blocks tp2: difference 1.5e-06 (limit 1e-3)  ok
+03:42:49  vicuna-33b FP32 4 blocks pp2: difference 1.5e-06 (limit 1e-3)  ok
+03:42:49  vicuna-33b FP32 4 blocks dp2: difference 1.4e-06 (limit 1e-3)  ok
+03:43:05  vicuna-33b FP32 4 blocks tp4: difference 1.5e-06 (limit 1e-3)  ok
+03:43:05  vicuna-33b FP32 4 blocks pp4: difference 1.5e-06 (limit 1e-3)  ok
+03:43:05  vicuna-33b FP32 4 blocks dp4: difference 1.6e-06 (limit 1e-3)  ok

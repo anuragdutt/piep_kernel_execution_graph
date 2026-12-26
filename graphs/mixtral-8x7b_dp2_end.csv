@@ -1,0 +1,2 @@
+position,node,module,gpu,needs,input,output
+1,all_gather,allgather,all,,"[B/2, L]","[B, L]"
