@@ -78,11 +78,9 @@ def spread(name, values):
 
 
 def module_work(c, w):
-    b, l, g = w["batch"], w["length"], w["gpus"]
-    return {"embedding": lambda: features.embedding(c, b, l), "norm": lambda: features.rms_norm(b * l, c.hidden),
-            "attention": lambda: features.attention(c, g, b, l, w["context"]), "mlp": lambda: features.mlp(c, g, b, l),
-            "head": lambda: features.head(c, b) + features.argmax(c, b),
-            "allreduce": lambda: features.all_reduce(c, g, b, l)}[w["module"]]()
+    if w["module"] == "allreduce":
+        return features.communication("allreduce", w["gpus"], w["batch"] * w["length"] * c.hidden * features.SIZE)
+    return features.work(c, w["module"], w["gpus"], w["batch"], w["length"], w["context"])
 
 
 def idle_power(info):

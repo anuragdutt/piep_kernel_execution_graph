@@ -8,13 +8,18 @@ data/<date>_<time>_<label>/
 
 Inside a window nothing is measured or logged by the process that runs the model. The GPU and CPU energy counters are
 read once before and once after it.
+
+A program that is stopped, or even killed, leaves a folder whose finished windows can still be used.
 """
+import csv
+import ctypes
 import json
 import math
 import os
 import platform
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -48,12 +53,13 @@ def code_state():
 class Run:
     """A run folder with the wall-power logger running. Used by the parent process, not by the GPU processes."""
 
-    def __init__(self, label, settings, resources=False, data_dir=REPO / "data"):
+    def __init__(self, label, settings, data_dir, resources=True):
         self.folder = Path(data_dir) / f"{datetime.now():%Y-%m-%d_%H-%M-%S}_{re.sub(r'[^A-Za-z0-9.-]+', '-', label)}"
         self.settings, self.resources = settings, resources
 
     def __enter__(self):
         import transformers
+        signal.signal(signal.SIGTERM, _stop)  # end like Ctrl-C, so that the logger is stopped and the files are closed
         if not LOGGER.exists():
             sys.exit(f"{LOGGER} is not compiled, see README.md")
         self.folder.mkdir(parents=True)
@@ -67,7 +73,8 @@ class Run:
         (self.folder / "run.json").write_text(json.dumps(info, indent=1) + "\n")
         program = [sys.executable, str(PYTHON_LOGGER)] if self.resources else [str(LOGGER)]
         self.logger = subprocess.Popen([*program, "--data-dir", str(self.folder), "--label", "wall"],
-                                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+                                       preexec_fn=_own_group_and_stop_with_parent)
         deadline = time.monotonic() + 10
         while not self._meter_rows():
             if self.logger.poll() is not None or time.monotonic() > deadline:
@@ -102,6 +109,17 @@ class Run:
             print(f"WARNING: wall power is unusable in {len(bad)} windows, for example: {bad[0]}", file=sys.stderr)
         if stopped_early and exc_type is None:
             raise RuntimeError("the Watts Up logger stopped during the run: " + self.logger.stderr.read())
+
+
+def _stop(*_):
+    raise KeyboardInterrupt
+
+
+def _own_group_and_stop_with_parent():
+    """For the logger: a stop signal to the program must not end the logger first, but if the program is killed, the
+    logger has to end too, or it would keep the meters' ports locked."""
+    os.setpgid(0, 0)
+    ctypes.CDLL(None).prctl(1, signal.SIGTERM)  # 1: PR_SET_PDEATHSIG
 
 
 def driver_version():
@@ -155,15 +173,51 @@ class Windows:
             line = dict(kind=kind, **what, start=t0, end=t1, seconds=t1 - t0,
                         gpu_energy_j=[b - a for a, b in zip(gpu0, gpu1)], cpu_energy_j=cpu1 - cpu0,
                         other_gpu_processes=sorted({*others, *self._other_processes()}))
-            with open(self.path, "a") as f:
-                f.write(json.dumps(line) + "\n")
+            self._write(line)
+
+    def _write(self, line):
+        with open(self.path, "a") as f:
+            f.write(json.dumps(line) + "\n")
 
     def idle(self, kind, seconds):
         with self.window(kind):
             time.sleep(seconds)
 
+    def _same_on_all(self, value):
+        """The value of GPU 0, on every GPU."""
+        value = torch.tensor([value], dtype=torch.float64, device="cuda")
+        if self.gpus > 1:
+            dist.broadcast(value, 0)
+        return value.item()
+
+    def sample_calls(self, function, shortest, longest):
+        """Calls of function() for one sample of `shortest` to `longest` seconds. A single call may take longer."""
+        per_call = self.seconds_per_call(function)
+        return max(math.ceil(shortest / per_call), math.floor(longest / per_call), 1)
+
+    def warm_up(self, function, calls, change, stretch, longest, **what):
+        """Repeat `calls` x function() until the mean wall power of one stretch of `stretch` seconds differs by less
+        than `change` (0.01 = 1 %) from the stretch before. Gives up after `longest` seconds and says so in the file."""
+        watts, begin, settled = [], time.time(), False
+        while not settled and self._same_on_all(time.time() - begin) < longest:
+            start = time.time()
+            while self._same_on_all(time.time() - start) < stretch:
+                for _ in range(calls):
+                    function()
+                torch.cuda.synchronize()
+            if self.rank == 0:
+                watts.append(mean_power(read_wall(self.path.parent), start, time.time()))
+            settled = bool(self._same_on_all(self.rank == 0 and has_settled(watts, change)))
+        if self.rank == 0:
+            self._write(dict(kind="warm_up", **what, start=begin, end=time.time(), seconds=time.time() - begin,
+                             stretch_s=stretch, stretches_w=watts, settled=settled))
+        return settled
+
     def repeats(self, function, seconds):
-        """How often to call function() to fill `seconds`; the same number on every GPU."""
+        """How often to call function() to fill at least `seconds`; the same number on every GPU."""
+        return max(1, math.ceil(seconds / self.seconds_per_call(function)))
+
+    def seconds_per_call(self, function):
         function()  # the first call includes one-time setup
         n = 1
         while True:
@@ -172,34 +226,58 @@ class Windows:
             for _ in range(n):
                 function()
             self.barrier()
-            took = torch.tensor([time.perf_counter() - start], dtype=torch.float64, device="cuda")
-            if self.gpus > 1:
-                dist.broadcast(took, 0)
-            per_call = took.item() / n
-            if took.item() >= min(1.0, seconds):
-                return max(1, math.ceil(seconds / per_call))
-            n = max(2 * n, math.ceil(1.2 * min(1.0, seconds) / per_call))
+            took = self._same_on_all(time.perf_counter() - start)
+            if took >= 1:
+                return took / n
+            n = max(2 * n, math.ceil(1.2 * n / took))
+
+
+def has_settled(watts, change):
+    return len(watts) > 1 and None not in watts[-2:] and abs(watts[-1] / watts[-2] - 1) < change
 
 
 def read_wall(folder):
-    """[(unix time, watts), ...] of a run."""
-    import csv
-    with open(Path(folder) / "wall.csv") as f:
-        return [(float(r["unix_time_s"]), float(r["wall_power_w"])) for r in csv.DictReader(f) if r["wall_power_w"]]
+    """[(unix time, watts), ...] of a run, also while it is still going on."""
+    file = next(iter([*Path(folder).glob("wall.csv"), *Path(folder).glob("*_wall.csv")]))
+    out = []
+    with open(file) as f:
+        for r in csv.DictReader(f):
+            try:
+                out.append((float(r["unix_time_s"]), float(r["wall_power_w"])))
+            except (TypeError, ValueError):
+                pass  # meter silent, or the last line is only half written
+    return out
+
+
+def mean_power(wall, start, end):
+    """Mean of the readings that describe only this time: each one covers the second before it arrives."""
+    watts = [p for t, p in wall if start + 1 <= t <= end]
+    return sum(watts) / len(watts) if watts else None
+
+
+def integrated_energy(wall, start, end):
+    """Every reading counts for as much of its second as lies inside. For runs whose power changes, where leaving out
+    the first second would leave out the prefill. The runs before and after must be of the same kind."""
+    return sum(p * max(0.0, min(end, t) - max(start, before)) for (before, _), (t, p) in zip(wall, wall[1:]))
 
 
 def read_windows(folder):
-    """The windows of a run, each with its mean wall power and wall energy added.
-
-    A meter reading describes the second before it arrives, so readings from the first second are left out.
-    """
+    """The windows of a run, each with its wall power and energy added. Steady load: mean of the readings inside times
+    the length. Kind "model" (whole runs, prefill and decode): integrated over the readings."""
     wall, windows = read_wall(folder), []
     for line in open(Path(folder) / "windows.jsonl"):
         w = json.loads(line)
+        if w["kind"] == "warm_up":
+            windows.append(w)
+            continue
         watts = [p for t, p in wall if w["start"] + 1 <= t <= w["end"]]
-        w["wall_readings"] = len(watts)
-        w["wall_power_w"] = sum(watts) / len(watts) if watts else None
-        w["wall_energy_j"] = w["wall_power_w"] * w["seconds"] if watts else None
+        w["wall_readings"], w["wall_power_w"], w["wall_energy_j"] = len(watts), None, None
+        if watts and w["kind"] == "model":
+            w["wall_energy_j"] = integrated_energy(wall, w["start"], w["end"])
+            w["wall_power_w"] = w["wall_energy_j"] / w["seconds"]
+        elif watts:
+            w["wall_power_w"] = sum(watts) / len(watts)
+            w["wall_energy_j"] = w["wall_power_w"] * w["seconds"]
         inside = (sum(w["gpu_energy_j"]) + w["cpu_energy_j"]) / w["seconds"]  # mean power of the GPUs and the CPU
         w["wall_readings_too_low"] = sum(p <= inside for p in watts)
         windows.append(w)
@@ -212,11 +290,15 @@ def meter_problem(w):
     The server always draws more than its GPUs and CPU together. guppy has two power supplies, each with its own meter:
     above roughly 900 W the second supply takes over half of the load, so one meter alone then shows half of the real
     power. The loggers add both meters; this check catches it if one is missing or on the wrong cable. When the second
-    supply switches on or off, the two meters disagree for a second or two, so up to 3 low readings are allowed.
+    supply switches on or off, the two meters disagree for a second or two, so in long windows up to 3 low readings are
+    allowed, and at most one in ten. In a sample of 5 to 6 s that means none.
     """
-    if w["wall_readings"] < 0.9 * (w["seconds"] - 1):
-        return f"only {w['wall_readings']} meter readings in {w['seconds']:.0f} s"
-    if w["wall_readings_too_low"] > 3:
+    if w["kind"] == "warm_up":
+        return None
+    expected = w["seconds"] - 1
+    if w["wall_readings"] < 1 or expected - w["wall_readings"] > max(1, 0.1 * expected):
+        return f"only {w['wall_readings']} meter readings in {w['seconds']:.1f} s"
+    if w["wall_readings_too_low"] > min(3, w["wall_readings"] // 10):
         return f"{w['wall_readings_too_low']} wall readings are below the power of the GPUs and the CPU"
     if w.get("other_gpu_processes"):
         return f"other programs were using the GPUs: {w['other_gpu_processes']}"

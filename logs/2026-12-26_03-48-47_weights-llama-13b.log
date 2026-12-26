@@ -1,0 +1,11 @@
+command   python -m engine.check_outputs --model llama-13b --blocks 4 --full-gpus 4
+started   2026-12-26T03:48:47+00:00
+commit    fab14471643addc8f76043d9e7619c36202c0c9f
+changes   ['M experiments/build_dataset.py', ' M experiments/features.py', ' M experiments/measure.py', '?? tests/test_features.py', '?? tests/test_measure.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 50, 84.74 W, 1845 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 76.53 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 5 %, 45, 78.98 W, 1920 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 16 %, 40, 71.15 W, 1800 MHz, 7600 MHz
+
