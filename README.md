@@ -1,17 +1,25 @@
 # PIE-P
 
-Energy measurement and prediction for multi-GPU LLM inference. This is a rebuild of the code for the paper in
-`docs/PIE-P_arXiv_2512.12801.pdf` ([arXiv 2512.12801](https://arxiv.org/abs/2512.12801)).
+Energy measurement and prediction for multi-GPU LLM inference: a rebuild, from scratch, of the code for the PIE-P paper.
+`docs/README.md` lists the papers it follows.
+
+A model is split into **modules** that run one after another: embedding, norm, attention, MLP, output head, and the
+communication between GPUs (AllReduce in TP, transfers in PP, AllGather in DP). Every module gets its own predictor for
+**prefill** and for **decode**, and Eq. 4 of the paper adds them up to the energy of a whole run.
 
 | Folder | Contents |
 |---|---|
-| `docs/` | The paper |
-| `engine/` | Inference engine: plain PyTorch operations and `torch.distributed` (tensor, pipeline and data parallelism) |
-| `experiments/` | Programs that measure energy and features, and build the datasets |
+| `launchers/` | **Start here.** They run everything else and log every run |
+| `engine/` | Inference engine: plain PyTorch operations and `torch.distributed`, in TP, PP and DP; the module graph |
+| `experiments/` | Measuring programs, module catalogue and dataset builder |
+| `predict/` | Decision trees, neural networks, the alpha-beta model, Eq. 4 |
 | `power_measurement/` | Power loggers |
-| `data/` | Raw measurements, one folder per run (not in git) |
-| `datasets/` | Datasets built from `data/` |
-| `piep_archive/` | Earlier kernel profiling and replay code, with its own README. Run its commands from inside `piep_archive/`. |
+| `tests/` | Tests of every part |
+| `catalog/`, `graphs/` | List of modules, message sizes, and the module graph of every model |
+| `data/` | Raw measurements, one folder per run. `data/README.md` says which are used |
+| `logs/` | One file for every run, and `runs.csv` with one row per run, failed and stopped ones included |
+| `docs/` | Papers |
+| `piep_archive/` | Earlier kernel profiling code, with its own README. Not used here |
 
 ## Environment
 
@@ -52,26 +60,27 @@ Cost of each logger on guppy (EPYC 7543, 4x RTX A6000):
 The columns are described at the top of each source file. CPU package energy comes from the processor's own counter through
 `perf` (`cpu_energy.py`); that needs no root as long as `/proc/sys/kernel/perf_event_paranoid` is 0.
 
+## Launchers
+
+Run them from the repository folder. Everything that can change is an argument, `--help` lists them, and a value nobody has
+agreed on has no default. Every run is logged in `logs/`, with the command to repeat it.
+
+```bash
+python -m launchers.spot_tests unit                                          # all tests, with tiny random models
+python -m launchers.spot_tests weights --models all --blocks 4 --full-gpus 4 # all 12 models against transformers
+python -m launchers.spot_tests measure --model vicuna-7b                     # a few samples with every measuring program
+python -m launchers.spot_tests clocks --rounds 5 --seconds 20                # what tracking the GPU clocks costs
+python -m launchers.catalog                                                  # rebuild catalog/ and graphs/
+python -m launchers.collect --help                                           # the full data collection; --dry-run shows the plan
+python -m launchers.predictors --help                                        # datasets, then training and testing
+```
+
+The meters cover the whole server, so nothing else may run on it during a measurement. The measuring programs refuse to
+start while a GPU is in use, and a sample is rejected if another program appears on a GPU. The dataset builder only
+accepts runs of committed code.
+
 ## Engine
 
-The engine runs only the operations written in `engine/layers.py`. Transformers is used to check its outputs, not to run it.
-
-```bash
-python -m engine.check_outputs --model vicuna-7b     # same outputs as transformers on 1, 2 and 4 GPUs?
-python -m engine.check_kernels --model vicuna-7b     # every GPU kernel each module starts
-```
-
-## Experiments
-
-Run them from the repository folder, one at a time: the meter covers the whole server, so nothing else may run on it. Each
-program refuses to start while a GPU is in use, and writes a new folder in `data/`. Commit code changes first, because the
-dataset builder only accepts runs of committed code.
-
-```bash
-python -m experiments.compare_engines --model vicuna-7b                 # our engine against transformers' generate()
-python -m experiments.run_model --model vicuna-7b --mode tp --gpus 2    # whole-model energy
-python -m experiments.run_modules --model vicuna-7b --gpus 2            # energy and resource use of each module
-python -m experiments.run_allreduce --model vicuna-7b --gpus 2          # AllReduce waiting and transfer times
-python -m experiments.build_dataset                                     # datasets/ from every finished run
-python -m experiments.run_all --models vicuna-7b --gpus 2               # all of the above except the comparison
-```
+The engine runs only the operations written in `engine/layers.py`, in FP16, with greedy decoding and one batch at a time.
+The KV cache is allocated once and written in place. Transformers is used to check its outputs, not to run it. NCCL runs
+with its defaults, except that AllReduce is fixed to a ring (`NCCL_ALGO=Ring`), because Eq. 2 holds only for a ring.

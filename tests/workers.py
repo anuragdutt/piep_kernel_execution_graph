@@ -101,3 +101,45 @@ def graph_against_engine(rank, gpus, folders, path):
                 got.append(token.cpu())
             out[folder, mode] = real, graph, all(torch.equal(a, b) for a, b in zip(got, expected))
     torch.save(out, f"{path}/graph{gpus}.{rank}")
+
+
+def one_at_a_time(rank, gpus, path):
+    """How often each GPU ran the function when GPU 0, 1, 2 was active, and with all active."""
+    from experiments.workload import OneAtATime
+    runner, counts = OneAtATime(gpus, rank), []
+    for active in (0, 1, 2, None):
+        done = []
+        runner(active, lambda: done.append(1), 5)
+        torch.cuda.synchronize()
+        counts.append(len(done))
+    torch.save(counts, f"{path}/{rank}")
+
+
+def allreduce_kernels(rank, gpus, path):
+    """Kernel names of AllReduces of 64 KiB and 64 MiB, and the bytes the PCIe counters of this GPU saw for the large."""
+    import pynvml as nvml
+    from engine.check_kernels import kernels
+    from engine.layers import AllReduce
+    from experiments.features import volume
+    nvml.nvmlInit()
+    handle, reduce, names, size, times = nvml.nvmlDeviceGetHandleByIndex(rank), AllReduce(), [], 2**26, 50
+
+    def counters():
+        out = []
+        for field in (nvml.NVML_FI_DEV_PCIE_COUNT_TX_BYTES, nvml.NVML_FI_DEV_PCIE_COUNT_RX_BYTES):
+            value = nvml.nvmlDeviceGetFieldValues(handle, [field])[0]
+            if value.nvmlReturn != nvml.NVML_SUCCESS:
+                return None
+            out.append(value.value.ullVal)
+        return out
+
+    for bytes_ in (2**16, size):
+        x = torch.zeros(bytes_ // 2, dtype=torch.float16, device="cuda")
+        names += [n for n in kernels(lambda: [reduce(x) for _ in range(4)]) if "nccl" in n.lower() and "kernel" in n.lower()]
+    before = counters()
+    for _ in range(times):
+        reduce(x)
+    torch.cuda.synchronize()
+    after = counters()
+    sent, received = (b - a for a, b in zip(before, after)) if before and after else (None, None)
+    torch.save((names, sent, received, times * volume("allreduce", gpus, size)), f"{path}/{gpus}.{rank}")
