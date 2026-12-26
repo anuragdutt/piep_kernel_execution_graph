@@ -1,0 +1,54 @@
+command   python -m experiments.run_communication --mode tp --gpus 2 --sizes 65536 33554432 --timed 100 --samples 2 --warm-up none --longest-warm-up 60 --idle-seconds 3 --clock-interval 0.5 --data-dir data/spot_tests
+started   2026-12-26T05:31:42+00:00
+commit    4e000cf99c0be5a8e2841069217016477d6208e2
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 47, 28.42 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 22.35 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 18.33 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 18.57 W, 0 MHz, 405 MHz
+
+05:31:46  writing data/spot_tests/2026-12-26_05-31-44_communication-tp2
+05:32:13  allreduce on 2 GPUs, decode, 65536 bytes: 100 timed, 2 samples of 128055 to 128055
+05:32:18  W1226 05:32:18.268000 717675 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 717782 via signal SIGTERM
+05:32:20  Traceback (most recent call last):
+05:32:20    File "<frozen runpy>", line 198, in _run_module_as_main
+05:32:20    File "<frozen runpy>", line 88, in _run_code
+05:32:20    File "/home/adutt/piep_kernel_execution_graph/experiments/run_communication.py", line 150, in <module>
+05:32:20      main()
+05:32:20    File "/home/adutt/piep_kernel_execution_graph/experiments/run_communication.py", line 145, in main
+05:32:20      launch(run, args.gpus, args, r.folder, missing)
+05:32:20    File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 38, in launch
+05:32:20      mp.spawn(_process, args=(function, gpus, store.port, args), nprocs=gpus, join=True)
+05:32:20    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 340, in spawn
+05:32:20      return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+05:32:20             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+05:32:20    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 296, in start_processes
+05:32:20      while not context.join():
+05:32:20                ^^^^^^^^^^^^^^
+05:32:20    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 215, in join
+05:32:20      raise ProcessRaisedException(msg, error_index, failed_process.pid)
+05:32:20  torch.multiprocessing.spawn.ProcessRaisedException: 
+05:32:20  
+05:32:20  -- Process 1 terminated with the following error:
+05:32:20  Traceback (most recent call last):
+05:32:20    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 90, in _wrap
+05:32:20      fn(i, *args)
+05:32:20    File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 27, in _process
+05:32:20      function(rank, gpus, *args)
+05:32:20    File "/home/adutt/piep_kernel_execution_graph/experiments/run_communication.py", line 98, in run
+05:32:20      rows = time_transfers(function, rank in members, times, gpus)
+05:32:20             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+05:32:20    File "/home/adutt/piep_kernel_execution_graph/experiments/run_communication.py", line 80, in time_transfers
+05:32:20      raise RuntimeError(f"expected {n} communication kernels per GPU, found {[len(x) for x in per_gpu]}")
+05:32:20  RuntimeError: expected 100 communication kernels per GPU, found [99, 99]
+05:32:20  
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 49, 63.57 W, 345 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 43, 65.93 W, 375 MHz, 5000 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 17.78 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 19.44 W, 0 MHz, 405 MHz
+ended     2026-12-26T05:32:20+00:00, 38 s, exit code 1: FAILED

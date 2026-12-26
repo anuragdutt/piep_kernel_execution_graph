@@ -143,3 +143,18 @@ def allreduce_kernels(rank, gpus, path):
     after = counters()
     sent, received = (b - a for a, b in zip(before, after)) if before and after else (None, None)
     torch.save((names, sent, received, times * volume("allreduce", gpus, size)), f"{path}/{gpus}.{rank}")
+
+
+def recordings_after_a_while(rank, gpus):
+    """The profiler, normal work for several seconds, the profiler again: the sequence in which it loses kernels."""
+    from engine.layers import AllReduce
+    from experiments import workload
+    reduce, small, big = AllReduce(), *(torch.zeros(n, device="cuda", dtype=torch.float16) for n in (32768, 16777216))
+    counts = []
+    for _ in range(4):
+        kernels = workload.gpu_kernels(lambda: [reduce(small) for _ in range(100)])
+        counts.append((len(kernels), sum(k[0] for k in kernels)))
+        for _ in range(4000):
+            reduce(big)
+        torch.cuda.synchronize()
+    assert counts == [(100, 100)] * 4, counts

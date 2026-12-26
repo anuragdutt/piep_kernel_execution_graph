@@ -142,19 +142,34 @@ def fill_cache(engine, prompt, tokens_in_cache):
     return torch.cat(tokens, 1)
 
 
+markers = 16  # kernels before every recording, see gpu_kernels()
+
+
 def gpu_kernels(function):
     """[(is communication, start ns, end ns)] of every kernel this GPU ran, in order, from the GPU profiler (CUPTI, as in
-    nsys). It sometimes loses a kernel, so callers must check the number."""
+    nsys). When it is used again in a program that has run for a while, it loses the first kernels of the recording, and
+    more of them the longer the program runs. So marker kernels go first, twice as many once half of them get lost.
+    Callers must still check the number of kernels."""
+    global markers
     from torch.profiler import ProfilerActivity, profile
+    marker = torch.zeros(1, dtype=torch.int32, device="cuda")
     torch.cuda.synchronize()
     with profile(activities=[ProfilerActivity.CUDA]) as p:
+        for _ in range(markers):
+            marker.bitwise_xor_(1)  # an operation that no model uses
         function()
         torch.cuda.synchronize()
-    found = []
+    found, kept = [], 0
     for e in p.profiler.kineto_results.events():
         name = e.name().lower()
-        if e.device_type() == torch.profiler.DeviceType.CUDA and not name.startswith(("memcpy", "memset", "nccl:")):
+        if e.device_type() != torch.profiler.DeviceType.CUDA or name.startswith(("memcpy", "memset", "nccl:")):
+            continue
+        if "bitwisexor" in name.replace("_", ""):
+            kept += 1
+        else:
             found.append(("nccl" in name, e.start_ns(), e.start_ns() + e.duration_ns()))
+    if kept <= markers // 2:
+        markers *= 2
     return sorted(found, key=lambda k: k[1])
 
 

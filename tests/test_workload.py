@@ -93,3 +93,7 @@ def test_allreduce_is_a_ring_and_moves_the_bytes_of_eq_2(tmp_path):
             assert names and all("allreduce" in n.lower() and "ring" in n.lower() for n in names), names[:2]
             if sent is not None:  # the PCIe byte counters exist
                 assert expected <= sent < 1.25 * expected and expected <= received < 1.25 * expected, (sent, received, expected)
+
+
+def test_the_profiler_loses_no_transfer_in_a_long_program():
+    launch(workers.recordings_after_a_while, 2)

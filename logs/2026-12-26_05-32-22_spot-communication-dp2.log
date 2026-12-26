@@ -1,0 +1,20 @@
+command   python -m experiments.run_communication --mode dp --gpus 2 --sizes 32768 --timed 100 --samples 2 --warm-up none --longest-warm-up 60 --idle-seconds 3 --clock-interval 0.5 --data-dir data/spot_tests
+started   2026-12-26T05:32:22+00:00
+commit    4e000cf99c0be5a8e2841069217016477d6208e2
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 48, 50.90 W, 0 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 43, 51.37 W, 0 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 16.80 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 18.47 W, 0 MHz, 405 MHz
+
+05:32:23  nothing to do: every size has its samples
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 48, 30.03 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 42, 25.32 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 16.73 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 18.32 W, 0 MHz, 405 MHz
+ended     2026-12-26T05:32:23+00:00, 2 s, exit code 0: finished
