@@ -9,3 +9,19 @@ index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw
 2, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 80.93 W, 1920 MHz, 7600 MHz
 3, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 76.96 W, 1920 MHz, 7600 MHz
 
+04:04:40  mistral-24b FP32 4 blocks tp2: difference 1.2e-06 (limit 1e-3)  ok
+04:04:40  mistral-24b FP32 4 blocks pp2: difference 1.6e-06 (limit 1e-3)  ok
+04:04:40  mistral-24b FP32 4 blocks dp2: difference 1.3e-06 (limit 1e-3)  ok
+04:05:03  mistral-24b FP32 4 blocks tp4: difference 1.2e-06 (limit 1e-3)  ok
+04:05:03  mistral-24b FP32 4 blocks pp4: difference 1.6e-06 (limit 1e-3)  ok
+04:05:03  mistral-24b FP32 4 blocks dp4: difference 1.2e-06 (limit 1e-3)  ok
+04:08:50  mistral-24b FP16 all blocks tp4: 808 module outputs, 0 not finite; largest number 299 of 65504 (GPU 0, last norm); against transformers in FP16: difference 1.1e-03, same next token 98%  ok
+04:08:50  mistral-24b: all passed
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 49, 87.74 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 79.67 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 83.30 W, 1920 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 3 %, 40, 74.89 W, 1935 MHz, 7600 MHz
+ended     2026-12-26T04:08:51+00:00, 324 s, exit code 0: finished

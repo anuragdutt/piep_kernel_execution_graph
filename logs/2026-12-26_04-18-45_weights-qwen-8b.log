@@ -1,0 +1,27 @@
+command   python -m engine.check_outputs --model qwen-8b --blocks 4 --full-gpus 4
+started   2026-12-26T04:18:45+00:00
+commit    9b4dc391d1a6eeac3ca23d59d0c0c83fa61d3a93
+changes   ['M engine/engine.py', ' M experiments/compare_engines.py', ' M experiments/measure.py', ' M experiments/run_model.py', ' M experiments/run_modules.py', ' M launchers/spot_tests.py', '?? experiments/clock_test.py', '?? experiments/run_communication.py', '?? experiments/run_inside.py', '?? experiments/workload.py', '?? launchers/collect.py', '?? tests/test_inside.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 75 %, 45, 90.54 W, 1920 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 100 %, 42, 81.15 W, 1905 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 100 %, 43, 82.88 W, 1920 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 100 %, 38, 75.13 W, 1935 MHz, 7600 MHz
+
+04:19:31  qwen-8b FP32 4 blocks tp2: difference 1.3e-06 (limit 1e-3)  ok
+04:19:31  qwen-8b FP32 4 blocks pp2: difference 1.3e-06 (limit 1e-3)  ok
+04:19:31  qwen-8b FP32 4 blocks dp2: difference 1.3e-06 (limit 1e-3)  ok
+04:19:47  qwen-8b FP32 4 blocks tp4: difference 1.3e-06 (limit 1e-3)  ok
+04:19:47  qwen-8b FP32 4 blocks pp4: difference 1.3e-06 (limit 1e-3)  ok
+04:19:47  qwen-8b FP32 4 blocks dp4: difference 1.3e-06 (limit 1e-3)  ok
+04:21:18  qwen-8b FP16 all blocks tp4: 728 module outputs, 0 not finite; largest number 14048 of 65504 (GPU 0, block 6 allreduce); against transformers in FP16: difference 1.6e-03, same next token 100%  ok
+04:21:18  qwen-8b: all passed
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 49, 86.97 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 78.11 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 76.42 W, 1800 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 40, 74.59 W, 1935 MHz, 7600 MHz
+ended     2026-12-26T04:21:18+00:00, 154 s, exit code 0: finished

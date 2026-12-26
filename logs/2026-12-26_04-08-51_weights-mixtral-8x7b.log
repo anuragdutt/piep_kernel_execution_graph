@@ -1,0 +1,27 @@
+command   python -m engine.check_outputs --model mixtral-8x7b --blocks 4 --full-gpus 4
+started   2026-12-26T04:08:51+00:00
+commit    b40e39eeb30fbe898587d3eedcbf90e580bec908
+changes   ['M engine/engine.py', ' M experiments/compare_engines.py', ' M experiments/measure.py', ' M experiments/run_model.py', ' M experiments/run_modules.py', ' M launchers/spot_tests.py', ' M tests/workers.py', '?? experiments/clock_test.py', '?? experiments/run_communication.py', '?? experiments/run_inside.py', '?? experiments/workload.py', '?? launchers/collect.py', '?? tests/test_inside.py', '?? tests/test_meters.py', '?? tests/test_workload.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 48, 88.39 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 80.32 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 84.26 W, 1920 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 3 %, 40, 75.99 W, 1935 MHz, 7600 MHz
+
+04:10:45  mixtral-8x7b FP32 4 blocks tp2: difference 1.6e-06 (limit 1e-3)  ok
+04:10:45  mixtral-8x7b FP32 4 blocks pp2: difference 1.6e-06 (limit 1e-3)  ok
+04:10:45  mixtral-8x7b FP32 4 blocks dp2: difference 1.6e-06 (limit 1e-3)  ok
+04:11:14  mixtral-8x7b FP32 4 blocks tp4: difference 1.6e-06 (limit 1e-3)  ok
+04:11:14  mixtral-8x7b FP32 4 blocks pp4: difference 1.6e-06 (limit 1e-3)  ok
+04:11:14  mixtral-8x7b FP32 4 blocks dp4: difference 1.6e-06 (limit 1e-3)  ok
+04:18:44  mixtral-8x7b FP16 all blocks tp4: 648 module outputs, 0 not finite; largest number 1514 of 65504 (GPU 0, block 31 allreduce); against transformers in FP16: difference 1.3e-02, same next token 98%  ok
+04:18:44  mixtral-8x7b: all passed
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 100 %, 45, 89.16 W, 1920 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 100 %, 42, 79.51 W, 1905 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 100 %, 43, 80.80 W, 1920 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 90 %, 38, 73.42 W, 1935 MHz, 7600 MHz
+ended     2026-12-26T04:18:45+00:00, 594 s, exit code 0: finished
