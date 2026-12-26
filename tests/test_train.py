@@ -9,7 +9,7 @@ import pytest
 from engine.models import load_config
 from experiments import build_dataset, features
 from experiments.settings import BATCHES, GPUS, MODULE_PREFILL_LENGTHS, NEW_TOKENS, PROMPTS
-from predict import train
+from predict import check_sums, train
 from predict.composition import COMMUNICATION, catalog, parts_of_run
 
 MODELS, CONTEXTS, IDLE = ["vicuna-7b", "vicuna-13b", "vicuna-33b", "qwen-8b", "qwen-14b", "qwen-32b"], [512, 1024, 2048], 500.0
@@ -68,6 +68,10 @@ def datasets(tmp_path_factory):
                                 if p.module in COMMUNICATION:
                                     j = COMMUNICATION_POWER * transfer_seconds(gpus, p.message_bytes)
                                     sizes.add((gpus, p.phase, p.message_bytes))
+                                    if new == NEW_TOKENS[0]:
+                                        inside.append(dict(model=model, mode="tp", gpus=gpus, batch=batch, prompt=prompt, operation="allreduce",
+                                                           phase=p.phase, message_bytes=p.message_bytes, waiting_us=0.0,
+                                                           observed_us=transfer_seconds(gpus, p.message_bytes) * 1e6))
                                 else:
                                     j = compute(c, p.module, gpus, batch, p.length if p.phase == "prefill" else 1, p.length)[1]
                                 first[phase] = first.get(phase, 0) + p.count * j * 1.04  # what no module sees: 4 %
@@ -79,7 +83,6 @@ def datasets(tmp_path_factory):
         t = transfer_seconds(gpus, size)
         transfers += [dict(operation="allreduce", gpus=gpus, phase=phase, message_bytes=size, gpu0_us=noisy(t) * 1e6,
                            gpu1_us=t * 1.2e6) for _ in range(20)]
-        inside.append(dict(operation="allreduce", gpus=gpus, phase=phase, message_bytes=size, observed_us=t * 1e6, waiting_us=0.0))
         sample(dict(kind="communication", operation="allreduce", gpus=gpus, phase=phase, message_bytes=size), t, COMMUNICATION_POWER * t)
     folder = tmp_path_factory.mktemp("datasets")
     for name, i in (("static_features", 0), ("runtime_features", 1), ("energy", 2)):
@@ -106,3 +109,16 @@ def test_unseen_runs_are_predicted(datasets, tmp_path, monkeypatch, capsys):
     assert (fit["mape_inside_real_runs"] < 3).all()
     tuning = pd.read_csv(tmp_path / "tuning.csv")
     assert set(tuning["target"]) == {"total", "above_idle"} and set(tuning["kind"]) == {"tree", "network"}
+
+
+def test_sums_of_measured_modules(datasets, tmp_path, monkeypatch, capsys):
+    """The made-up runs use 4 % more than their parts, so the sums must come out 1/1.04 - 1 = -3.8 % off."""
+    def check(limit):
+        monkeypatch.setattr(sys, "argv", f"check_sums --datasets {datasets} --mode tp --contexts 512 1024 2048 --limit {limit} --out {tmp_path}".split())
+        return check_sums.main()
+    assert not check(10)
+    table = pd.read_csv(tmp_path / "sums_tp.csv")
+    assert len(table) == 3 * len(MODELS) * len(GPUS) * len(BATCHES) * len(PROMPTS) * len(NEW_TOKENS)
+    assert np.allclose(table["difference_pct"], -3.85, atol=2.5) and abs(table["difference_pct"].mean() + 3.85) < .5
+    assert np.allclose(table["modules_j"] + table["communication_j"], table["sum_j"], rtol=1e-4) and (table["communication_j"] > 0).all()
+    assert check(1) and "whole runs differ by more than 1 %" in capsys.readouterr().out
