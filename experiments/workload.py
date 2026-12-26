@@ -142,6 +142,22 @@ def fill_cache(engine, prompt, tokens_in_cache):
     return torch.cat(tokens, 1)
 
 
+def gpu_kernels(function):
+    """[(is communication, start ns, end ns)] of every kernel this GPU ran, in order, from the GPU profiler (CUPTI, as in
+    nsys). It sometimes loses a kernel, so callers must check the number."""
+    from torch.profiler import ProfilerActivity, profile
+    torch.cuda.synchronize()
+    with profile(activities=[ProfilerActivity.CUDA]) as p:
+        function()
+        torch.cuda.synchronize()
+    found = []
+    for e in p.profiler.kineto_results.events():
+        name = e.name().lower()
+        if e.device_type() == torch.profiler.DeviceType.CUDA and not name.startswith(("memcpy", "memset", "nccl:")):
+            found.append(("nccl" in name, e.start_ns(), e.start_ns() + e.duration_ns()))
+    return sorted(found, key=lambda k: k[1])
+
+
 class OneAtATime:
     """In PP only one GPU works and the others wait in a posted receive. Runs function() `times` on GPU `active` while
     the others do just that. With active=None (TP and DP) all GPUs run it."""

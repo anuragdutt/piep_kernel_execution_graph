@@ -117,6 +117,7 @@ def main():
     parser.add_argument("--sample-seconds", type=float, default=6, help="only for the time estimate")
     parser.add_argument("--longest-warm-up", type=float, required=True)
     parser.add_argument("--idle-seconds", type=float, required=True)
+    parser.add_argument("--clock-interval", type=float, required=True, help="seconds between two readings of the GPU clocks")
     parser.add_argument("--prefills", type=int, required=True, help="profiled for the waiting times, per setting")
     parser.add_argument("--decode-steps", type=int, required=True, help="profiled for the waiting times, per setting")
     parser.add_argument("--full-runs", type=int, required=True, help="DP: timed for the waiting times, per setting")
@@ -136,7 +137,7 @@ def main():
     stop_on_terminate()
     log, failed = Log(), []
     common = ["--warm-up", args.warm_up, "--stretch", args.stretch, "--longest-warm-up", args.longest_warm_up,
-              "--idle-seconds", args.idle_seconds, "--data-dir", args.data_dir]
+              "--idle-seconds", args.idle_seconds, "--clock-interval", args.clock_interval, "--data-dir", args.data_dir]
 
     def step(label, module, *arguments):
         wait_for_free_gpus()

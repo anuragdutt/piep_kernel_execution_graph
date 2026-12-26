@@ -56,9 +56,9 @@ def code_state():
 class Run:
     """A run folder with the wall-power logger running. Used by the parent process, not by the GPU processes."""
 
-    def __init__(self, label, settings, data_dir, resources=True):
+    def __init__(self, label, settings, data_dir, resources=True, clock_interval=None):
         self.folder = Path(data_dir) / f"{datetime.now():%Y-%m-%d_%H-%M-%S}_{re.sub(r'[^A-Za-z0-9.-]+', '-', label)}"
-        self.settings, self.resources = settings, resources
+        self.settings, self.resources, self.clock_interval = settings, resources, clock_interval
 
     def __enter__(self):
         import transformers
@@ -75,6 +75,8 @@ class Run:
                 "started": datetime.now().astimezone().isoformat(timespec="seconds")}
         (self.folder / "run.json").write_text(json.dumps(info, indent=1, default=str) + "\n")
         program = [sys.executable, str(PYTHON_LOGGER)] if self.resources else [str(LOGGER)]
+        if self.resources and self.clock_interval:
+            program += ["--clock-interval", str(self.clock_interval)]
         self.logger = subprocess.Popen([*program, "--data-dir", str(self.folder), "--label", "wall"],
                                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
                                        preexec_fn=_own_group_and_stop_with_parent)
@@ -105,6 +107,8 @@ class Run:
                 self.logger.kill()  # never leave the meter's port locked
                 raise
         shutil.move(next(self.folder.glob("*_wall.csv")), self.folder / "wall.csv")
+        for file in self.folder.glob("*_wall_clocks.csv"):
+            shutil.move(file, self.folder / "clocks.csv")
         if exc_type is None and not stopped_early:
             (self.folder / "complete").touch()  # the dataset builder ignores folders without this file
         bad = [p for p in map(meter_problem, read_windows(self.folder)) if p] if exc_type is None else []
@@ -204,9 +208,9 @@ class Windows:
             dist.broadcast(value, 0)
         return value.item()
 
-    def sample_calls(self, function, shortest, longest):
-        """Calls of function() for one sample of `shortest` to `longest` seconds. A single call may take longer."""
-        per_call = self.seconds_per_call(function)
+    def sample_calls(self, run, shortest, longest):
+        """Calls for one sample of `shortest` to `longest` seconds; run(n) makes n calls. One call may take longer."""
+        per_call = self.seconds_per_call(run)
         return max(math.ceil(shortest / per_call), math.floor(longest / per_call), 1)
 
     def warm_up(self, function, calls, change, stretch, longest, **what):
@@ -229,16 +233,19 @@ class Windows:
 
     def repeats(self, function, seconds):
         """How often to call function() to fill at least `seconds`; the same number on every GPU."""
-        return max(1, math.ceil(seconds / self.seconds_per_call(function)))
+        def run(n):
+            for _ in range(n):
+                function()
+        return max(1, math.ceil(seconds / self.seconds_per_call(run)))
 
-    def seconds_per_call(self, function):
-        function()  # the first call includes one-time setup
+    def seconds_per_call(self, run):
+        """Of run(n), which makes n calls, with n large enough that starting and ending it do not count."""
+        run(1)  # the first call includes one-time setup
         n = 1
         while True:
             self.barrier()
             start = time.perf_counter()
-            for _ in range(n):
-                function()
+            run(n)
             self.barrier()
             took = self._same_on_all(time.perf_counter() - start)
             if took >= 1:
@@ -322,6 +329,7 @@ def add_common_arguments(parser, samples=True):
     parser.add_argument("--stretch", type=float, default=30, help="seconds over which the warm-up averages the wall power")
     parser.add_argument("--longest-warm-up", type=float, required=True, help="seconds after which a warm-up gives up")
     parser.add_argument("--idle-seconds", type=float, required=True, help="length of the two idle measurements")
+    parser.add_argument("--clock-interval", type=float, required=True, help="seconds between two readings of the GPU clocks")
     parser.add_argument("--data-dir", type=Path, required=True)
 
 

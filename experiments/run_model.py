@@ -47,7 +47,7 @@ def run(rank, gpus, args, folder, missing):
         if phase == "full":
             calls = windows.repeats(once, args.shortest_full_sample)
         else:
-            calls = windows.sample_calls(once, *args.sample_seconds)
+            calls = windows.sample_calls(lambda n: [once() for _ in range(n)], *args.sample_seconds)
         if args.warm_up == "setting" or args.warm_up == "start" and not warm:
             windows.warm_up(once, 1, args.change, args.stretch, args.longest_warm_up, **setting)
             warm = True
@@ -83,7 +83,7 @@ def main():
         print("nothing to do: every setting has its samples")
         return
     require_free_gpus()
-    with Run(f"model_{args.model}_{args.mode}{args.gpus}", vars(args), args.data_dir) as r:
+    with Run(f"model_{args.model}_{args.mode}{args.gpus}", vars(args), args.data_dir, clock_interval=args.clock_interval) as r:
         print("writing", r.folder, flush=True)
         Windows(r.folder).idle("idle_empty", args.idle_seconds)
         launch(run, args.gpus, args, r.folder, missing)

@@ -173,10 +173,11 @@ def sample_cpu():
 
 
 class PowerLogger:
-    def __init__(self, label="", data_dir=REPO / "data", ports=None, phase="log", meters=METERS):
+    def __init__(self, label="", data_dir=REPO / "data", ports=None, phase="log", meters=METERS, clock_interval=None):
         self.label, self.data_dir = label, Path(data_dir)
         self.ports = [ports] if isinstance(ports, str) else ports or find_ports(meters)
         self.current_phase = phase
+        self.clock_interval = clock_interval
         self.path = None
         self.error = None
         self.phases = []  # one dict per phase, for summary()
@@ -210,11 +211,16 @@ class PowerLogger:
         self._write_row(self.current_phase)
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
+        self._clock_thread = threading.Thread(target=self._track_clocks, daemon=True)
+        if self.clock_interval:
+            self._clock_thread.start()
         return self
 
     def __exit__(self, exc_type, exc, tb):
         self._stop_event.set()
         self._thread.join()
+        if self.clock_interval:
+            self._clock_thread.join()
         if not self.error:
             self._write_row()
         self._file.close()
@@ -245,6 +251,22 @@ class PowerLogger:
                 self._write_row()
             elif any(meter.error for meter in self.meters) or time.monotonic() - self._last_row > METER_STALE_S:
                 self._write_row()
+
+    def _track_clocks(self):
+        """GPU clocks only, every clock_interval seconds, in <name>_clocks.csv."""
+        clocks = {"sm": nvml.NVML_CLOCK_SM, "mem": nvml.NVML_CLOCK_MEM}
+        try:
+            with open(self.path.with_name(self.path.stem + "_clocks.csv"), "x", newline="", buffering=1) as file:
+                writer = csv.writer(file, lineterminator="\n")
+                writer.writerow(["unix_time_s", *(f"gpu{i}_{c}_clock_mhz" for i in range(len(self.gpus.handles)) for c in clocks)])
+                next_time = time.monotonic()
+                while not self._stop_event.is_set():
+                    writer.writerow([f"{time.time():.3f}", *(nvml.nvmlDeviceGetClockInfo(h, kind) for h in self.gpus.handles
+                                                             for kind in clocks.values())])
+                    next_time = max(next_time + self.clock_interval, time.monotonic())
+                    self._stop_event.wait(next_time - time.monotonic())
+        except Exception as error:
+            self.error = self.error or error
 
     def _write_row(self, new_phase=None):
         with self._lock:
@@ -321,6 +343,8 @@ def main():
     parser.add_argument("--data-dir", default=REPO / "data", help="default: data/ in this repository")
     parser.add_argument("--meters", type=int, default=METERS, help=f"how many meters must be connected (default {METERS})")
     parser.add_argument("--port", action="append", help="use this serial port; repeat it for several meters")
+    parser.add_argument("--clock-interval", type=float, metavar="SECONDS",
+                        help="also read the GPU clocks this often, into a second file <name>_clocks.csv")
     parser.add_argument("command", nargs="*", help="after '--': a command to run while logging")
     args = parser.parse_args()
     if args.command and args.duration is not None:
@@ -331,7 +355,8 @@ def main():
 
     signal.signal(signal.SIGTERM, on_terminate)
     try:
-        log = PowerLogger(args.label, args.data_dir, args.port, "idle_before" if args.command else "log", args.meters)
+        log = PowerLogger(args.label, args.data_dir, args.port, "idle_before" if args.command else "log", args.meters,
+                          args.clock_interval)
     except RuntimeError as error:
         sys.exit(f"ERROR: {error}")
     process, status = None, 0

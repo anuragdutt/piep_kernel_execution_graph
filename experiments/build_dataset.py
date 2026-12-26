@@ -57,13 +57,18 @@ def load_run(folder):
         info["windows"] = read_windows(folder)
         with open(wall) as f:
             info["rows"] = [r for r in csv.DictReader(f) if r["unix_time_s"]]
+    info["clocks"] = []
+    if (folder / "clocks.csv").exists():
+        with open(folder / "clocks.csv") as f:
+            info["clocks"] = [r for r in csv.DictReader(f) if None not in r.values()]  # not a last line written by half
     return info, None
 
 
 def resource_readings(info, w):
     """{metric: readings in the window}; GPU metrics over all GPUs of the setup, CPU metrics over time."""
     rows = [r for r in info["rows"] if w["start"] + 1 <= float(r["unix_time_s"]) <= w["end"]]
-    out = {name: [float(r[f"gpu{i}_{column}"]) for r in rows for i in range(w["gpus"])]
+    clocks = [r for r in info["clocks"] if w["start"] <= float(r["unix_time_s"]) <= w["end"]]  # finer steps than the rest
+    out = {name: [float(r[f"gpu{i}_{column}"]) for r in (clocks if "clock" in name and clocks else rows) for i in range(w["gpus"])]
            for name, column in GPU_METRICS.items()}
     out.update({name: [float(r[column]) for r in rows] for name, column in CPU_METRICS.items()})
     return out

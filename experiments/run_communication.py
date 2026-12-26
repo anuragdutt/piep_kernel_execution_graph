@@ -5,8 +5,10 @@
         --longest-warm-up 600 --idle-seconds 30 --data-dir data/collection
 
 For every operation of the parallelism and every message size:
-  transfers.csv    --timed single transfers, each timed on every GPU that takes part, with the GPU's own clock. The GPU
-                   that arrives last waits for nobody, so the shortest of the times is the transfer itself.
+  transfers.csv    --timed single transfers: how long the transfer's kernel ran on every GPU that takes part, from the GPU
+                   profiler, exactly as run_inside.py times them in real runs. The time Python needs to start a transfer
+                   is not in it, because in a real run the GPU is still busy then. The GPU that arrives last waits for
+                   nobody, so the shortest of the times is the transfer itself.
   windows.jsonl    samples of 5 to 6 s with the same transfer over and over, for the average power
 
 PP: the transfer goes from one GPU to the next. The samples take the pairs of neighbours in turn, and GPUs that do not
@@ -24,8 +26,10 @@ from engine.models import DTYPE
 
 from .measure import REPO, Run, Windows, add_common_arguments, good_samples
 from .settings import GPUS, MODES
-from .workload import OneAtATime
+from .workload import OneAtATime, gpu_kernels
 
+ROUND = 100  # transfers per profiled round
+MOST_LOST = 20  # rounds with a lost kernel before giving up
 KEYS = ("operation", "gpus", "phase", "message_bytes")
 OPERATIONS = {"tp": ["allreduce"], "pp": ["transfer", "token_return"], "dp": ["allgather"]}
 
@@ -54,24 +58,27 @@ def operation(name, rank, gpus, size, hop, dtype=DTYPE):
     return lambda: receive(1, 1), [hop, hop + 1]
 
 
-def time_transfers(function, times):
-    """Microseconds of every transfer on this GPU, from events in its own command stream."""
-    for _ in range(20):
-        function()  # not recorded: connections are made at the first transfer
-    events = [(torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)) for _ in range(times)]
-    for before, after in events:
-        before.record()
-        function()
-        after.record()
-    torch.cuda.synchronize()
-    return [before.elapsed_time(after) * 1000 for before, after in events]
-
-
-def on_all_gpus(mine, times, gpus):
-    mine = torch.tensor(mine or [float("nan")] * times, dtype=torch.float64, device="cuda")
-    out = [torch.empty_like(mine) for _ in range(gpus)]
-    dist.all_gather(out, mine)
-    return torch.stack(out, 1).tolist()
+def time_transfers(function, takes_part, times, gpus):
+    """[[microseconds on every GPU] for every transfer]: how long its kernel ran there, empty for GPUs that take no part.
+    A round in which the profiler lost a kernel is repeated."""
+    def several(n):
+        for _ in range(n):
+            function()
+    if takes_part:
+        several(20)  # not recorded: connections are made at the first transfer
+    rows, lost = [], 0
+    while len(rows) < times:
+        n = min(ROUND, times - len(rows))
+        mine = [(end - start) / 1e3 for communication, start, end in gpu_kernels(lambda: several(n)) if communication] if takes_part else [None] * n
+        per_gpu = [None] * gpus
+        dist.all_gather_object(per_gpu, mine)
+        if all(len(x) == n for x in per_gpu):
+            rows += zip(*per_gpu)
+            continue
+        lost += 1
+        if lost > MOST_LOST:
+            raise RuntimeError(f"expected {n} communication kernels per GPU, found {[len(x) for x in per_gpu]}")
+    return rows
 
 
 def run(rank, gpus, args, folder, missing):
@@ -88,33 +95,32 @@ def run(rank, gpus, args, folder, missing):
         for hop, (function, members) in zip(hops, functions):
             times = -(-args.timed // len(hops))
             windows.barrier()
-            rows = on_all_gpus(time_transfers(function, times) if rank in members else None, times, gpus)
+            rows = time_transfers(function, rank in members, times, gpus)
             if rank == 0:
                 for number, row in enumerate(rows):
                     writer.writerow([name, gpus, phase, size, "" if hop is None else f"{hop}>{hop + 1}", number,
-                                     *("" if t != t else f"{t:.2f}" for t in row)])
+                                     *("" if t is None else f"{t:.2f}" for t in row)])
 
         def sample(number, times):
             function, members = functions[number % len(functions)]
             one_at_a_time(members[0], function, times, members)
 
         setting = dict(operation=name, gpus=gpus, phase=phase, message_bytes=size)
-        calls = windows.sample_calls(lambda: sample(0, 1), *args.sample_seconds)
-        calls = windows.sample_calls(lambda: sample(0, max(1, calls // 5)), args.sample_seconds[0] * 1.0,
-                                     args.sample_seconds[1]) * max(1, calls // 5)  # one at a time adds pauses
+        calls = [windows.sample_calls(lambda n: sample(hop, n), *args.sample_seconds) for hop in range(len(hops))]
         if args.warm_up == "setting" or args.warm_up == "start" and not warm:
             turn = iter(range(10**9))
-            windows.warm_up(lambda: sample(next(turn), max(1, calls // 5)), 1, args.change, args.stretch,
+            windows.warm_up(lambda: sample(next(turn), max(1, min(calls) // 5)), 1, args.change, args.stretch,
                             args.longest_warm_up, **setting)
             warm = True
-        sample(0, calls)  # not recorded: the first meter reading of a sample still covers what ran before
+        sample(0, calls[0])  # not recorded: the first meter reading of a sample still covers what ran before
         for number in range(samples):
-            with windows.window("communication", **setting, calls=calls, hop=hops[number % len(hops)], sample=number):
-                sample(number, calls)
+            with windows.window("communication", **setting, calls=calls[number % len(hops)], hop=hops[number % len(hops)],
+                                sample=number):
+                sample(number, calls[number % len(hops)])
         del functions
         torch.cuda.empty_cache()
         if rank == 0:
-            print(f"{name} on {gpus} GPUs, {phase}, {size} bytes: {args.timed} timed, {samples} samples of {calls}", flush=True)
+            print(f"{name} on {gpus} GPUs, {phase}, {size} bytes: {args.timed} timed, {samples} samples of {min(calls)} to {max(calls)}", flush=True)
 
 
 def main():
@@ -133,7 +139,7 @@ def main():
         print("nothing to do: every size has its samples")
         return
     require_free_gpus()
-    with Run(f"communication_{args.mode}{args.gpus}", vars(args), args.data_dir) as r:
+    with Run(f"communication_{args.mode}{args.gpus}", vars(args), args.data_dir, clock_interval=args.clock_interval) as r:
         print("writing", r.folder, flush=True)
         Windows(r.folder).idle("idle_empty", args.idle_seconds)
         launch(run, args.gpus, args, r.folder, missing)

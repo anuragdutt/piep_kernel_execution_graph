@@ -29,26 +29,11 @@ from engine.launch import launch, require_free_gpus
 
 from .measure import Run, Windows
 from .settings import BATCHES, GPUS, MODES, NEW_TOKENS, PROMPTS
-from .workload import MODELS, fill_cache, prepare, prompts, share
+from .workload import MODELS, fill_cache, gpu_kernels, prepare, prompts, share
 
 STEPS = 32  # decode steps per profiled round
 COLUMNS = ["model", "mode", "gpus", "phase", "batch", "prompt", "context", "operation", "message_bytes", "round", "event",
            "observed_us", "transfer_us", "waiting_us", "gap_us"]
-
-
-def gpu_kernels(function):
-    """[(is communication, start ns, end ns)] of every kernel this GPU ran, in order."""
-    from torch.profiler import ProfilerActivity, profile
-    torch.cuda.synchronize()
-    with profile(activities=[ProfilerActivity.CUDA]) as p:
-        function()
-        torch.cuda.synchronize()
-    found = []
-    for e in p.profiler.kineto_results.events():
-        name = e.name().lower()
-        if e.device_type() == torch.profiler.DeviceType.CUDA and not name.startswith(("memcpy", "memset", "nccl:")):
-            found.append(("nccl" in name, e.start_ns(), e.start_ns() + e.duration_ns()))
-    return sorted(found, key=lambda k: k[1])
 
 
 def neighbours(kernels):

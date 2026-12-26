@@ -168,3 +168,16 @@ def test_second_logger_cannot_take_the_port(logger, meters):
     assert second.returncode != 0
     p.send_signal(signal.SIGTERM)
     assert p.communicate(timeout=20) and p.returncode == 0  # and the first one ends cleanly
+
+
+def test_gpu_clocks_in_their_own_file(meters, tmp_path):
+    command = [*PROGRAMS["python"], "--port", meters[0].port, "--data-dir", str(tmp_path), "--duration", "2", "--clock-interval", "0.2"]
+    p = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    time.sleep(1.5)
+    meters[0].stream(3000)
+    out, _ = p.communicate(timeout=20)
+    file, = tmp_path.glob("*_clocks.csv")
+    with open(file) as f:
+        table = list(csv.DictReader(f))
+    assert p.returncode == 0 and 9 <= len(table) <= 12, (out, len(table))
+    assert all(0 <= float(r["gpu0_sm_clock_mhz"]) < 3000 for r in table) and "gpu0_mem_clock_mhz" in table[0]

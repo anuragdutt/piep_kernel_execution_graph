@@ -80,7 +80,7 @@ def run(rank, gpus, args, folder, missing):
                 def sample(number, rounds):
                     one_at_a_time(active[number % len(active)], one_round, rounds)
 
-                rounds = windows.sample_calls(lambda: sample(0, 1), *args.sample_seconds)
+                rounds = windows.sample_calls(lambda n: sample(0, n), *args.sample_seconds)
                 setting = dict(what, module=module, phase=phase, length=length, context=context)
                 if args.warm_up == "setting" or args.warm_up == "start" and not warm:
                     turn = iter(range(10**9))
@@ -122,7 +122,7 @@ def main():
         print("nothing to do: every setting has its samples")
         return
     require_free_gpus()
-    with Run(f"modules_{args.model}_{args.mode}{args.gpus}", vars(args), args.data_dir) as r:
+    with Run(f"modules_{args.model}_{args.mode}{args.gpus}", vars(args), args.data_dir, clock_interval=args.clock_interval) as r:
         print("writing", r.folder, flush=True)
         Windows(r.folder).idle("idle_empty", args.idle_seconds)
         launch(run, args.gpus, args, r.folder, missing)

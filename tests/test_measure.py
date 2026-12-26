@@ -1,9 +1,10 @@
 """Energy of a window from the meter readings, and the checks that reject a window. All readings here are made up."""
 import json
+from unittest import mock
 
 import pytest
 
-from experiments.measure import has_settled, integrated_energy, mean_power, meter_problem, read_windows
+from experiments.measure import Windows, has_settled, integrated_energy, mean_power, meter_problem, read_windows
 
 STEADY = [(100 + t, 500.0) for t in range(40)]
 
@@ -60,3 +61,14 @@ def test_half_written_line_is_skipped(tmp_path):
     (tmp_path / "x_wall.csv").write_text("unix_time_s,wall_power_w\n1,500\n2,\n3")
     from experiments.measure import read_wall
     assert read_wall(tmp_path) == [(1.0, 500.0)]
+
+
+def test_starting_a_sample_does_not_count_as_calls():
+    """PP hands over between the GPUs once per sample. With a call of 0.1 ms and a hand-over of 5 ms, 6 s are 60,000 calls."""
+    windows, now = Windows.__new__(Windows), [0.0]
+    windows.barrier, windows._same_on_all = lambda: None, lambda value: value
+
+    def run(n):
+        now[0] += 0.005 + 0.0001 * n
+    with mock.patch("experiments.measure.time.perf_counter", lambda: now[0]):
+        assert 0.98 * 60000 < windows.sample_calls(run, 5, 6) <= 60000

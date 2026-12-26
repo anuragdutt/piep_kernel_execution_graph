@@ -23,7 +23,8 @@ SPOT_DATA = "data/spot_tests"
 
 def measure_a_little(log, args):
     """Every measuring program with the smallest settings, 2 samples and no warm-up. Shows that they work, nothing else."""
-    failed, short = [], ["--samples", 2, "--warm-up", "none", "--longest-warm-up", 60, "--idle-seconds", 3, "--data-dir", SPOT_DATA]
+    failed, short = [], ["--samples", 2, "--warm-up", "none", "--longest-warm-up", 60, "--idle-seconds", 3,
+                         "--clock-interval", 0.5, "--data-dir", SPOT_DATA]
     size = {"tp": [65536, 33554432], "pp": [64, 65536, 33554432], "dp": [32768]}
     for mode in args.modes:
         for gpus in args.gpus:
@@ -35,6 +36,8 @@ def measure_a_little(log, args):
                      ("inside", "experiments.run_inside", ["--model", args.model, "--batches", 8, "--prompts", 512, "--new-tokens", 512,
                                                            "--prefills", 2, "--decode-steps", 64, "--full-runs", 1, "--data-dir", SPOT_DATA])]
             for name, module, rest in steps:
+                if name not in args.programs:
+                    continue
                 label = f"spot {name} {mode}{gpus}"
                 if log.run(label, module, *where, *rest):
                     failed.append(label)
@@ -55,6 +58,8 @@ def main():
     measure.add_argument("--model", choices=MODELS, required=True)
     measure.add_argument("--modes", nargs="+", choices=["tp", "pp", "dp"], default=["tp", "pp", "dp"])
     measure.add_argument("--gpus", type=int, nargs="+", choices=[2, 4], default=[2, 4])
+    measure.add_argument("--programs", nargs="+", choices=["modules", "runs", "communication", "inside"],
+                         default=["modules", "runs", "communication", "inside"])
     clocks = kinds.add_parser("clocks", help="experiments/clock_test.py")
     clocks.add_argument("--gpus", type=int, default=2)
     clocks.add_argument("--rounds", type=int, required=True)

@@ -50,6 +50,16 @@ def test_files_are_joined_and_energy_is_right(tmp_path):
     assert static[0]["family"] == "vicuna" and static[0]["hidden_size"] == "4096"
 
 
+def test_clocks_come_from_the_finer_file(tmp_path):
+    make_run(tmp_path / "data", "a", [800])
+    rows = "".join(f"{t / 5},{1500 if t % 2 else 1300},7600,1400,7600\n" for t in range(25, 56))
+    (tmp_path / "data/a/clocks.csv").write_text("unix_time_s," + ",".join(f"gpu{i}_{c}_clock_mhz" for i in range(2) for c in ("sm", "mem")) + "\n" + rows + "11.2,13")
+    build(tmp_path / "data", None, tmp_path / "out")
+    runtime, = read(tmp_path / "out", "runtime_features")
+    assert float(runtime["gpu_clock_mhz_mean"]) == pytest.approx(1400, abs=5) and float(runtime["gpu_clock_mhz_min"]) == 1300
+    assert float(runtime["gpu_util_pct_mean"]) == 90  # the rest still comes from the meter file
+
+
 def test_bad_samples_are_listed_not_used(tmp_path):
     make_run(tmp_path / "data", "a", [800, 390, 800])  # 390 W is less than GPUs and CPU use: one meter missing
     make_run(tmp_path / "data", "b", [800], changes=[" M engine/layers.py"])
