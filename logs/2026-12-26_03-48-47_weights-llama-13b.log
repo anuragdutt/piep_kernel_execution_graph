@@ -9,3 +9,19 @@ index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw
 2, NVIDIA RTX A6000, 4 MiB, 5 %, 45, 78.98 W, 1920 MHz, 7600 MHz
 3, NVIDIA RTX A6000, 4 MiB, 16 %, 40, 71.15 W, 1800 MHz, 7600 MHz
 
+03:49:24  llama-13b FP32 4 blocks tp2: difference 1.4e-06 (limit 1e-3)  ok
+03:49:24  llama-13b FP32 4 blocks pp2: difference 1.4e-06 (limit 1e-3)  ok
+03:49:24  llama-13b FP32 4 blocks dp2: difference 1.4e-06 (limit 1e-3)  ok
+03:49:35  llama-13b FP32 4 blocks tp4: difference 1.4e-06 (limit 1e-3)  ok
+03:49:35  llama-13b FP32 4 blocks pp4: difference 1.4e-06 (limit 1e-3)  ok
+03:49:35  llama-13b FP32 4 blocks dp4: difference 1.5e-06 (limit 1e-3)  ok
+03:51:22  llama-13b FP16 all blocks tp4: 808 module outputs, 0 not finite; largest number 1232 of 65504 (GPU 0, block 3 allreduce); against transformers in FP16: difference 1.0e-03, same next token 100%  ok
+03:51:22  llama-13b: all passed
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 50, 85.65 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 16 %, 45, 76.90 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 34 %, 45, 79.40 W, 1920 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 45 %, 41, 72.02 W, 1920 MHz, 7600 MHz
+ended     2026-12-26T03:51:23+00:00, 155 s, exit code 0: finished

@@ -5,6 +5,6 @@
  "gpu_max_mem_clock_mhz": 8001,
  "cpu": "AMD EPYC 7543",
  "cpu_max_clock_mhz": 3740,
- "cpu_mem_clock_mhz": null,
- "cpu_mem_clock_note": "fixed value, needs root to read (dmidecode -t memory); left empty in the datasets until it is known"
+ "cpu_mem_clock_mhz": 1600,
+ "cpu_mem_clock_note": "fixed: 8 modules of 32 GB DDR4 at 3200 MT/s, read once with dmidecode on 2026-12-25"
 }

@@ -1,0 +1,17 @@
+command   python -m engine.check_outputs --model llama-70b --blocks 4 --full-gpus 4
+started   2026-12-26T03:51:23+00:00
+commit    e74313b0ea17f92efbea1f991ea50d055420b85b
+changes   ['M experiments/measure.py', ' M experiments/run_modules.py', '?? experiments/workload.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 50, 86.25 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 16 %, 45, 77.59 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 34 %, 45, 80.36 W, 1920 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 45 %, 41, 73.07 W, 1920 MHz, 7600 MHz
+
+03:52:32  llama-70b FP32 4 blocks tp2: difference 2.0e-06 (limit 1e-3)  ok
+03:52:32  llama-70b FP32 4 blocks pp2: difference 2.0e-06 (limit 1e-3)  ok
+03:52:32  llama-70b FP32 4 blocks dp2: difference 2.0e-06 (limit 1e-3)  ok
+03:52:54  llama-70b FP32 4 blocks tp4: difference 2.0e-06 (limit 1e-3)  ok
+03:52:54  llama-70b FP32 4 blocks pp4: difference 2.0e-06 (limit 1e-3)  ok
+03:52:54  llama-70b FP32 4 blocks dp4: difference 2.0e-06 (limit 1e-3)  ok
