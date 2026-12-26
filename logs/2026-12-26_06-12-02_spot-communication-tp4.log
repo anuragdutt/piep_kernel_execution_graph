@@ -1,0 +1,23 @@
+command   python -m experiments.run_communication --mode tp --gpus 4 --sizes 65536 33554432 --timed 100 --samples 2 --warm-up none --longest-warm-up 60 --idle-seconds 3 --clock-interval 0.5 --data-dir data/spot_tests
+started   2026-12-26T06:12:02+00:00
+commit    76f0e4dc388dd2a1a670d10914f8e14c66a4dcb4
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 51, 83.93 W, 390 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 60.59 W, 0 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 17.58 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 19.95 W, 0 MHz, 405 MHz
+
+06:12:05  writing data/spot_tests/2026-12-26_06-12-03_communication-tp4
+06:12:32  allreduce on 4 GPUs, decode, 65536 bytes: 100 timed, 2 samples of 118866 to 118866
+06:12:53  allreduce on 4 GPUs, prefill, 33554432 bytes: 100 timed, 2 samples of 585 to 585
+06:12:55  finished data/spot_tests/2026-12-26_06-12-03_communication-tp4
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 51, 59.89 W, 0 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 61.66 W, 0 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 67.27 W, 0 MHz, 810 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 38, 60.81 W, 0 MHz, 810 MHz
+ended     2026-12-26T06:12:55+00:00, 53 s, exit code 0: finished
