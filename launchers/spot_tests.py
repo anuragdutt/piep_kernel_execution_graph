@@ -7,6 +7,7 @@
     python -m launchers.spot_tests measure --model vicuna-7b                          # a few samples of everything, in
                                                                                       # data/spot_tests
     python -m launchers.spot_tests clocks --rounds 5 --seconds 20                     # cost of tracking the GPU clocks
+    python -m launchers.spot_tests content --rounds 3 --seconds 6                     # AllReduce on zeros and on numbers
 
 It goes on after a failure and lists all failures at the end.
 """
@@ -62,7 +63,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     kinds = parser.add_subparsers(dest="kind", required=True)
     unit = kinds.add_parser("unit", help="the tests in tests/, with tiny random models")
-    unit.add_argument("--files", nargs="+", default=["tests"])
+    unit.add_argument("--files", nargs="+")
     weights = kinds.add_parser("weights", help="engine against transformers with the published weights")
     weights.add_argument("--models", nargs="+", choices=["all", *MODELS], required=True)
     weights.add_argument("--blocks", type=int, required=True, help="blocks in the exact FP32 comparison")
@@ -78,6 +79,10 @@ def main():
     clocks.add_argument("--gpus", type=int, default=2)
     clocks.add_argument("--rounds", type=int, required=True)
     clocks.add_argument("--seconds", type=float, required=True)
+    content = kinds.add_parser("content", help="experiments/content_test.py")
+    content.add_argument("--gpus", type=int, nargs="+", choices=[2, 4], default=[2, 4])
+    content.add_argument("--rounds", type=int, required=True)
+    content.add_argument("--seconds", type=float, required=True)
     args = parser.parse_args()
     stop_on_terminate()
     log, failed = Log(), []
@@ -87,6 +92,10 @@ def main():
         if log.run("clock test", "experiments.clock_test", "--gpus", args.gpus, "--rounds", args.rounds, "--seconds", args.seconds,
                    "--longest-warm-up", 300, "--data-dir", SPOT_DATA):
             failed.append("clock test")
+    elif args.kind == "content":
+        failed += [f"content test {g}" for g in args.gpus
+                   if log.run(f"content test {g}", "experiments.content_test", "--gpus", g, "--sizes", 65536, 33554432, "--rounds",
+                              args.rounds, "--seconds", args.seconds, "--data-dir", SPOT_DATA)]
     elif args.kind == "measure":
         failed += measure_a_little(log, args)
     else:

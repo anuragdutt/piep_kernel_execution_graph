@@ -1,0 +1,40 @@
+command   python -m pytest -v --color=no tests/test_workload.py
+started   2026-12-26T06:04:08+00:00
+commit    cd1a392c9e5d276883022add3123add5e1a38fbc
+changes   ['M launchers/spot_tests.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 42, 27.01 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 38, 21.70 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 16.17 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 17.98 W, 0 MHz, 405 MHz
+
+06:04:12  ============================= test session starts ==============================
+06:04:12  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+06:04:12  cachedir: .pytest_cache
+06:04:12  rootdir: /home/adutt/piep_kernel_execution_graph
+06:04:12  collecting ... collected 13 items
+06:04:12  
+06:04:13  tests/test_workload.py::test_kernels_alone_and_in_a_run[llama] PASSED    [  7%]
+06:04:14  tests/test_workload.py::test_module_calls_use_the_inputs_of_a_real_pass[llama] PASSED [ 15%]
+06:04:14  tests/test_workload.py::test_kernels_alone_and_in_a_run[mistral] PASSED  [ 23%]
+06:04:14  tests/test_workload.py::test_module_calls_use_the_inputs_of_a_real_pass[mistral] PASSED [ 30%]
+06:04:15  tests/test_workload.py::test_kernels_alone_and_in_a_run[mixtral] PASSED  [ 38%]
+06:04:15  tests/test_workload.py::test_module_calls_use_the_inputs_of_a_real_pass[mixtral] PASSED [ 46%]
+06:04:15  tests/test_workload.py::test_kernels_alone_and_in_a_run[qwen3] PASSED    [ 53%]
+06:04:15  tests/test_workload.py::test_module_calls_use_the_inputs_of_a_real_pass[qwen3] PASSED [ 61%]
+06:04:16  tests/test_workload.py::test_memory_estimate[vicuna-7b] PASSED           [ 69%]
+06:04:17  tests/test_workload.py::test_memory_estimate[qwen-8b] PASSED             [ 76%]
+06:04:20  tests/test_workload.py::test_only_one_gpu_works_in_pp PASSED             [ 84%]
+06:04:26  tests/test_workload.py::test_allreduce_is_a_ring_and_moves_the_bytes_of_eq_2 PASSED [ 92%]
+06:04:56  tests/test_workload.py::test_the_profiler_loses_no_transfer_in_a_long_program PASSED [100%]
+06:04:56  
+06:04:56  ============================= 13 passed in 43.81s ==============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 7 %, 51, 90.88 W, 675 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 80.86 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 23.95 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 25.49 W, 210 MHz, 405 MHz
+ended     2026-12-26T06:04:57+00:00, 50 s, exit code 0: finished

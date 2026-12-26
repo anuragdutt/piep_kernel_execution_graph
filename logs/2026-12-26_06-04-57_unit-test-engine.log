@@ -1,0 +1,55 @@
+command   python -m pytest -v --color=no tests/test_engine.py
+started   2026-12-26T06:04:58+00:00
+commit    cd1a392c9e5d276883022add3123add5e1a38fbc
+changes   ['M launchers/spot_tests.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 7 %, 51, 85.52 W, 675 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 79.63 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 23.97 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 25.49 W, 210 MHz, 405 MHz
+
+06:05:03  ============================= test session starts ==============================
+06:05:03  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+06:05:03  cachedir: .pytest_cache
+06:05:03  rootdir: /home/adutt/piep_kernel_execution_graph
+06:05:03  collecting ... collected 28 items
+06:05:03  
+06:05:15  tests/test_engine.py::test_prefill_and_decode_equal_one_full_pass[llama] PASSED [  3%]
+06:05:15  tests/test_engine.py::test_prefill_and_decode_equal_one_full_pass[mistral] PASSED [  7%]
+06:05:15  tests/test_engine.py::test_prefill_and_decode_equal_one_full_pass[mixtral] PASSED [ 10%]
+06:05:15  tests/test_engine.py::test_prefill_and_decode_equal_one_full_pass[qwen3] PASSED [ 14%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[llama-tp-2] PASSED       [ 17%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[llama-tp-4] PASSED       [ 21%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[llama-pp-2] PASSED       [ 25%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[llama-pp-4] PASSED       [ 28%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[llama-dp-2] PASSED       [ 32%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[llama-dp-4] PASSED       [ 35%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mistral-tp-2] PASSED     [ 39%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mistral-tp-4] PASSED     [ 42%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mistral-pp-2] PASSED     [ 46%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mistral-pp-4] PASSED     [ 50%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mistral-dp-2] PASSED     [ 53%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mistral-dp-4] PASSED     [ 57%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mixtral-tp-2] PASSED     [ 60%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mixtral-tp-4] PASSED     [ 64%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mixtral-pp-2] PASSED     [ 67%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mixtral-pp-4] PASSED     [ 71%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mixtral-dp-2] PASSED     [ 75%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[mixtral-dp-4] PASSED     [ 78%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[qwen3-tp-2] PASSED       [ 82%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[qwen3-tp-4] PASSED       [ 85%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[qwen3-pp-2] PASSED       [ 89%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[qwen3-pp-4] PASSED       [ 92%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[qwen3-dp-2] PASSED       [ 96%]
+06:05:15  tests/test_engine.py::test_split_equals_one_gpu[qwen3-dp-4] PASSED       [100%]
+06:05:15  
+06:05:15  ============================= 28 passed in 12.05s ==============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 619 MiB, 5 %, 50, 86.12 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 615 MiB, 3 %, 44, 82.19 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 615 MiB, 11 %, 34, 74.11 W, 1800 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 613 MiB, 10 %, 33, 72.89 W, 1800 MHz, 7600 MHz
+ended     2026-12-26T06:05:17+00:00, 19 s, exit code 0: finished

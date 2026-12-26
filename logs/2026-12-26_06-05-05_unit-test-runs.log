@@ -1,0 +1,32 @@
+command   python -m pytest -v --color=no tests/test_runs.py
+started   2026-12-26T06:05:05+00:00
+commit    cd1a392c9e5d276883022add3123add5e1a38fbc
+changes   ['M launchers/spot_tests.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 710 MiB, 6 %, 50, 79.18 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 42, 27.67 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 23.53 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 24.97 W, 0 MHz, 405 MHz
+
+06:05:10  ============================= test session starts ==============================
+06:05:10  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+06:05:10  cachedir: .pytest_cache
+06:05:10  rootdir: /home/adutt/piep_kernel_execution_graph
+06:05:10  collecting ... collected 5 items
+06:05:10  
+06:05:10  tests/test_runs.py::test_finished_and_failed PASSED                      [ 20%]
+06:05:12  tests/test_runs.py::test_stopped_launcher_stops_its_program PASSED       [ 40%]
+06:05:14  tests/test_runs.py::test_killed_launcher_is_noticed_later PASSED         [ 60%]
+06:05:17  tests/test_runs.py::test_launchers_at_the_same_time_keep_all_rows PASSED [ 80%]
+06:05:17  tests/test_runs.py::test_training_launcher_passes_arguments_on PASSED    [100%]
+06:05:17  
+06:05:17  ============================== 5 passed in 7.26s ===============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 50, 81.56 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 43, 79.48 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 68.75 W, 1800 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 69.33 W, 1800 MHz, 7600 MHz
+ended     2026-12-26T06:05:18+00:00, 14 s, exit code 0: finished
