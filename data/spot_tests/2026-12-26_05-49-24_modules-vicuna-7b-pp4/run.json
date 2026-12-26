@@ -1,11 +1,11 @@
 {
- "label": "2026-12-26_04-34-31_modules-vicuna-7b-tp2",
+ "label": "2026-12-26_05-49-24_modules-vicuna-7b-pp4",
  "command": [
   "/home/adutt/piep_kernel_execution_graph/experiments/run_modules.py",
   "--mode",
-  "tp",
+  "pp",
   "--gpus",
-  "2",
+  "4",
   "--model",
   "vicuna-7b",
   "--batches",
@@ -22,13 +22,15 @@
   "60",
   "--idle-seconds",
   "3",
+  "--clock-interval",
+  "0.5",
   "--data-dir",
   "data/spot_tests"
  ],
  "settings": {
   "model": "vicuna-7b",
-  "mode": "tp",
-  "gpus": 2,
+  "mode": "pp",
+  "gpus": 4,
   "batches": [
    8
   ],
@@ -61,23 +63,11 @@
   "stretch": 30,
   "longest_warm_up": 60.0,
   "idle_seconds": 3.0,
+  "clock_interval": 0.5,
   "data_dir": "data/spot_tests"
  },
- "commit": "4dfe606a75f9a1bbb05fdd303b63b0b7ba7fe8cc",
- "uncommitted_changes": [
-  "M engine/engine.py",
-  " M experiments/compare_engines.py",
-  " M experiments/measure.py",
-  " M experiments/run_model.py",
-  " M experiments/run_modules.py",
-  " M launchers/spot_tests.py",
-  "?? experiments/clock_test.py",
-  "?? experiments/run_communication.py",
-  "?? experiments/run_inside.py",
-  "?? experiments/workload.py",
-  "?? launchers/collect.py",
-  "?? tests/test_inside.py"
- ],
+ "commit": "9ae2f8b98e07390f72f625655fe90d1316658504",
+ "uncommitted_changes": [],
  "host": "guppy.fsl.cs.sunysb.edu",
  "kernel": "6.8.0-163-generic",
  "python": "3.11.18",
@@ -95,5 +85,5 @@
   "usb-FTDI_FT232R_USB_UART_A600438N-if00-port0": "ttyUSB0"
  },
  "nccl_environment": {},
- "started": "2026-12-26T04:34:32+00:00"
+ "started": "2026-12-26T05:49:25+00:00"
 }
