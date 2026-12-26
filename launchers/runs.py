@@ -1,0 +1,103 @@
+"""The run log. Every launcher starts its programs through Log.run(), so that logs/ shows everything that was run.
+
+  logs/<date>_<time>_<label>.log   command, commit, settings, GPU state, all output with times, result
+  logs/runs.csv                    one row per run: running, finished, FAILED, stopped, or "ended without a result" if
+                                   the launcher itself was killed
+"""
+import csv
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+from experiments.measure import REPO, code_state
+
+COLUMNS = ["started", "label", "result", "seconds", "exit_code", "commit", "uncommitted_changes", "command", "log", "launcher_pid"]
+
+
+def now():
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def gpu_state():
+    return subprocess.run(["nvidia-smi", "--query-gpu=index,name,memory.used,utilization.gpu,temperature.gpu,power.draw,"
+                           "clocks.sm,clocks.mem", "--format=csv"], capture_output=True, text=True).stdout.strip()
+
+
+class Log:
+    def __init__(self, folder=REPO / "logs"):
+        self.folder, self.table = Path(folder), Path(folder) / "runs.csv"
+        self.folder.mkdir(exist_ok=True)
+        rows = self.rows()
+        for row in rows:  # a launcher that was killed could not write the result of its run
+            if row["result"] == "running" and not Path(f"/proc/{row['launcher_pid']}").exists():
+                row["result"] = "ended without a result"
+        self._write(rows)
+
+    def rows(self):
+        if not self.table.exists():
+            return []
+        with open(self.table, newline="") as f:
+            return list(csv.DictReader(f))
+
+    def _write(self, rows):
+        temporary = self.table.with_suffix(".tmp")
+        with open(temporary, "w", newline="") as f:
+            writer = csv.DictWriter(f, COLUMNS, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+        temporary.replace(self.table)  # in one step, so the table is never half written
+
+    def _result(self, log, **values):
+        rows = self.rows()
+        next(r for r in rows if r["log"] == log).update(values)
+        self._write(rows)
+
+    def run(self, label, module, *arguments):
+        """Run `python -m module arguments` and wait. Returns the exit code; the output also goes to the screen."""
+        name = f"{datetime.now():%Y-%m-%d_%H-%M-%S}_{re.sub(r'[^A-Za-z0-9.-]+', '-', label)}.log"
+        while (self.folder / name).exists():  # two short runs within one second
+            time.sleep(0.2)
+            name = f"{datetime.now():%Y-%m-%d_%H-%M-%S}_{re.sub(r'[^A-Za-z0-9.-]+', '-', label)}.log"
+        command = ["python", "-m", module, *map(str, arguments)]
+        state, begin = code_state(), time.monotonic()
+        self._write([*self.rows(), dict(started=now(), label=label, result="running", commit=state["commit"][:7],
+                                        uncommitted_changes="; ".join(state["uncommitted_changes"]),
+                                        command=" ".join(command), log=name, launcher_pid=os.getpid())])
+        with open(self.folder / name, "w", buffering=1) as log:
+            log.write(f"command   {' '.join(command)}\nstarted   {now()}\ncommit    {state['commit']}\n"
+                      f"changes   {state['uncommitted_changes'] or 'none'}\nGPUs before\n{gpu_state()}\n\n")
+            process = subprocess.Popen([sys.executable, "-u", *command[1:]], cwd=REPO, stdout=subprocess.PIPE,
+                                       stderr=subprocess.STDOUT, text=True, errors="replace", start_new_session=True)
+            result = "stopped"
+            try:
+                for line in process.stdout:
+                    line = line.rstrip("\n").split("\r")[-1]  # of a progress bar, only the last state
+                    log.write(f"{datetime.now():%H:%M:%S}  {line}\n")
+                    print(line, flush=True)
+                process.wait()
+                result = "finished" if process.returncode == 0 else "FAILED"
+            finally:
+                if process.poll() is None:  # the launcher was interrupted: stop the program and its GPU processes
+                    os.killpg(process.pid, signal.SIGTERM)
+                    try:
+                        process.wait(20)
+                    except subprocess.TimeoutExpired:
+                        os.killpg(process.pid, signal.SIGKILL)
+                        process.wait()
+                seconds = time.monotonic() - begin
+                log.write(f"\nGPUs after\n{gpu_state()}\nended     {now()}, {seconds:.0f} s, exit code "
+                          f"{process.returncode}: {result}\n")
+                self._result(name, result=result, seconds=round(seconds, 1), exit_code=process.returncode)
+        return process.returncode
+
+
+def stop_on_terminate():
+    """Let SIGTERM end a launcher like Ctrl-C, so that the run it started is stopped and logged."""
+    def stop(*_):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, stop)
