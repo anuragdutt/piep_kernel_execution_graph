@@ -1,0 +1,29 @@
+command   python -m pytest -v --color=no tests/test_train.py
+started   2026-12-26T10:57:12+00:00
+commit    ea9c5a9e0ed8f221db0bb2537aae04468f0777da
+changes   ['M README.md', ' M launchers/collect.py', ' M launchers/predictors.py', ' M launchers/runs.py', ' M tests/test_runs.py', ' M tests/test_train.py', '?? docs/plan_method.md', '?? docs/plan_phases.md', '?? predict/check_sums.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 1053 MiB, 1 %, 44, 80.89 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 38, 25.40 W, 210 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 21.00 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 22.36 W, 210 MHz, 405 MHz
+
+10:57:17  ============================= test session starts ==============================
+10:57:17  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+10:57:17  cachedir: .pytest_cache
+10:57:17  rootdir: /home/adutt/piep_kernel_execution_graph
+10:57:17  collecting ... collected 2 items
+10:57:17  
+10:58:15  tests/test_train.py::test_unseen_runs_are_predicted PASSED               [ 50%]
+10:58:15  tests/test_train.py::test_sums_of_measured_modules PASSED                [100%]
+10:58:15  
+10:58:15  ============================== 2 passed in 58.63s ==============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 38, 26.68 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 20.78 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 16.33 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 18.13 W, 0 MHz, 405 MHz
+ended     2026-12-26T10:58:17+00:00, 65 s, exit code 0: finished

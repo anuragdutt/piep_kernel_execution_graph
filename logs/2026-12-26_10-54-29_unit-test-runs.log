@@ -1,0 +1,33 @@
+command   python -m pytest -v --color=no tests/test_runs.py
+started   2026-12-26T10:54:29+00:00
+commit    ea9c5a9e0ed8f221db0bb2537aae04468f0777da
+changes   ['M launchers/collect.py', ' M launchers/predictors.py', ' M launchers/runs.py', ' M tests/test_runs.py', ' M tests/test_train.py', '?? predict/check_sums.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 25.82 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 20.25 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 15.95 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 17.89 W, 0 MHz, 405 MHz
+
+10:54:35  ============================= test session starts ==============================
+10:54:35  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+10:54:35  cachedir: .pytest_cache
+10:54:35  rootdir: /home/adutt/piep_kernel_execution_graph
+10:54:35  collecting ... collected 6 items
+10:54:35  
+10:54:35  tests/test_runs.py::test_finished_and_failed PASSED                      [ 16%]
+10:54:37  tests/test_runs.py::test_stopped_launcher_stops_its_program PASSED       [ 33%]
+10:54:38  tests/test_runs.py::test_killed_launcher_is_noticed_later PASSED         [ 50%]
+10:54:42  tests/test_runs.py::test_launchers_at_the_same_time_keep_all_rows PASSED [ 66%]
+10:54:42  tests/test_runs.py::test_training_launcher_passes_arguments_on PASSED    [ 83%]
+10:54:42  tests/test_runs.py::test_save_to_git_takes_only_the_named_folders PASSED [100%]
+10:54:42  
+10:54:42  ============================== 6 passed in 7.45s ===============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 26.06 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 20.50 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 16.13 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 17.90 W, 0 MHz, 405 MHz
+ended     2026-12-26T10:54:43+00:00, 14 s, exit code 0: finished

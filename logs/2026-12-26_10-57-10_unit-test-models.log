@@ -1,0 +1,44 @@
+command   python -m pytest -v --color=no tests/test_models.py
+started   2026-12-26T10:57:10+00:00
+commit    ea9c5a9e0ed8f221db0bb2537aae04468f0777da
+changes   ['M README.md', ' M launchers/collect.py', ' M launchers/predictors.py', ' M launchers/runs.py', ' M tests/test_runs.py', ' M tests/test_train.py', '?? docs/plan_method.md', '?? docs/plan_phases.md', '?? predict/check_sums.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 710 MiB, 6 %, 44, 78.98 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 39, 26.34 W, 210 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 22.60 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 23.42 W, 210 MHz, 405 MHz
+
+10:57:16  ============================= test session starts ==============================
+10:57:16  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+10:57:16  cachedir: .pytest_cache
+10:57:16  rootdir: /home/adutt/piep_kernel_execution_graph
+10:57:16  collecting ... collected 17 items
+10:57:16  
+10:57:16  tests/test_models.py::test_all_twelve_models_load_their_config PASSED    [  5%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[vicuna-7b] PASSED [ 11%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[vicuna-13b] PASSED [ 17%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[vicuna-33b] PASSED [ 23%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[llama-7b] PASSED [ 29%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[llama-13b] PASSED [ 35%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[llama-70b] PASSED [ 41%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[mistral-8b] PASSED [ 47%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[mistral-24b] PASSED [ 52%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[mixtral-8x7b] PASSED [ 58%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[qwen-8b] PASSED [ 64%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[qwen-14b] PASSED [ 70%]
+10:57:16  tests/test_models.py::test_every_published_weight_file_opens[qwen-32b] PASSED [ 76%]
+10:57:16  tests/test_models.py::test_slices_make_up_the_whole[llama] PASSED        [ 82%]
+10:57:16  tests/test_models.py::test_slices_make_up_the_whole[mistral] PASSED      [ 88%]
+10:57:16  tests/test_models.py::test_slices_make_up_the_whole[mixtral] PASSED      [ 94%]
+10:57:16  tests/test_models.py::test_slices_make_up_the_whole[qwen3] PASSED        [100%]
+10:57:16  
+10:57:16  ============================== 17 passed in 0.28s ==============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 978 MiB, 3 %, 45, 90.56 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 621 MiB, 20 %, 40, 81.21 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 22.03 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 23.00 W, 210 MHz, 405 MHz
+ended     2026-12-26T10:57:17+00:00, 7 s, exit code 0: finished

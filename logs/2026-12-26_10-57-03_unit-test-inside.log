@@ -1,0 +1,30 @@
+command   python -m pytest -v --color=no tests/test_inside.py
+started   2026-12-26T10:57:03+00:00
+commit    ea9c5a9e0ed8f221db0bb2537aae04468f0777da
+changes   ['M README.md', ' M launchers/collect.py', ' M launchers/predictors.py', ' M launchers/runs.py', ' M tests/test_runs.py', ' M tests/test_train.py', '?? docs/plan_method.md', '?? docs/plan_phases.md', '?? predict/check_sums.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 40 %, 45, 81.13 W, 1815 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 72.50 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 56.55 W, 435 MHz, 810 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 69.11 W, 1800 MHz, 7600 MHz
+
+10:57:09  ============================= test session starts ==============================
+10:57:09  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+10:57:09  cachedir: .pytest_cache
+10:57:09  rootdir: /home/adutt/piep_kernel_execution_graph
+10:57:09  collecting ... collected 3 items
+10:57:09  
+10:57:09  tests/test_inside.py::test_allreduce_waiting PASSED                      [ 33%]
+10:57:09  tests/test_inside.py::test_pipeline_transitions PASSED                   [ 66%]
+10:57:09  tests/test_inside.py::test_neighbours_at_the_ends PASSED                 [100%]
+10:57:09  
+10:57:09  ============================== 3 passed in 0.02s ===============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 732 MiB, 7 %, 44, 66.98 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 39, 26.12 W, 210 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 22.35 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 23.19 W, 210 MHz, 405 MHz
+ended     2026-12-26T10:57:10+00:00, 7 s, exit code 0: finished
