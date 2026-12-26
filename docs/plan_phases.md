@@ -1,0 +1,77 @@
+# Two phases: build the code first, then collect the data
+
+This goes with `plan_method.md`. That file says what we build and with which values. This one says in what order, and what must be true before moving on.
+
+## How everything is run
+- **Python only:** no `.sh` files. The one exception is the C++ Watts Up logger you asked for earlier, which the Python code starts itself.
+- **Programs:** each one does one job, and everything that can change is a command-line argument: model, parallelism, GPUs, batch sizes, lengths, samples, sample length, warm-up rule, output folder.
+- **Launchers:** Python files in `launchers/`: one for the spot tests, one for data collection, one for building the datasets and one for the predictors. They call the programs, pass the arguments on, log every run and continue after an interruption.
+- **I run only the launchers,** so you can repeat anything I ran with the same one-line command, which is also in the log.
+- **Defaults:** only values you have agreed to. Any other value is a required argument, so a program refuses to start instead of guessing.
+
+## Phase 1: build. Code and small spot tests only
+No dataset is recorded in this phase. A spot test takes seconds to about a minute and only shows that something works. Its measurements are never used as data.
+
+1. **Logging:** `logs/` with one file per run and `logs/runs.csv`, so everything after this is logged. Raw data and logs go into git.
+2. **Engine:** all 12 models in FP16 with random-token prompts, in TP, PP and DP on 2 and 4 GPUs. Spot test: same outputs as transformers, and no number overflow.
+3. **Module list and graph:** `catalog/modules.csv` and `graphs/`, with prefill and decode as separate entries. Spot test: running the modules one by one gives the same result as the full pass.
+4. **Measuring programs:** warm-up, 5 to 6 s module samples, communication at the real message sizes, full runs and prefill-only runs. Spot test: a few samples of each on Vicuna-7B.
+5. **Clock tracking:** test how finely clocks can be read and how much extra power that costs. I show you the numbers and we fix the interval.
+6. **Dataset builder:** `static_features.csv`, `runtime_features.csv`, `energy.csv` and `rejected.csv`. Spot test: build them from the samples of step 4, then delete them.
+7. **Predictors:** decision trees, neural network, α-β model and Eq. 4. Spot test: they recover known values from made-up data that never leaves the tests.
+
+**Phase 1 is finished when:** every test passes, all code and tests are pushed, and you have a short report with the test results, the module list and the graphs.
+
+## Phase 2: full data collection, after warm-up
+**Started on 26 December 2026 with TP.** The TP results are shown to the first author before PP and DP start.
+
+1. **Before it starts:** both meters found, GPUs free, idle power measured, warm-up finished (wall power changes by less than 1% between 30 s stretches).
+2. **Vicuna-7B with TP first:** modules, communication and whole-model runs. I check that the modules add up to the whole run. If they are more than 10% off, I stop and tell you, because Eq. 4 can't correct more than that.
+3. **Then the other 11 models with TP, then PP, then DP.** Settings that don't fit in memory are skipped and listed.
+4. **While it runs:** it waits if someone else uses a GPU, repeats rejected samples, and continues where it left off after an interruption. Data and logs are pushed after each model.
+5. **No code changes:** the measuring code stays fixed during phase 2. If a bug forces a change, I tell you which data has to be measured again.
+
+**Phase 2 is finished when:** every setting has its samples or a listed reason why not. Training the predictors on the real data comes after that.
+
+## Time (from the spot tests of 26 December; larger models estimated)
+With the suggestions below, everything takes about 34 days of measuring:
+
+| | Modules, communication, prefill runs | Full runs | Together |
+|---|---|---|---|
+| TP | 5.4 days | 4.5 days | about 10 days |
+| PP | 5.4 days | 11.3 days | about 17 days |
+| DP | 4.3 days | 2.9 days | about 7 days |
+
+- The estimate was within 10% of the measured spot runs of Vicuna-7B. The other models are not measured yet.
+- `python -m launchers.collect ... --dry-run` lists the settings and samples of every model.
+- Five models don't run in DP, because every GPU needs a full copy: Vicuna-33B, Llama-70B, Mistral-24B, Mixtral and Qwen-32B. Llama-70B and Mixtral need 4 GPUs in TP and PP.
+- guppy is shared, so the lab has to know about the measurements.
+
+## Values for phase 2 (all agreed on 26 December 2026)
+1. **Kernel overlap feature:** dropped for now.
+2. **Prompt and output lengths:** all four combinations of 512 and 1,024.
+3. **One whole-model sample:** one full run, repeated if it takes less than 5 s.
+4. **Decode attention:** contexts of 512, 1,024 and 2,048.
+5. **Warm-up:** before every setting.
+6. **Message sizes:** 1,000 timed transfers plus 30 energy samples per size.
+7. **Outliers:** more than 3 robust standard deviations from the median of the same setting.
+8. **Split:** 60% to train, 10% to tune, 30% to test.
+9. **TP, PP and DP:** separate predictors, with 1,000 samples each per module, phase and family.
+10. **These two plans:** in `docs/` of the repository.
+11. **GPU clocks:** read every 0.5 s.
+12. **Idle power:** 30 s before each program.
+13. **Longest warm-up:** gives up after 10 minutes and notes it in the data.
+14. **Waiting times inside real runs:** per setting 20 prefills, 320 decode steps, and 3 full runs for DP.
+15. **Replacing rejected samples:** everything is gone over twice.
+16. **Tuning, to start with:** tree depth 4, 8, 12 or unlimited; 1, 5 or 20 samples per leaf; network with 2 layers of 64, 200 passes over the data, learning rate 0.001; random seed 0.
+
+## Choices made while building (agreed on 26 December 2026)
+- **Last norm in prefill** uses the decode norm's predictor, because it also handles a single token.
+- **Decode attention between two measured contexts** is interpolated in a straight line.
+- **Module inputs** come from a real pass of the model. If memory is short, only some evenly spaced blocks are used.
+- **PP samples:** the GPUs take turns, and the others wait for data as in a real run.
+- **Rejected samples:** more than one meter reading missing, any reading below what the GPUs and the CPU use, or someone else's program on a GPU.
+- **Eq. 4:** W and b are trained separately for TP, PP and DP.
+- **Energy scale:** the tuning tries the energy and its logarithm. Network outputs can't go far beyond the training range.
+- **AllReduce samples** send real numbers, because zeros draw up to 3% less power.
+- **Transfer times** come from the GPU profiler, both alone and inside real runs.

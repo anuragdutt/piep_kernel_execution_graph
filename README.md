@@ -18,7 +18,7 @@ communication between GPUs (AllReduce in TP, transfers in PP, AllGather in DP). 
 | `catalog/`, `graphs/` | List of modules, message sizes, and the module graph of every model |
 | `data/` | Raw measurements, one folder per run. `data/README.md` says which are used |
 | `logs/` | One file for every run, and `runs.csv` with one row per run, failed and stopped ones included |
-| `docs/` | Papers |
+| `docs/` | Papers, and the plan: `plan_method.md` (what is built, with every agreed value) and `plan_phases.md` (in what order) |
 | `piep_archive/` | Earlier kernel profiling code, with its own README. Not used here |
 
 ## Environment
@@ -73,7 +73,7 @@ python -m launchers.spot_tests clocks --rounds 5 --seconds 20                # w
 python -m launchers.spot_tests content --rounds 3 --seconds 6                # AllReduce power on zeros and on real numbers
 python -m launchers.catalog                                                  # rebuild catalog/ and graphs/
 python -m launchers.collect --help                                           # the full data collection; --dry-run shows the plan
-python -m launchers.predictors --help                                        # datasets, then training and testing
+python -m launchers.predictors --help                                        # datasets, check of the sums, training and testing
 ```
 
 The meters cover the whole server, so nothing else may run on it during a measurement. The measuring programs refuse to
