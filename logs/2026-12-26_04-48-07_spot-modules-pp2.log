@@ -1,0 +1,32 @@
+command   python -m experiments.run_modules --mode pp --gpus 2 --model vicuna-7b --batches 8 --lengths 128 --contexts 512 --samples 2 --warm-up none --longest-warm-up 60 --idle-seconds 3 --data-dir data/spot_tests
+started   2026-12-26T04:48:07+00:00
+commit    3b791ccdbfdf76a4f285e75fb8b5ea77fdecf441
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 57, 68.86 W, 0 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 52, 63.49 W, 0 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 53, 70.89 W, 0 MHz, 810 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 49, 62.04 W, 0 MHz, 810 MHz
+
+04:48:10  writing data/spot_tests/2026-12-26_04-48-08_modules-vicuna-7b-pp2
+04:48:33  vicuna-7b pp2 batch 8 prefill embedding length 128 context 128: 2 samples of 79621 calls
+04:48:53  vicuna-7b pp2 batch 8 prefill norm length 128 context 128: 2 samples of 22176 calls
+04:49:12  vicuna-7b pp2 batch 8 prefill attention length 128 context 128: 2 samples of 3584 calls
+04:49:31  vicuna-7b pp2 batch 8 prefill mlp length 128 context 128: 2 samples of 2032 calls
+04:49:52  vicuna-7b pp2 batch 8 prefill head length 128 context 128: 2 samples of 11533 calls
+04:49:56  vicuna-7b pp2 batch 8 decode embedding length 1 context 512: 2 samples of 92889 calls
+04:50:15  vicuna-7b pp2 batch 8 decode norm length 1 context 512: 2 samples of 104832 calls
+04:50:34  vicuna-7b pp2 batch 8 decode attention length 1 context 512: 2 samples of 15984 calls
+04:50:53  vicuna-7b pp2 batch 8 decode mlp length 1 context 512: 2 samples of 12560 calls
+04:51:12  vicuna-7b pp2 batch 8 decode head length 1 context 512: 2 samples of 11560 calls
+04:51:14  WARNING: wall power is unusable in 2 windows, for example: only 0 meter readings in 0.8 s
+04:51:14  finished data/spot_tests/2026-12-26_04-48-08_modules-vicuna-7b-pp2
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 63, 103.00 W, 0 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 64, 86.61 W, 0 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 17.79 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 19.87 W, 0 MHz, 405 MHz
+ended     2026-12-26T04:51:15+00:00, 188 s, exit code 0: finished

@@ -1,0 +1,2 @@
+model,mode,gpus,phase,batch,prompt,context,operation,message_bytes,round,event,observed_us,transfer_us,waiting_us,gap_us
+vicuna-7b,dp,4,end,8,512,1024,allgather,32768,0,0,5309.34,170.90,5167.44,
