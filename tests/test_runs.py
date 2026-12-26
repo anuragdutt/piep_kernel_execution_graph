@@ -61,3 +61,14 @@ def test_killed_launcher_is_noticed_later(tmp_path):
     os.kill(pid, signal.SIGKILL)
     time.sleep(0.2)
     assert Log(tmp_path / "logs").rows()[0]["result"] == "ended without a result"
+
+
+def test_launchers_at_the_same_time_keep_all_rows(tmp_path):
+    program(tmp_path, "quick", "print('done')")
+    env = {**os.environ, "PYTHONPATH": f"{tmp_path}:{os.getcwd()}"}
+    code = "import sys; from launchers.runs import Log; log = Log(sys.argv[1]); [log.run(sys.argv[2], 'quick') for _ in range(3)]"
+    launchers = [subprocess.Popen([sys.executable, "-c", code, str(tmp_path / "logs"), f"launcher{i}"], env=env,
+                                  stdout=subprocess.DEVNULL) for i in range(4)]
+    assert [p.wait(60) for p in launchers] == [0] * 4
+    rows = Log(tmp_path / "logs").rows()
+    assert len(rows) == 12 and all(r["result"] == "finished" for r in rows)

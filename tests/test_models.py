@@ -27,7 +27,7 @@ def test_slices_make_up_the_whole(tiny_model):
     kind, folder, hf = tiny_model
     w, name = Weights(folder, "cpu", torch.float32), "model.layers.1.self_attn.q_proj.weight"
     whole = w.get(name)
-    assert torch.equal(whole, hf.state_dict()[name])
+    assert torch.equal(whole, hf.state_dict()[name].cpu())  # other tests move this model to the GPU
     for dim in (0, 1):
         for gpus in (2, 4):
             assert torch.equal(torch.cat([w.get(name, dim, (r, gpus)) for r in range(gpus)], dim), whole)

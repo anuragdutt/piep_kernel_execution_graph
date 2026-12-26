@@ -5,12 +5,14 @@
                                    the launcher itself was killed
 """
 import csv
+import fcntl
 import os
 import re
 import signal
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
@@ -32,15 +34,27 @@ class Log:
     def __init__(self, folder=REPO / "logs"):
         self.folder, self.table = Path(folder), Path(folder) / "runs.csv"
         self.folder.mkdir(exist_ok=True)
-        rows = self.rows()
-        for row in rows:  # a launcher that was killed could not write the result of its run
-            if row["result"] == "running" and not Path(f"/proc/{row['launcher_pid']}").exists():
-                row["result"] = "ended without a result"
-        self._write(rows)
+        with self._locked():
+            rows = self.rows()
+            for row in rows:  # a launcher that was killed could not write the result of its run
+                if row["result"] == "running" and not Path(f"/proc/{row['launcher_pid']}").exists():
+                    row["result"] = "ended without a result"
+            self._write(rows)
+
+    @contextmanager
+    def _locked(self):
+        """Two launchers may run at the same time; only one of them may change the table at a time."""
+        with open(self.folder / ".lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
 
     def rows(self):
-        if not self.table.exists():
-            return []
+        for _ in range(50):  # on a network drive a file that was just replaced can seem missing for a moment
+            if self.table.exists():
+                break
+            if not any(self.folder.glob("*.log")):
+                return []  # nothing has been run yet
+            time.sleep(0.1)
         with open(self.table, newline="") as f:
             return list(csv.DictReader(f))
 
@@ -53,9 +67,10 @@ class Log:
         temporary.replace(self.table)  # in one step, so the table is never half written
 
     def _result(self, log, **values):
-        rows = self.rows()
-        next(r for r in rows if r["log"] == log).update(values)
-        self._write(rows)
+        with self._locked():
+            rows = self.rows()
+            next(r for r in rows if r["log"] == log).update(values)
+            self._write(rows)
 
     def run(self, label, module, *arguments):
         """Run `python -m module arguments` and wait. Returns the exit code; the output also goes to the screen."""
@@ -65,9 +80,11 @@ class Log:
             name = f"{datetime.now():%Y-%m-%d_%H-%M-%S}_{re.sub(r'[^A-Za-z0-9.-]+', '-', label)}.log"
         command = ["python", "-m", module, *map(str, arguments)]
         state, begin = code_state(), time.monotonic()
-        self._write([*self.rows(), dict(started=now(), label=label, result="running", commit=state["commit"][:7],
-                                        uncommitted_changes="; ".join(state["uncommitted_changes"]),
-                                        command=" ".join(command), log=name, launcher_pid=os.getpid())])
+        row = dict(started=now(), label=label, result="running", commit=state["commit"][:7],
+                   uncommitted_changes="; ".join(state["uncommitted_changes"]), command=" ".join(command), log=name,
+                   launcher_pid=os.getpid())
+        with self._locked():
+            self._write([*self.rows(), row])
         with open(self.folder / name, "w", buffering=1) as log:
             log.write(f"command   {' '.join(command)}\nstarted   {now()}\ncommit    {state['commit']}\n"
                       f"changes   {state['uncommitted_changes'] or 'none'}\nGPUs before\n{gpu_state()}\n\n")

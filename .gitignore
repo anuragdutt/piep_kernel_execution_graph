@@ -74,3 +74,6 @@ Thumbs.db
 
 # Compiled from power_measurement/wattsup_logger.cpp
 /power_measurement/wattsup_logger
+
+# Lock of the run table
+/logs/.lock
