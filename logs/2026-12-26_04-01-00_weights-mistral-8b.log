@@ -1,0 +1,27 @@
+command   python -m engine.check_outputs --model mistral-8b --blocks 4 --full-gpus 4
+started   2026-12-26T04:01:00+00:00
+commit    ab428f03e5e144069fa9210d240a9cab085273ce
+changes   ['M engine/engine.py', ' M experiments/measure.py', ' M experiments/run_model.py', ' M experiments/run_modules.py', '?? experiments/run_communication.py', '?? experiments/run_inside.py', '?? experiments/workload.py', '?? predict/', '?? tests/test_inside.py', '?? tests/test_predict.py', '?? tests/test_train.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 100 %, 51, 94.04 W, 1920 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 100 %, 45, 86.21 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 100 %, 46, 92.28 W, 1905 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 100 %, 42, 86.89 W, 1920 MHz, 7600 MHz
+
+04:01:43  mistral-8b FP32 4 blocks tp2: difference 1.8e-06 (limit 1e-3)  ok
+04:01:43  mistral-8b FP32 4 blocks pp2: difference 1.8e-06 (limit 1e-3)  ok
+04:01:43  mistral-8b FP32 4 blocks dp2: difference 1.8e-06 (limit 1e-3)  ok
+04:01:58  mistral-8b FP32 4 blocks tp4: difference 1.8e-06 (limit 1e-3)  ok
+04:01:58  mistral-8b FP32 4 blocks pp4: difference 1.8e-06 (limit 1e-3)  ok
+04:01:58  mistral-8b FP32 4 blocks dp4: difference 1.8e-06 (limit 1e-3)  ok
+04:03:26  mistral-8b FP16 all blocks tp4: 728 module outputs, 0 not finite; largest number 162 of 65504 (GPU 0, block 2 allreduce); against transformers in FP16: difference 1.4e-03, same next token 99%  ok
+04:03:26  mistral-8b: all passed
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 50, 85.97 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 76.65 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 79.02 W, 1920 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 75.83 W, 1920 MHz, 7600 MHz
+ended     2026-12-26T04:03:26+00:00, 146 s, exit code 0: finished
