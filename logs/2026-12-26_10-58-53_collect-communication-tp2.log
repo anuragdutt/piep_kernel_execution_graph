@@ -1,0 +1,51 @@
+command   python -m experiments.run_communication --mode tp --gpus 2 --timed 1000 --samples 30 --warm-up setting --stretch 30.0 --longest-warm-up 600.0 --idle-seconds 30.0 --clock-interval 0.5 --data-dir data/collection
+started   2026-12-26T10:58:53+00:00
+commit    316110bae6098521844b431df504d30000f0e9ab
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 26.85 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 20.91 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 16.22 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 17.68 W, 0 MHz, 405 MHz
+
+10:58:56  writing data/collection/2026-12-26_10-58-54_communication-tp2
+11:04:40  allreduce on 2 GPUs, decode, 65536 bytes: 1000 timed, 30 samples of 127860 to 127860
+11:08:49  allreduce on 2 GPUs, decode, 81920 bytes: 1000 timed, 30 samples of 123980 to 123980
+11:13:00  allreduce on 2 GPUs, decode, 106496 bytes: 1000 timed, 30 samples of 128430 to 128430
+11:17:08  allreduce on 2 GPUs, decode, 131072 bytes: 1000 timed, 30 samples of 126292 to 126292
+11:21:18  allreduce on 2 GPUs, decode, 163840 bytes: 1000 timed, 30 samples of 128169 to 128169
+11:25:28  allreduce on 2 GPUs, decode, 212992 bytes: 1000 timed, 30 samples of 125729 to 125729
+11:29:36  allreduce on 2 GPUs, decode, 262144 bytes: 1000 timed, 30 samples of 127425 to 127425
+11:33:45  allreduce on 2 GPUs, decode, 327680 bytes: 1000 timed, 30 samples of 129709 to 129709
+11:37:53  allreduce on 2 GPUs, decode, 425984 bytes: 1000 timed, 30 samples of 122611 to 122611
+11:42:00  allreduce on 2 GPUs, decode, 524288 bytes: 1000 timed, 30 samples of 113675 to 113675
+11:46:10  allreduce on 2 GPUs, decode, 655360 bytes: 1000 timed, 30 samples of 101685 to 101685
+11:50:20  allreduce on 2 GPUs, decode, 851968 bytes: 1000 timed, 30 samples of 87907 to 87907
+11:54:29  allreduce on 2 GPUs, decode, 1048576 bytes: 1000 timed, 30 samples of 76560 to 76560
+11:58:39  allreduce on 2 GPUs, prefill, 33554432 bytes: 1000 timed, 30 samples of 3395 to 3395
+12:02:52  allreduce on 2 GPUs, prefill, 41943040 bytes: 1000 timed, 30 samples of 2729 to 2729
+12:07:06  allreduce on 2 GPUs, prefill, 54525952 bytes: 1000 timed, 30 samples of 2105 to 2105
+12:11:22  allreduce on 2 GPUs, prefill, 67108864 bytes: 1000 timed, 30 samples of 1708 to 1708
+12:15:39  allreduce on 2 GPUs, prefill, 83886080 bytes: 1000 timed, 30 samples of 1369 to 1369
+12:19:57  allreduce on 2 GPUs, prefill, 109051904 bytes: 1000 timed, 30 samples of 1054 to 1054
+12:24:19  allreduce on 2 GPUs, prefill, 134217728 bytes: 1000 timed, 30 samples of 857 to 857
+12:28:39  allreduce on 2 GPUs, prefill, 167772160 bytes: 1000 timed, 30 samples of 687 to 687
+12:33:06  allreduce on 2 GPUs, prefill, 218103808 bytes: 1000 timed, 30 samples of 528 to 528
+12:37:36  allreduce on 2 GPUs, prefill, 268435456 bytes: 1000 timed, 30 samples of 429 to 429
+12:42:06  allreduce on 2 GPUs, prefill, 335544320 bytes: 1000 timed, 30 samples of 344 to 344
+12:46:37  allreduce on 2 GPUs, prefill, 436207616 bytes: 1000 timed, 30 samples of 265 to 265
+12:51:16  allreduce on 2 GPUs, prefill, 536870912 bytes: 1000 timed, 30 samples of 215 to 215
+12:56:01  allreduce on 2 GPUs, prefill, 671088640 bytes: 1000 timed, 30 samples of 172 to 172
+13:00:52  allreduce on 2 GPUs, prefill, 872415232 bytes: 1000 timed, 30 samples of 132 to 132
+13:05:55  allreduce on 2 GPUs, prefill, 1073741824 bytes: 1000 timed, 30 samples of 108 to 108
+13:05:58  WARNING: wall power is unusable in 1 windows, for example: only 4 meter readings in 6.0 s
+13:05:58  finished data/collection/2026-12-26_10-58-54_communication-tp2
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 60, 54.51 W, 0 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 55, 51.85 W, 345 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 16.69 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 29, 18.33 W, 0 MHz, 405 MHz
+ended     2026-12-26T13:05:58+00:00, 7625 s, exit code 0: finished

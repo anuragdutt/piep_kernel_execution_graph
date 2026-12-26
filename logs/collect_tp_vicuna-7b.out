@@ -1,0 +1,70 @@
+                                   settings  samples   hours
+tp communication                         58     1740     4.0
+tp vicuna-7b modules                    216     3800    10.3
+tp vicuna-7b prefill runs                16      480     1.1
+tp vicuna-7b full runs                   32      960       ?
+total without full runs: 0.6 days
+writing data/collection/2026-12-26_10-58-54_communication-tp2
+allreduce on 2 GPUs, decode, 65536 bytes: 1000 timed, 30 samples of 127860 to 127860
+allreduce on 2 GPUs, decode, 81920 bytes: 1000 timed, 30 samples of 123980 to 123980
+allreduce on 2 GPUs, decode, 106496 bytes: 1000 timed, 30 samples of 128430 to 128430
+allreduce on 2 GPUs, decode, 131072 bytes: 1000 timed, 30 samples of 126292 to 126292
+allreduce on 2 GPUs, decode, 163840 bytes: 1000 timed, 30 samples of 128169 to 128169
+allreduce on 2 GPUs, decode, 212992 bytes: 1000 timed, 30 samples of 125729 to 125729
+allreduce on 2 GPUs, decode, 262144 bytes: 1000 timed, 30 samples of 127425 to 127425
+allreduce on 2 GPUs, decode, 327680 bytes: 1000 timed, 30 samples of 129709 to 129709
+allreduce on 2 GPUs, decode, 425984 bytes: 1000 timed, 30 samples of 122611 to 122611
+allreduce on 2 GPUs, decode, 524288 bytes: 1000 timed, 30 samples of 113675 to 113675
+allreduce on 2 GPUs, decode, 655360 bytes: 1000 timed, 30 samples of 101685 to 101685
+allreduce on 2 GPUs, decode, 851968 bytes: 1000 timed, 30 samples of 87907 to 87907
+allreduce on 2 GPUs, decode, 1048576 bytes: 1000 timed, 30 samples of 76560 to 76560
+allreduce on 2 GPUs, prefill, 33554432 bytes: 1000 timed, 30 samples of 3395 to 3395
+allreduce on 2 GPUs, prefill, 41943040 bytes: 1000 timed, 30 samples of 2729 to 2729
+allreduce on 2 GPUs, prefill, 54525952 bytes: 1000 timed, 30 samples of 2105 to 2105
+allreduce on 2 GPUs, prefill, 67108864 bytes: 1000 timed, 30 samples of 1708 to 1708
+allreduce on 2 GPUs, prefill, 83886080 bytes: 1000 timed, 30 samples of 1369 to 1369
+allreduce on 2 GPUs, prefill, 109051904 bytes: 1000 timed, 30 samples of 1054 to 1054
+allreduce on 2 GPUs, prefill, 134217728 bytes: 1000 timed, 30 samples of 857 to 857
+allreduce on 2 GPUs, prefill, 167772160 bytes: 1000 timed, 30 samples of 687 to 687
+allreduce on 2 GPUs, prefill, 218103808 bytes: 1000 timed, 30 samples of 528 to 528
+allreduce on 2 GPUs, prefill, 268435456 bytes: 1000 timed, 30 samples of 429 to 429
+allreduce on 2 GPUs, prefill, 335544320 bytes: 1000 timed, 30 samples of 344 to 344
+allreduce on 2 GPUs, prefill, 436207616 bytes: 1000 timed, 30 samples of 265 to 265
+allreduce on 2 GPUs, prefill, 536870912 bytes: 1000 timed, 30 samples of 215 to 215
+allreduce on 2 GPUs, prefill, 671088640 bytes: 1000 timed, 30 samples of 172 to 172
+allreduce on 2 GPUs, prefill, 872415232 bytes: 1000 timed, 30 samples of 132 to 132
+allreduce on 2 GPUs, prefill, 1073741824 bytes: 1000 timed, 30 samples of 108 to 108
+WARNING: wall power is unusable in 1 windows, for example: only 4 meter readings in 6.0 s
+finished data/collection/2026-12-26_10-58-54_communication-tp2
+writing data/collection/2026-12-26_13-06-01_communication-tp4
+allreduce on 4 GPUs, decode, 65536 bytes: 1000 timed, 30 samples of 120740 to 120740
+allreduce on 4 GPUs, decode, 81920 bytes: 1000 timed, 30 samples of 118462 to 118462
+allreduce on 4 GPUs, decode, 106496 bytes: 1000 timed, 30 samples of 116314 to 116314
+allreduce on 4 GPUs, decode, 131072 bytes: 1000 timed, 30 samples of 101238 to 101238
+allreduce on 4 GPUs, decode, 163840 bytes: 1000 timed, 30 samples of 83382 to 83382
+allreduce on 4 GPUs, decode, 212992 bytes: 1000 timed, 30 samples of 67229 to 67229
+allreduce on 4 GPUs, decode, 262144 bytes: 1000 timed, 30 samples of 55771 to 55771
+allreduce on 4 GPUs, decode, 327680 bytes: 1000 timed, 30 samples of 44167 to 44167
+allreduce on 4 GPUs, decode, 425984 bytes: 1000 timed, 30 samples of 33563 to 33563
+allreduce on 4 GPUs, decode, 524288 bytes: 1000 timed, 30 samples of 34025 to 34025
+allreduce on 4 GPUs, decode, 655360 bytes: 1000 timed, 30 samples of 33566 to 33566
+allreduce on 4 GPUs, decode, 851968 bytes: 1000 timed, 30 samples of 27043 to 27043
+allreduce on 4 GPUs, decode, 1048576 bytes: 1000 timed, 30 samples of 21698 to 21698
+allreduce on 4 GPUs, prefill, 33554432 bytes: 1000 timed, 30 samples of 585 to 585
+allreduce on 4 GPUs, prefill, 41943040 bytes: 1000 timed, 30 samples of 471 to 471
+allreduce on 4 GPUs, prefill, 54525952 bytes: 1000 timed, 30 samples of 361 to 361
+allreduce on 4 GPUs, prefill, 67108864 bytes: 1000 timed, 30 samples of 293 to 293
+allreduce on 4 GPUs, prefill, 83886080 bytes: 1000 timed, 30 samples of 235 to 235
+allreduce on 4 GPUs, prefill, 109051904 bytes: 1000 timed, 30 samples of 181 to 181
+allreduce on 4 GPUs, prefill, 134217728 bytes: 1000 timed, 30 samples of 147 to 147
+allreduce on 4 GPUs, prefill, 167772160 bytes: 1000 timed, 30 samples of 117 to 117
+allreduce on 4 GPUs, prefill, 218103808 bytes: 1000 timed, 30 samples of 91 to 91
+allreduce on 4 GPUs, prefill, 268435456 bytes: 1000 timed, 30 samples of 73 to 73
+allreduce on 4 GPUs, prefill, 335544320 bytes: 1000 timed, 30 samples of 59 to 59
+allreduce on 4 GPUs, prefill, 436207616 bytes: 1000 timed, 30 samples of 45 to 45
+allreduce on 4 GPUs, prefill, 536870912 bytes: 1000 timed, 30 samples of 37 to 37
+allreduce on 4 GPUs, prefill, 671088640 bytes: 1000 timed, 30 samples of 29 to 29
+allreduce on 4 GPUs, prefill, 872415232 bytes: 1000 timed, 30 samples of 23 to 23
+allreduce on 4 GPUs, prefill, 1073741824 bytes: 1000 timed, 30 samples of 18 to 18
+WARNING: wall power is unusable in 1 windows, for example: 10 wall readings are below the power of the GPUs and the CPU
+finished data/collection/2026-12-26_13-06-01_communication-tp4
