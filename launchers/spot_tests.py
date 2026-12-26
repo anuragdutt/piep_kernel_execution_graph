@@ -12,6 +12,8 @@ It goes on after a failure and lists all failures at the end.
 """
 import argparse
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from engine.models import MODELS
 
@@ -19,6 +21,18 @@ from .runs import Log, stop_on_terminate
 
 
 SPOT_DATA = "data/spot_tests"
+ALONE = "test_workload"  # it reads memory and PCIe counters, which cover everything that runs on a GPU
+
+
+def unit_tests(log, files):
+    """Every test file in its own process and log: first the ones that need the GPUs to themselves, then the rest together."""
+    def one(file):
+        return f"unit {Path(file).stem}" if log.run(f"unit {Path(file).stem}", "pytest", "-v", "--color=no", file) else None
+    alone = [f for f in files if ALONE in f]
+    failed = [one(f) for f in alone]
+    with ThreadPoolExecutor(8) as pool:
+        failed += pool.map(one, [f for f in files if f not in alone])
+    return [f for f in failed if f]
 
 
 def measure_a_little(log, args):
@@ -68,8 +82,7 @@ def main():
     stop_on_terminate()
     log, failed = Log(), []
     if args.kind == "unit":
-        if log.run("unit tests", "pytest", "-v", "--color=no", *args.files):
-            failed.append("unit tests")
+        failed += unit_tests(log, args.files or sorted(str(f) for f in Path("tests").glob("test_*.py")))
     elif args.kind == "clocks":
         if log.run("clock test", "experiments.clock_test", "--gpus", args.gpus, "--rounds", args.rounds, "--seconds", args.seconds,
                    "--longest-warm-up", 300, "--data-dir", SPOT_DATA):

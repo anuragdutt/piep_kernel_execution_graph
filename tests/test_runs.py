@@ -4,6 +4,7 @@ import signal
 import subprocess
 import sys
 import time
+from unittest import mock
 
 from launchers.runs import Log
 
@@ -72,3 +73,13 @@ def test_launchers_at_the_same_time_keep_all_rows(tmp_path):
     assert [p.wait(60) for p in launchers] == [0] * 4
     rows = Log(tmp_path / "logs").rows()
     assert len(rows) == 12 and all(r["result"] == "finished" for r in rows)
+
+
+def test_training_launcher_passes_arguments_on(monkeypatch):
+    from launchers import predictors
+    calls = []
+    monkeypatch.setattr(predictors, "Log", lambda: mock.Mock(run=lambda *a: calls.append(a) or 0))
+    monkeypatch.setattr(sys, "argv", "predictors train --modes tp dp -- --datasets d --depths 4 none --hidden 64,64".split())
+    assert predictors.main() == 0
+    rest = "--datasets d --depths 4 none --hidden 64,64".split()
+    assert calls == [("train " + m, "predict.train", "--mode", m, "--out", f"results/{m}", *rest) for m in ("tp", "dp")]
