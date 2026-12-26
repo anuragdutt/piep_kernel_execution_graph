@@ -39,7 +39,7 @@ def passes(engine, batch, length, pos):
            "norm": (2 * len(blocks), each_block(lambda b, _: (b.norm1(x), b.norm2(x)))),
            "attention": (len(blocks), each_block(lambda b, cache: b.attention(x, pos, cache))),
            "mlp": (len(blocks), each_block(lambda b, _: b.mlp(x))),
-           "head": (1, lambda: engine.next_token(engine.head(last), batch))}
+           "head": (1, lambda: engine.head(last))}
     if engine.reduce:
         y = torch.zeros_like(x)  # zeros: the sum stays finite however often it is repeated
         out["allreduce"] = (2 * len(blocks), each_block(lambda b, _: (b.reduce(y), b.reduce(y))))

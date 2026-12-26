@@ -8,12 +8,16 @@
       generated tokens at the end.
 
 There is no compilation, no batching scheduler, no sampling and no early stopping: prompts have equal length, the next
-token is the most likely one, and exactly the requested number of tokens is generated.
+token is the most likely one, and exactly the requested number of tokens is generated. PP works on one batch at a time:
+one prefill, then one decode step after another, so only one GPU computes at any moment.
+
+Everything the GPU does goes through the module objects of layers.py, plus the two residual additions in Block. The
+module measurements call these same objects.
 """
 import torch
-import torch.distributed as dist
 
-from .layers import MLP, AllReduce, Attention, Embedding, Head, KVCache, RMSNorm, Rotary
+from .layers import (MLP, AllGather, AllReduce, Attention, Embedding, Head, KVCache, MoE, Receive, ReturnToken, RMSNorm,
+                     Rotary, Send)
 from .models import DTYPE, Weights, load_config
 
 
@@ -24,11 +28,11 @@ class Block:
     def __call__(self, x, pos, cache):
         y = self.attention(self.norm1(x), pos, cache)
         if self.reduce:
-            self.reduce(y)
+            y = self.reduce(y)
         x = x + y
         y = self.mlp(self.norm2(x))
         if self.reduce:
-            self.reduce(y)
+            y = self.reduce(y)
         return x + y
 
 
@@ -58,6 +62,10 @@ class Engine:
             self.first, self.last = (self.n_blocks * r // gpus for r in (rank, rank + 1))
         self.is_first, self.is_last = self.first == 0, self.last == self.n_blocks
         self.reduce = AllReduce() if mode == "tp" and gpus > 1 else None
+        self.receive = Receive(rank - 1, c.hidden, self.device, self.dtype) if not self.is_first else None
+        self.send = Send(rank + 1) if not self.is_last else None
+        self.return_token = ReturnToken(rank, gpus) if mode == "pp" and gpus > 1 else None
+        self.all_gather = AllGather(gpus) if mode == "dp" and gpus > 1 else None
 
         w = Weights(model, self.device, self.dtype)
         self.rotary = Rotary(c.head_dim, c.rope_theta, max_len, self.device, self.dtype)
@@ -75,9 +83,17 @@ class Engine:
         attention = Attention(qkv, w.get(p + "self_attn.o_proj.weight", 1, part), self.heads, self.kv_heads, c.head_dim,
                               self.rotary, norm("self_attn.q_norm") if c.qk_norm else None,
                               norm("self_attn.k_norm") if c.qk_norm else None)
-        gate_up = torch.cat([w.get(p + f"mlp.{x}_proj.weight", 0, part) for x in ("gate", "up")])
-        mlp = MLP(gate_up, w.get(p + "mlp.down_proj.weight", 1, part))
-        return Block(norm("input_layernorm"), attention, norm("post_attention_layernorm"), mlp, self.reduce)
+        return Block(norm("input_layernorm"), attention, norm("post_attention_layernorm"),
+                     self._load_mlp(w, p, part), self.reduce)
+
+    def _load_mlp(self, w, p, part):
+        def mlp(gate, up, down):
+            return MLP(torch.cat([w.get(p + name + ".weight", 0, part) for name in (gate, up)]),
+                       w.get(p + down + ".weight", 1, part))
+        if not self.config.experts:
+            return mlp("mlp.gate_proj", "mlp.up_proj", "mlp.down_proj")
+        experts = [mlp(*(f"block_sparse_moe.experts.{i}.{x}" for x in ("w1", "w3", "w2"))) for i in range(self.config.experts)]
+        return MoE(w.get(p + "block_sparse_moe.gate.weight"), experts, self.config.experts_per_token)
 
     def allocate(self, batch):
         """Allocate the KV cache for `batch` sequences on this GPU (in dp: this GPU's share)."""
@@ -86,50 +102,43 @@ class Engine:
             torch.cuda.empty_cache()
             self.caches = [KVCache(batch, self.kv_heads, self.max_len, self.config.head_dim, self.device, self.dtype)
                            for _ in self.blocks]
+            self.no_token = torch.zeros(batch, 1, dtype=torch.int64, device=self.device)
             self.batch = batch
 
-    def forward(self, tokens, pos):
-        """Run `tokens` [batch, length] at position `pos`. Returns the logits of the last position, or None on a GPU
-        that does not hold the output head."""
+    def _hidden(self, tokens, pos):
+        """Hidden state of the last position after the final norm, or None on a GPU that passes its result on."""
         batch, length = tokens.shape
-        if self.is_first:
-            x = self.embedding(tokens)
-        else:
-            x = torch.empty(batch, length, self.config.hidden, device=self.device, dtype=self.dtype)
-            dist.recv(x, self.rank - 1)
+        x = self.embedding(tokens) if self.is_first else self.receive(batch, length)
         for block, cache in zip(self.blocks, self.caches):
             x = block(x, pos, cache)
-        if not self.is_last:
-            dist.send(x, self.rank + 1)
-            return None
-        return self.head(self.norm(x[:, -1:]))
+        if self.send:
+            return self.send(x)
+        return self.norm(x[:, -1:])
 
-    def next_token(self, logits, batch):
-        """Most likely next token [batch, 1]. In pp the last GPU sends it to the first, which embeds it."""
-        token = logits.argmax(-1) if self.is_last else None
-        if self.mode == "pp" and self.gpus > 1:
-            if self.is_last:
-                dist.send(token, 0)
-            else:  # GPUs in the middle never look at the values, only at the shape
-                token = torch.empty(batch, 1, dtype=torch.int64, device=self.device)
-                if self.is_first:
-                    dist.recv(token, self.gpus - 1)
-        return token
+    def forward(self, tokens, pos):
+        """One pass: run `tokens` [batch, length] at position `pos` and return the next token [batch, 1].
+        In PP only the first and the last GPU get the real token; the others need only its shape."""
+        x = self._hidden(tokens, pos)
+        token = self.head(x) if self.is_last else self.no_token
+        return self.return_token(token) if self.return_token else token
+
+    def logits(self, tokens, pos):
+        """Like forward, but returns the logits, or None on a GPU without the output head. For checks."""
+        x = self._hidden(tokens, pos)
+        return self.head.logits(x) if self.is_last else None
 
     @torch.inference_mode()
     def generate(self, prompt, new_tokens):
         """prompt [batch, length] on this GPU. Returns the generated tokens [batch, new_tokens] once the GPU is done;
-        in dp, those of all GPUs."""
+        in DP, those of all GPUs."""
         batch, pos = prompt.shape
         assert pos + new_tokens - 1 <= self.max_len and batch == self.batch, "call allocate(batch) first"
-        tokens = [self.next_token(self.forward(prompt, 0), batch)]
-        for _ in range(new_tokens - 1):
-            tokens.append(self.next_token(self.forward(tokens[-1], pos), batch))
+        tokens = [self.forward(prompt, 0)]  # prefill
+        for _ in range(new_tokens - 1):  # decode
+            tokens.append(self.forward(tokens[-1], pos))
             pos += 1
         result = torch.cat(tokens, 1)
-        if self.mode == "dp" and self.gpus > 1:
-            everything = torch.empty(self.gpus * batch, new_tokens, dtype=result.dtype, device=self.device)
-            dist.all_gather_into_tensor(everything, result)
-            result = everything
+        if self.all_gather:
+            result = self.all_gather(result)
         torch.cuda.synchronize()
         return result

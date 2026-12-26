@@ -42,7 +42,7 @@ def run(rank, gpus, model):
         modules = {"embedding": lambda: e.embedding(tokens), "norm": lambda: block.norm1(x),
                    "attention": lambda: block.attention(x, pos, cache), "mlp": lambda: block.mlp(x),
                    "head": lambda: e.head(x[:, -1:]), "block": lambda: block(x, pos, cache),
-                   "whole step, 2 blocks": lambda: e.next_token(e.forward(tokens, pos), 8)}
+                   "whole step, 2 blocks": lambda: e.forward(tokens, pos)}
         for name, function in modules.items():
             found = kernels(function)
             print(f"\n{model} {phase} {name}: {len(found)} kernels")

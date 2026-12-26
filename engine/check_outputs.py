@@ -52,8 +52,8 @@ def ours(rank, gpus, model, mode, precision, path):
         tokens = tokens.chunk(gpus)[rank]
     tokens = tokens.cuda()
     engine.allocate(len(tokens))
-    logits = [engine.forward(tokens[:, :PROMPT], 0)]
-    logits += [engine.forward(tokens[:, i:i + 1], i) for i in range(PROMPT, TOTAL)]
+    logits = [engine.logits(tokens[:, :PROMPT], 0)]
+    logits += [engine.logits(tokens[:, i:i + 1], i) for i in range(PROMPT, TOTAL)]
     if engine.is_last:
         torch.save(torch.cat(logits, 1).float().cpu(), f"{path}.{rank}")
 

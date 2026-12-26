@@ -96,19 +96,101 @@ class MLP:
         return F.linear(F.silu(gate).mul_(up), self.down)
 
 
+class MoE:
+    """Mixture-of-experts MLP (Mixtral): a small matrix product picks two of the eight experts for every token, and each
+    expert is an MLP that runs on the tokens that picked it. In TP every GPU holds a slice of every expert, so all GPUs
+    make the same choice and one AllReduce follows, as after a plain MLP.
+
+    Same result as in transformers, which loops over the experts and makes Python wait for the GPU at each of them.
+    Here Python waits once per call: it has to know how many tokens each expert got.
+    """
+
+    def __init__(self, gate, experts, per_token):
+        self.gate, self.experts, self.per_token = gate, experts, per_token
+
+    def __call__(self, x):
+        batch, length, hidden = x.shape
+        x = x.reshape(-1, hidden)  # view
+        share, pick = F.linear(x, self.gate).float().softmax(-1).topk(self.per_token, -1)
+        share = (share / share.sum(-1, keepdim=True)).to(x.dtype)
+        pick = pick.view(-1)  # view
+        order = pick.argsort()  # tokens sorted by expert
+        counts = pick.bincount(minlength=len(self.experts)).tolist()  # Python waits for the GPU here
+        rows = x.index_select(0, order // self.per_token)
+        parts = [expert(part) for expert, part in zip(self.experts, rows.split(counts)) if len(part)]
+        y = torch.empty_like(rows)
+        y[order] = torch.cat(parts)  # back to the order of the tokens
+        y = y.view(-1, self.per_token, hidden).mul_(share.unsqueeze(-1)).sum(1)
+        return y.view(batch, length, hidden)  # view
+
+
+class Head:
+    """Output head: the most likely next token [batch, 1], from the hidden state of the last position."""
+
+    def __init__(self, weight):
+        self.weight = weight
+
+    def logits(self, x):
+        return F.linear(x, self.weight)
+
+    def __call__(self, x):
+        return self.logits(x).argmax(-1)
+
+
+# Communication. Each of these is one NCCL call.
+
 class AllReduce:
-    """Sum over the GPUs, in place. The only communication inside a TP layer."""
+    """TP: sum over the GPUs, in place. The only communication inside a TP block."""
 
     def __call__(self, x):
         dist.all_reduce(x)
         return x
 
 
-class Head:
-    """Output head: logits of the last position."""
+class Send:
+    """PP: hand the hidden state to the GPU that holds the next blocks."""
 
-    def __init__(self, weight):
-        self.weight = weight
+    def __init__(self, to):
+        self.to = to
 
     def __call__(self, x):
-        return F.linear(x, self.weight)
+        dist.send(x, self.to)
+
+
+class Receive:
+    """PP: the other end of Send."""
+
+    def __init__(self, source, hidden, device, dtype):
+        self.source, self.hidden, self.device, self.dtype = source, hidden, device, dtype
+
+    def __call__(self, batch, length):
+        x = torch.empty(batch, length, self.hidden, device=self.device, dtype=self.dtype)
+        dist.recv(x, self.source)
+        return x
+
+
+class ReturnToken:
+    """PP: the last GPU sends the new token to the first one, which embeds it. The GPUs in between do nothing."""
+
+    def __init__(self, rank, gpus):
+        self.rank, self.last = rank, gpus - 1
+
+    def __call__(self, token):
+        if self.rank == self.last:
+            dist.send(token, 0)
+        elif self.rank == 0:
+            token = torch.empty_like(token)
+            dist.recv(token, self.last)
+        return token
+
+
+class AllGather:
+    """DP: after the last token, every GPU gets the generated tokens of all GPUs."""
+
+    def __init__(self, gpus):
+        self.gpus = gpus
+
+    def __call__(self, tokens):
+        out = torch.empty(self.gpus * tokens.shape[0], tokens.shape[1], dtype=tokens.dtype, device=tokens.device)
+        dist.all_gather_into_tensor(out, tokens)
+        return out

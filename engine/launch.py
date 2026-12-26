@@ -16,6 +16,7 @@ def _process(rank, function, gpus, port, args):
     os.sched_setaffinity(0, set(range(rank * CORES_PER_GPU, (rank + 1) * CORES_PER_GPU)) & os.sched_getaffinity(0))
     torch.set_num_threads(1)
     torch.cuda.set_device(rank)
+    os.environ["NCCL_ALGO"] = "Ring"  # the paper's volume formula (Eq. 2) holds only for a ring; NCCL would choose itself
     os.environ.update(RANK=str(rank), LOCAL_RANK=str(rank), WORLD_SIZE=str(gpus), MASTER_ADDR="127.0.0.1",
                       MASTER_PORT=str(port))
     if gpus > 1:

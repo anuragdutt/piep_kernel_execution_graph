@@ -52,7 +52,7 @@ def gather(rows, gpus):
 @torch.inference_mode()
 def generation_steps(engine, tokens, pos, steps):
     for i in range(steps):
-        tokens = engine.next_token(engine.forward(tokens, pos + i), len(tokens))
+        tokens = engine.forward(tokens, pos + i)
     return tokens
 
 

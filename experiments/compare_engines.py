@@ -12,7 +12,7 @@ import torch
 
 from engine.engine import Engine
 from engine.launch import launch, require_free_gpus
-from engine.models import MODELS, load_config, snapshot
+from engine.models import DTYPE, MODELS, load_config, snapshot
 
 from .measure import Run, Windows, read_windows
 
@@ -25,7 +25,7 @@ class Transformers:
     def __init__(self, model, rank, gpus):
         from transformers import AutoModelForCausalLM
         parallel = {"tp_plan": "auto"} if gpus > 1 else {}
-        self.hf = AutoModelForCausalLM.from_pretrained(snapshot(model), torch_dtype=load_config(model).dtype,
+        self.hf = AutoModelForCausalLM.from_pretrained(snapshot(model), torch_dtype=DTYPE,
                                                        attn_implementation="sdpa", **parallel).cuda().eval()
 
     @torch.inference_mode()
