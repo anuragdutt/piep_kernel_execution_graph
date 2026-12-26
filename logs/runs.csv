@@ -1,0 +1,2 @@
+started,label,result,seconds,exit_code,commit,uncommitted_changes,command,log,launcher_pid
+2026-12-26T03:37:46+00:00,unit tests,FAILED,21.7,1,57fa7f9,M engine/check_outputs.py; ?? launchers/spot_tests.py,python -m pytest -v --color=no tests,2026-12-26_03-37-46_unit-tests.log,661708

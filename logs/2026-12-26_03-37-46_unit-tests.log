@@ -1,0 +1,166 @@
+command   python -m pytest -v --color=no tests
+started   2026-12-26T03:37:46+00:00
+commit    57fa7f96ca359d44436ddd7ba478729f0b2ead71
+changes   ['M engine/check_outputs.py', '?? launchers/spot_tests.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 38, 25.96 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 21.26 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 16.70 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 18.32 W, 0 MHz, 405 MHz
+
+03:37:51  ============================= test session starts ==============================
+03:37:51  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+03:37:51  cachedir: .pytest_cache
+03:37:51  rootdir: /home/adutt/piep_kernel_execution_graph
+03:37:51  collecting ... collected 57 items
+03:37:51  
+03:38:02  tests/test_engine.py::test_prefill_and_decode_equal_one_full_pass[llama] PASSED [  1%]
+03:38:02  tests/test_engine.py::test_prefill_and_decode_equal_one_full_pass[mistral] PASSED [  3%]
+03:38:02  tests/test_engine.py::test_prefill_and_decode_equal_one_full_pass[mixtral] PASSED [  5%]
+03:38:02  tests/test_engine.py::test_prefill_and_decode_equal_one_full_pass[qwen3] PASSED [  7%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[llama-tp-2] PASSED       [  8%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[llama-tp-4] PASSED       [ 10%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[llama-pp-2] PASSED       [ 12%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[llama-pp-4] PASSED       [ 14%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[llama-dp-2] PASSED       [ 15%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[llama-dp-4] PASSED       [ 17%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mistral-tp-2] PASSED     [ 19%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mistral-tp-4] PASSED     [ 21%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mistral-pp-2] PASSED     [ 22%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mistral-pp-4] PASSED     [ 24%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mistral-dp-2] PASSED     [ 26%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mistral-dp-4] PASSED     [ 28%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mixtral-tp-2] PASSED     [ 29%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mixtral-tp-4] PASSED     [ 31%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mixtral-pp-2] PASSED     [ 33%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mixtral-pp-4] PASSED     [ 35%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mixtral-dp-2] PASSED     [ 36%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[mixtral-dp-4] PASSED     [ 38%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[qwen3-tp-2] PASSED       [ 40%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[qwen3-tp-4] PASSED       [ 42%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[qwen3-pp-2] PASSED       [ 43%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[qwen3-pp-4] PASSED       [ 45%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[qwen3-dp-2] PASSED       [ 47%]
+03:38:02  tests/test_engine.py::test_split_equals_one_gpu[qwen3-dp-4] PASSED       [ 49%]
+03:38:02  tests/test_layers.py::test_modules_match_transformers[llama-dtype0-math-2e-05] PASSED [ 50%]
+03:38:03  tests/test_layers.py::test_modules_match_transformers[llama-dtype1-flash-0.02] PASSED [ 52%]
+03:38:03  tests/test_models.py::test_slices_make_up_the_whole[llama] FAILED        [ 54%]
+03:38:03  tests/test_layers.py::test_modules_match_transformers[mistral-dtype0-math-2e-05] PASSED [ 56%]
+03:38:03  tests/test_layers.py::test_modules_match_transformers[mistral-dtype1-flash-0.02] PASSED [ 57%]
+03:38:03  tests/test_models.py::test_slices_make_up_the_whole[mistral] FAILED      [ 59%]
+03:38:03  tests/test_layers.py::test_modules_match_transformers[mixtral-dtype0-math-2e-05] PASSED [ 61%]
+03:38:03  tests/test_layers.py::test_modules_match_transformers[mixtral-dtype1-flash-0.02] PASSED [ 63%]
+03:38:03  tests/test_models.py::test_slices_make_up_the_whole[mixtral] FAILED      [ 64%]
+03:38:03  tests/test_layers.py::test_modules_match_transformers[qwen3-dtype0-math-2e-05] PASSED [ 66%]
+03:38:03  tests/test_layers.py::test_modules_match_transformers[qwen3-dtype1-flash-0.02] PASSED [ 68%]
+03:38:03  tests/test_models.py::test_slices_make_up_the_whole[qwen3] FAILED        [ 70%]
+03:38:03  tests/test_layers.py::test_moe_when_all_tokens_pick_the_same_experts PASSED [ 71%]
+03:38:03  tests/test_models.py::test_all_twelve_models_load_their_config PASSED    [ 73%]
+03:38:03  tests/test_models.py::test_every_published_weight_file_opens[vicuna-7b] PASSED [ 75%]
+03:38:03  tests/test_models.py::test_every_published_weight_file_opens[vicuna-13b] PASSED [ 77%]
+03:38:04  tests/test_models.py::test_every_published_weight_file_opens[vicuna-33b] PASSED [ 78%]
+03:38:04  tests/test_models.py::test_every_published_weight_file_opens[llama-7b] PASSED [ 80%]
+03:38:04  tests/test_models.py::test_every_published_weight_file_opens[llama-13b] PASSED [ 82%]
+03:38:04  tests/test_models.py::test_every_published_weight_file_opens[llama-70b] PASSED [ 84%]
+03:38:04  tests/test_models.py::test_every_published_weight_file_opens[mistral-8b] PASSED [ 85%]
+03:38:04  tests/test_models.py::test_every_published_weight_file_opens[mistral-24b] PASSED [ 87%]
+03:38:04  tests/test_models.py::test_every_published_weight_file_opens[mixtral-8x7b] PASSED [ 89%]
+03:38:04  tests/test_models.py::test_every_published_weight_file_opens[qwen-8b] PASSED [ 91%]
+03:38:04  tests/test_models.py::test_every_published_weight_file_opens[qwen-14b] PASSED [ 92%]
+03:38:04  tests/test_models.py::test_every_published_weight_file_opens[qwen-32b] PASSED [ 94%]
+03:38:04  tests/test_runs.py::test_finished_and_failed PASSED                      [ 96%]
+03:38:05  tests/test_runs.py::test_stopped_launcher_stops_its_program PASSED       [ 98%]
+03:38:07  tests/test_runs.py::test_killed_launcher_is_noticed_later PASSED         [100%]
+03:38:07  
+03:38:07  =================================== FAILURES ===================================
+03:38:07  _____________________ test_slices_make_up_the_whole[llama] _____________________
+03:38:07  
+03:38:07  tiny_model = ('llama', '/tmp/pytest-of-adutt/pytest-4/llama1', LlamaForCausalLM(
+03:38:07    (model): LlamaModel(
+03:38:07      (embed_tokens): Embeddi...-05)
+03:38:07      (rotary_emb): LlamaRotaryEmbedding()
+03:38:07    )
+03:38:07    (lm_head): Linear(in_features=128, out_features=500, bias=False)
+03:38:07  ))
+03:38:07  
+03:38:07      def test_slices_make_up_the_whole(tiny_model):
+03:38:07          kind, folder, hf = tiny_model
+03:38:07          w, name = Weights(folder, "cpu", torch.float32), "model.layers.1.self_attn.q_proj.weight"
+03:38:07          whole = w.get(name)
+03:38:07  >       assert torch.equal(whole, hf.state_dict()[name])
+03:38:07                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+03:38:07  E       RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cpu and cuda:0! (when checking argument for argument other in method wrapper_CUDA__equal)
+03:38:07  
+03:38:07  tests/test_models.py:30: RuntimeError
+03:38:07  ____________________ test_slices_make_up_the_whole[mistral] ____________________
+03:38:07  
+03:38:07  tiny_model = ('mistral', '/tmp/pytest-of-adutt/pytest-4/mistral1', MistralForCausalLM(
+03:38:07    (model): MistralModel(
+03:38:07      (embed_tokens):...5)
+03:38:07      (rotary_emb): MistralRotaryEmbedding()
+03:38:07    )
+03:38:07    (lm_head): Linear(in_features=128, out_features=500, bias=False)
+03:38:07  ))
+03:38:07  
+03:38:07      def test_slices_make_up_the_whole(tiny_model):
+03:38:07          kind, folder, hf = tiny_model
+03:38:07          w, name = Weights(folder, "cpu", torch.float32), "model.layers.1.self_attn.q_proj.weight"
+03:38:07          whole = w.get(name)
+03:38:07  >       assert torch.equal(whole, hf.state_dict()[name])
+03:38:07                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+03:38:07  E       RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cpu and cuda:0! (when checking argument for argument other in method wrapper_CUDA__equal)
+03:38:07  
+03:38:07  tests/test_models.py:30: RuntimeError
+03:38:07  ____________________ test_slices_make_up_the_whole[mixtral] ____________________
+03:38:07  
+03:38:07  tiny_model = ('mixtral', '/tmp/pytest-of-adutt/pytest-4/mixtral1', MixtralForCausalLM(
+03:38:07    (model): MixtralModel(
+03:38:07      (embed_tokens):...5)
+03:38:07      (rotary_emb): MixtralRotaryEmbedding()
+03:38:07    )
+03:38:07    (lm_head): Linear(in_features=128, out_features=500, bias=False)
+03:38:07  ))
+03:38:07  
+03:38:07      def test_slices_make_up_the_whole(tiny_model):
+03:38:07          kind, folder, hf = tiny_model
+03:38:07          w, name = Weights(folder, "cpu", torch.float32), "model.layers.1.self_attn.q_proj.weight"
+03:38:07          whole = w.get(name)
+03:38:07  >       assert torch.equal(whole, hf.state_dict()[name])
+03:38:07                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+03:38:07  E       RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cpu and cuda:0! (when checking argument for argument other in method wrapper_CUDA__equal)
+03:38:07  
+03:38:07  tests/test_models.py:30: RuntimeError
+03:38:07  _____________________ test_slices_make_up_the_whole[qwen3] _____________________
+03:38:07  
+03:38:07  tiny_model = ('qwen3', '/tmp/pytest-of-adutt/pytest-4/qwen31', Qwen3ForCausalLM(
+03:38:07    (model): Qwen3Model(
+03:38:07      (embed_tokens): Embeddi...-05)
+03:38:07      (rotary_emb): Qwen3RotaryEmbedding()
+03:38:07    )
+03:38:07    (lm_head): Linear(in_features=128, out_features=500, bias=False)
+03:38:07  ))
+03:38:07  
+03:38:07      def test_slices_make_up_the_whole(tiny_model):
+03:38:07          kind, folder, hf = tiny_model
+03:38:07          w, name = Weights(folder, "cpu", torch.float32), "model.layers.1.self_attn.q_proj.weight"
+03:38:07          whole = w.get(name)
+03:38:07  >       assert torch.equal(whole, hf.state_dict()[name])
+03:38:07                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+03:38:07  E       RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cpu and cuda:0! (when checking argument for argument other in method wrapper_CUDA__equal)
+03:38:07  
+03:38:07  tests/test_models.py:30: RuntimeError
+03:38:07  =========================== short test summary info ============================
+03:38:07  FAILED tests/test_models.py::test_slices_make_up_the_whole[llama] - RuntimeEr...
+03:38:07  FAILED tests/test_models.py::test_slices_make_up_the_whole[mistral] - Runtime...
+03:38:07  FAILED tests/test_models.py::test_slices_make_up_the_whole[mixtral] - Runtime...
+03:38:07  FAILED tests/test_models.py::test_slices_make_up_the_whole[qwen3] - RuntimeEr...
+03:38:07  ======================== 4 failed, 53 passed in 15.66s =========================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 78.18 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 21.58 W, 210 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 16.72 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 18.41 W, 210 MHz, 405 MHz
+ended     2026-12-26T03:38:08+00:00, 22 s, exit code 1: FAILED
