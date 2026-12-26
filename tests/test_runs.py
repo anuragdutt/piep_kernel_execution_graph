@@ -83,3 +83,27 @@ def test_training_launcher_passes_arguments_on(monkeypatch):
     assert predictors.main() == 0
     rest = "--datasets d --depths 4 none --hidden 64,64".split()
     assert calls == [("train " + m, "predict.train", "--mode", m, "--out", f"results/{m}", *rest) for m in ("tp", "dp")]
+
+
+def test_save_to_git_takes_only_the_named_folders(tmp_path, capsys):
+    from launchers.runs import save_to_git
+    git = lambda *a: subprocess.run(["git", "-C", str(tmp_path / "work"), *a], capture_output=True, text=True, check=True).stdout  # noqa: E731
+    subprocess.run(["git", "init", "-q", "--bare", str(tmp_path / "remote")], check=True)
+    subprocess.run(["git", "clone", "-q", str(tmp_path / "remote"), str(tmp_path / "work")], check=True, capture_output=True)
+    for name in ("data", "logs", "code"):
+        (tmp_path / "work" / name).mkdir()
+        (tmp_path / "work" / name / "a.txt").write_text("1")
+    git("add", "code")  # staged by someone, but not named
+    end = "Co-Authored-By: A Name <a@example.org>"
+    assert save_to_git(["data", "logs"], "Data: first", [end], tmp_path / "work")
+    assert sorted(git("show", "--name-only", "--format=", "HEAD").split()) == ["data/a.txt", "logs/a.txt"]
+    assert end in git("log", "-1", "--format=%B")
+    before = git("rev-parse", "HEAD")
+    assert save_to_git(["data", "logs"], "Data: nothing new", [end], tmp_path / "work") and git("rev-parse", "HEAD") == before
+    (tmp_path / "remote").rename(tmp_path / "gone")  # the network is down
+    (tmp_path / "work/data/b.txt").write_text("2")
+    assert not save_to_git(["data", "logs"], "Data: second", [end], tmp_path / "work") and "NOT PUSHED" in capsys.readouterr().out
+    (tmp_path / "gone").rename(tmp_path / "remote")
+    assert save_to_git(["data", "logs"], "Data: third", [end], tmp_path / "work")
+    there = subprocess.run(["git", "-C", str(tmp_path / "remote"), "log", "--all", "--format=%s"], capture_output=True, text=True).stdout
+    assert there.split("\n")[:2] == ["Data: second", "Data: first"]

@@ -8,7 +8,8 @@ For every parallelism: communication on 2 and 4 GPUs, then for every model the m
 inside real runs. A regressor is one module, phase and model family; its --samples-per-regressor are spread evenly over
 the family's models, GPU counts, batches and lengths that fit in memory. Values without a default have not been agreed
 on. Every program is logged in logs/, skips what is already measured, and is repeated (--passes) to replace rejected
-samples. If another user's program is on a GPU, the launcher waits.
+samples. If another user's program is on a GPU, the launcher waits. With --push, data and logs are committed and pushed
+after every model, while nothing is being measured.
 """
 import argparse
 import math
@@ -23,7 +24,7 @@ from experiments.run_communication import OPERATIONS, catalog_sizes
 from experiments.settings import BATCHES, FAMILIES, FAMILY, GPUS, MODES, MODULE_PREFILL_LENGTHS, NEW_TOKENS, PROMPTS
 from experiments.workload import fits_on_paper, share
 
-from .runs import Log, stop_on_terminate
+from .runs import Log, save_to_git, stop_on_terminate
 
 
 def gpu_bytes():
@@ -123,6 +124,8 @@ def main():
     parser.add_argument("--full-runs", type=int, required=True, help="DP: timed for the waiting times, per setting")
     parser.add_argument("--passes", type=int, required=True, help="how often to go over everything to replace rejected samples")
     parser.add_argument("--data-dir", default="data/collection")
+    parser.add_argument("--push", action="store_true", help="commit and push data and logs after every model")
+    parser.add_argument("--trailer", action="append", default=[], help="line for the end of the commit messages, e.g. 'Co-Authored-By: ...'")
     parser.add_argument("--dry-run", action="store_true", help="only show the plan")
     args = parser.parse_args()
     args.models = list(MODELS) if "all" in args.models else args.models
@@ -144,12 +147,17 @@ def main():
         if log.run(label, module, *arguments):
             failed.append(label)
 
+    def push(what):
+        if args.push:
+            save_to_git([args.data_dir, "logs"], f"Data: {what}, pass {number + 1} of {args.passes}", args.trailer)
+
     for number in range(args.passes):
         failed.clear()
         for mode in args.modes:
             for gpus in GPUS:
                 step(f"collect communication {mode}{gpus}", "experiments.run_communication", "--mode", mode, "--gpus", gpus,
                      "--timed", args.timed, "--samples", args.communication_samples, *common)
+            push(f"communication {mode}")
             for model in args.models:
                 each = [f"{name}={n}" for name, n in plan.samples(model, mode).items() if n]
                 for gpus in GPUS:
@@ -164,6 +172,7 @@ def main():
                     if number == 0:
                         step(f"collect inside {model} {mode}{gpus}", "experiments.run_inside", *where, "--prefills", args.prefills,
                              "--decode-steps", args.decode_steps, "--full-runs", args.full_runs, "--data-dir", args.data_dir)
+                push(f"{model} {mode}")
     print("all steps finished" if not failed else "FAILED in the last pass: " + ", ".join(failed))
     return bool(failed)
 

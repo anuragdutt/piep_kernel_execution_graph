@@ -113,6 +113,23 @@ class Log:
         return process.returncode
 
 
+def save_to_git(paths, message, trailers=(), repo=REPO):
+    """Commit and push these paths and nothing else. A failure only gets printed: a collection must not end because the
+    network is down, and what could not be pushed goes along with the next push. Returns whether everything arrived."""
+    def git(*arguments):
+        return subprocess.run(["git", "-C", str(repo), *map(str, arguments)], capture_output=True, text=True)
+    git("add", "--", *paths)
+    if git("diff", "--cached", "--quiet", "--", *paths).returncode:
+        ends = [x for t in trailers for x in ("--trailer", t)]
+        committed = git("commit", "-q", "-m", message, *ends, "--", *paths)
+        if committed.returncode:
+            print("NOT COMMITTED:", committed.stderr.strip() or committed.stdout.strip(), flush=True)
+            return False
+    pushed = git("push", "-q", "origin", "HEAD")
+    print(f"pushed: {message}" if not pushed.returncode else f"NOT PUSHED: {pushed.stderr.strip()}", flush=True)
+    return not pushed.returncode
+
+
 def stop_on_terminate():
     """Let SIGTERM end a launcher like Ctrl-C, so that the run it started is stopped and logged."""
     def stop(*_):
