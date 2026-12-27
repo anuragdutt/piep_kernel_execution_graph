@@ -1,0 +1,86 @@
+{
+ "label": "2026-12-27_11-04-13_model-vicuna-7b-tp2",
+ "command": [
+  "/home/adutt/piep_kernel_execution_graph/experiments/run_model.py",
+  "--model",
+  "vicuna-7b",
+  "--mode",
+  "tp",
+  "--gpus",
+  "2",
+  "--samples",
+  "8",
+  "--warm-up",
+  "setting",
+  "--stretch",
+  "30.0",
+  "--longest-warm-up",
+  "600.0",
+  "--idle-seconds",
+  "30.0",
+  "--clock-interval",
+  "0.5",
+  "--data-dir",
+  "data/memory_check_old_setting",
+  "--batches",
+  "64",
+  "--prompts",
+  "512",
+  "--new-tokens",
+  "512",
+  "--shortest-full-sample",
+  "5.0"
+ ],
+ "settings": {
+  "model": "vicuna-7b",
+  "mode": "tp",
+  "gpus": 2,
+  "batches": [
+   64
+  ],
+  "prompts": [
+   512
+  ],
+  "new_tokens": [
+   512
+  ],
+  "phases": [
+   "full",
+   "prefill"
+  ],
+  "shortest_full_sample": 5.0,
+  "samples": 8,
+  "sample_seconds": [
+   5,
+   6
+  ],
+  "warm_up": "setting",
+  "change": 0.01,
+  "stretch": 30.0,
+  "longest_warm_up": 600.0,
+  "idle_seconds": 30.0,
+  "clock_interval": 0.5,
+  "data_dir": "data/memory_check_old_setting"
+ },
+ "commit": "5f7dba785b4154e4f8537a2c85e62c5a0094573b",
+ "uncommitted_changes": [],
+ "host": "guppy.fsl.cs.sunysb.edu",
+ "kernel": "6.8.0-163-generic",
+ "python": "3.11.18",
+ "torch": "2.7.1+cu126",
+ "cuda": "12.6",
+ "nccl": [
+  2,
+  26,
+  2
+ ],
+ "transformers": "4.55.4",
+ "driver": "550.163.01",
+ "meters": {
+  "usb-FTDI_FT232R_USB_UART_A600438w-if00-port0": "ttyUSB1",
+  "usb-FTDI_FT232R_USB_UART_A600438N-if00-port0": "ttyUSB0"
+ },
+ "nccl_environment": {},
+ "cuda_memory_setting": "expandable_segments:False",
+ "started": "2026-12-27T11:04:15+00:00"
+}
