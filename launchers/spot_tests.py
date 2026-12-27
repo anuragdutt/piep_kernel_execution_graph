@@ -12,6 +12,7 @@
     python -m launchers.spot_tests clocks --rounds 5 --seconds 20                     # cost of tracking the GPU clocks
     python -m launchers.spot_tests content --rounds 3 --seconds 6                     # AllReduce on zeros and on numbers
     python -m launchers.spot_tests allreduce --model vicuna-7b --context 1024 ...     # what AllReduce costs in a real step
+    python -m launchers.spot_tests program run_modules -- --model vicuna-7b ...       # one measuring program, any settings
 
 It goes on after a failure and lists all failures at the end.
 """
@@ -151,6 +152,9 @@ def main():
     reduce.add_argument("--data-dir", required=True)
     reduce.add_argument("--datasets", required=True, help="built by launchers.predictors datasets")
     reduce.add_argument("--out", required=True)
+    program = kinds.add_parser("program", help="one measuring program with the arguments after --; the data goes to " + SPOT_DATA)
+    program.add_argument("name", choices=["run_modules", "run_model", "run_communication", "run_inside", "allreduce_test"])
+    program.add_argument("arguments", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     stop_on_terminate()
     log, failed = Log(), []
@@ -164,6 +168,9 @@ def main():
         failed += [f"content test {g}" for g in args.gpus
                    if log.run(f"content test {g}", "experiments.content_test", "--gpus", g, "--sizes", 65536, 33554432, "--rounds",
                               args.rounds, "--seconds", args.seconds, "--data-dir", SPOT_DATA)]
+    elif args.kind == "program":
+        given = [a for a in args.arguments if a != "--"]
+        failed += [args.name] if log.run(f"spot {args.name}", f"experiments.{args.name}", *given, "--data-dir", SPOT_DATA) else []
     elif args.kind == "allreduce":
         failed += allreduce(log, args)
     elif args.kind in ("largest", "repeat"):
