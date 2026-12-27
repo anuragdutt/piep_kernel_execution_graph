@@ -1,8 +1,10 @@
 """Start one process per GPU, each on its own CPU cores."""
+import atexit
 import datetime
 import os
 import subprocess
 import sys
+import traceback
 
 import torch
 import torch.distributed as dist
@@ -10,9 +12,18 @@ import torch.multiprocessing as mp
 
 CORES_PER_GPU = 8  # guppy: 32 cores for 4 GPUs
 TIMEOUT = datetime.timedelta(minutes=5)
+# Without it, PyTorch can end up with its free GPU memory in pieces that are too small to use, and settings that nearly
+# fill a GPU fail. It changes how memory is reserved, not what the GPU computes.
+MEMORY_SETTING = "expandable_segments:True"
+
+
+def memory_setting():
+    """For PyTorch's GPU memory. PYTORCH_CUDA_ALLOC_CONF in the environment goes first; run.json records what was used."""
+    return os.environ.get("PYTORCH_CUDA_ALLOC_CONF", MEMORY_SETTING)
 
 
 def _process(rank, function, gpus, port, args):
+    os.environ["PYTORCH_CUDA_ALLOC_CONF"] = memory_setting()  # PyTorch reads it when it first uses the GPU
     os.sched_setaffinity(0, set(range(rank * CORES_PER_GPU, (rank + 1) * CORES_PER_GPU)) & os.sched_getaffinity(0))
     torch.set_num_threads(1)
     torch.cuda.set_device(rank)
@@ -25,9 +36,14 @@ def _process(rank, function, gpus, port, args):
                                 device_id=torch.device("cuda", rank))
     try:
         function(rank, gpus, *args)
-    finally:
-        if gpus > 1:
-            dist.destroy_process_group()
+    except BaseException:
+        # Say so now: if another GPU then gives up waiting, launch() reports only that one. And end this process without
+        # PyTorch's clean-up, which waits for the other GPUs while they wait for this one: both would hang.
+        print(f"GPU {rank} failed:\n{traceback.format_exc()}", file=sys.stderr, flush=True)
+        atexit.register(os._exit, 1)  # runs after launch() has been given the error, and before the clean-up
+        raise
+    if gpus > 1:
+        dist.destroy_process_group()
 
 
 def launch(function, gpus, *args):

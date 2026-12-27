@@ -32,6 +32,7 @@ import pynvml as nvml
 import torch
 import torch.distributed as dist
 
+from engine.launch import memory_setting
 from power_measurement.cpu_energy import CpuEnergy
 
 from .settings import SAMPLE_SECONDS
@@ -72,6 +73,7 @@ class Run:
                 "transformers": transformers.__version__, "driver": driver_version(),
                 "meters": {p.name: os.path.basename(os.readlink(p)) for p in Path("/dev/serial/by-id").glob("*")},
                 "nccl_environment": {k: v for k, v in os.environ.items() if k.startswith(("NCCL_", "TORCH_NCCL_"))},
+                "cuda_memory_setting": memory_setting(),
                 "started": datetime.now().astimezone().isoformat(timespec="seconds")}
         (self.folder / "run.json").write_text(json.dumps(info, indent=1, default=str) + "\n")
         program = [sys.executable, str(PYTHON_LOGGER)] if self.resources else [str(LOGGER)]
@@ -110,7 +112,7 @@ class Run:
         for file in self.folder.glob("*_wall_clocks.csv"):
             shutil.move(file, self.folder / "clocks.csv")
         if exc_type is None and not stopped_early:
-            (self.folder / "complete").touch()  # the dataset builder ignores folders without this file
+            (self.folder / "complete").touch()  # finished windows are used without it too
         bad = [p for p in map(meter_problem, read_windows(self.folder)) if p] if exc_type is None else []
         if bad:
             print(f"WARNING: wall power is unusable in {len(bad)} windows, for example: {bad[0]}", file=sys.stderr)

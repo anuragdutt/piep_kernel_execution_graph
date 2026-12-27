@@ -166,3 +166,19 @@ def repeated_allreduce(rank, gpus):
     for _ in range(100):
         x = call()
         assert torch.isfinite(x).all() and (x != 0).float().mean() > 0.95
+
+
+def memory_setting(rank, gpus):
+    torch.zeros(1, device="cuda")
+    assert torch.cuda.memory._snapshot()["allocator_settings"]["expandable_segments"]
+
+
+def one_gpu_fails(rank, gpus):
+    """GPU 0 fails in the middle of a pass, while the other one goes on and waits for it in an AllReduce."""
+    from engine.layers import AllReduce
+    reduce, x = AllReduce(), torch.zeros(2**27, device="cuda", dtype=torch.float16)
+    for number in range(20):
+        if rank == 0 and number == 10:
+            raise RuntimeError("made-up failure")
+        reduce(x)
+    torch.cuda.synchronize()
