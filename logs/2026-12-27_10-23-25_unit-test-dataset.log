@@ -1,0 +1,32 @@
+command   python -m pytest -v --color=no tests/test_dataset.py
+started   2026-12-27T10:23:25+00:00
+commit    5dd96d112e69d584f9395737033e533e81235e71
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 44 %, 49, 83.80 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 73.49 W, 450 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 67.86 W, 465 MHz, 810 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 69.21 W, 1800 MHz, 7600 MHz
+
+10:23:31  ============================= test session starts ==============================
+10:23:31  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+10:23:31  cachedir: .pytest_cache
+10:23:31  rootdir: /home/adutt/piep_kernel_execution_graph
+10:23:31  collecting ... collected 5 items
+10:23:31  
+10:23:31  tests/test_dataset.py::test_files_are_joined_and_energy_is_right PASSED  [ 20%]
+10:23:31  tests/test_dataset.py::test_clocks_come_from_the_finer_file PASSED       [ 40%]
+10:23:31  tests/test_dataset.py::test_bad_samples_are_listed_not_used PASSED       [ 60%]
+10:23:31  tests/test_dataset.py::test_outliers PASSED                              [ 80%]
+10:23:31  tests/test_dataset.py::test_archive_is_refused PASSED                    [100%]
+10:23:31  
+10:23:31  ============================== 5 passed in 0.07s ===============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 716 MiB, 5 %, 48, 56.04 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 43, 25.97 W, 210 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 20.97 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 22.23 W, 210 MHz, 405 MHz
+ended     2026-12-27T10:23:32+00:00, 6 s, exit code 0: finished

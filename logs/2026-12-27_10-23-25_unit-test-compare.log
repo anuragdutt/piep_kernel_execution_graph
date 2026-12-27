@@ -1,0 +1,30 @@
+command   python -m pytest -v --color=no tests/test_compare.py
+started   2026-12-27T10:23:25+00:00
+commit    5dd96d112e69d584f9395737033e533e81235e71
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 44 %, 49, 83.80 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 72.17 W, 450 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 64.59 W, 435 MHz, 810 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 69.25 W, 1800 MHz, 7600 MHz
+
+10:23:31  ============================= test session starts ==============================
+10:23:31  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+10:23:31  cachedir: .pytest_cache
+10:23:31  rootdir: /home/adutt/piep_kernel_execution_graph
+10:23:31  collecting ... collected 3 items
+10:23:31  
+10:23:31  tests/test_compare.py::test_a_change_is_noticed[801-False] PASSED        [ 33%]
+10:23:31  tests/test_compare.py::test_a_change_is_noticed[820-True] PASSED         [ 66%]
+10:23:31  tests/test_compare.py::test_a_setting_without_a_counterpart_fails PASSED [100%]
+10:23:31  
+10:23:31  ============================== 3 passed in 0.08s ===============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 710 MiB, 0 %, 48, 83.79 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 43, 26.17 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 21.22 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 22.46 W, 0 MHz, 405 MHz
+ended     2026-12-27T10:23:32+00:00, 7 s, exit code 0: finished

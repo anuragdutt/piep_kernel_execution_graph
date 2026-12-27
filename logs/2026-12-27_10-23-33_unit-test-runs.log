@@ -1,0 +1,33 @@
+command   python -m pytest -v --color=no tests/test_runs.py
+started   2026-12-27T10:23:33+00:00
+commit    5dd96d112e69d584f9395737033e533e81235e71
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 1420 MiB, 4 %, 48, 83.87 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 379 MiB, 0 %, 44, 52.56 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 22.34 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 23.53 W, 210 MHz, 405 MHz
+
+10:23:39  ============================= test session starts ==============================
+10:23:39  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+10:23:39  cachedir: .pytest_cache
+10:23:39  rootdir: /home/adutt/piep_kernel_execution_graph
+10:23:39  collecting ... collected 6 items
+10:23:39  
+10:23:39  tests/test_runs.py::test_finished_and_failed PASSED                      [ 16%]
+10:23:41  tests/test_runs.py::test_stopped_launcher_stops_its_program PASSED       [ 33%]
+10:23:43  tests/test_runs.py::test_killed_launcher_is_noticed_later PASSED         [ 50%]
+10:23:46  tests/test_runs.py::test_launchers_at_the_same_time_keep_all_rows PASSED [ 66%]
+10:23:46  tests/test_runs.py::test_training_launcher_passes_arguments_on PASSED    [ 83%]
+10:23:46  tests/test_runs.py::test_save_to_git_takes_only_the_named_folders PASSED [100%]
+10:23:46  
+10:23:46  ============================== 6 passed in 7.08s ===============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 49, 83.20 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 75.74 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 69.48 W, 1800 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 69.60 W, 1800 MHz, 7600 MHz
+ended     2026-12-27T10:23:47+00:00, 14 s, exit code 0: finished

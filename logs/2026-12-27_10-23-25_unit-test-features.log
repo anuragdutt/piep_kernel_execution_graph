@@ -1,0 +1,44 @@
+command   python -m pytest -v --color=no tests/test_features.py
+started   2026-12-27T10:23:25+00:00
+commit    5dd96d112e69d584f9395737033e533e81235e71
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 44 %, 49, 83.80 W, 1905 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 72.17 W, 450 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 64.59 W, 435 MHz, 810 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 69.25 W, 1800 MHz, 7600 MHz
+
+10:23:31  ============================= test session starts ==============================
+10:23:31  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+10:23:31  cachedir: .pytest_cache
+10:23:31  rootdir: /home/adutt/piep_kernel_execution_graph
+10:23:31  collecting ... collected 17 items
+10:23:31  
+10:23:31  tests/test_features.py::test_flops_of_the_real_models[vicuna-7b] PASSED  [  5%]
+10:23:31  tests/test_features.py::test_flops_of_the_real_models[vicuna-13b] PASSED [ 11%]
+10:23:31  tests/test_features.py::test_flops_of_the_real_models[vicuna-33b] PASSED [ 17%]
+10:23:31  tests/test_features.py::test_flops_of_the_real_models[llama-7b] PASSED   [ 23%]
+10:23:31  tests/test_features.py::test_flops_of_the_real_models[llama-13b] PASSED  [ 29%]
+10:23:31  tests/test_features.py::test_flops_of_the_real_models[llama-70b] PASSED  [ 35%]
+10:23:31  tests/test_features.py::test_flops_of_the_real_models[mistral-8b] PASSED [ 41%]
+10:23:31  tests/test_features.py::test_flops_of_the_real_models[mistral-24b] PASSED [ 47%]
+10:23:31  tests/test_features.py::test_flops_of_the_real_models[qwen-8b] PASSED    [ 52%]
+10:23:32  tests/test_features.py::test_flops_of_the_real_models[qwen-14b] PASSED   [ 58%]
+10:23:32  tests/test_features.py::test_flops_of_the_real_models[qwen-32b] PASSED   [ 64%]
+10:23:32  tests/test_features.py::test_flops_of_tiny_models[llama] PASSED          [ 70%]
+10:23:32  tests/test_features.py::test_flops_of_tiny_models[mistral] PASSED        [ 76%]
+10:23:32  tests/test_features.py::test_flops_of_tiny_models[mixtral] PASSED        [ 82%]
+10:23:32  tests/test_features.py::test_flops_of_tiny_models[qwen3] PASSED          [ 88%]
+10:23:32  tests/test_features.py::test_mixtral_flops_scale_like_two_experts PASSED [ 94%]
+10:23:32  tests/test_features.py::test_volumes PASSED                              [100%]
+10:23:32  
+10:23:32  ============================== 17 passed in 1.11s ==============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 1456 MiB, 1 %, 48, 83.69 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 407 MiB, 0 %, 44, 47.24 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 21.55 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 22.83 W, 210 MHz, 405 MHz
+ended     2026-12-27T10:23:33+00:00, 8 s, exit code 0: finished

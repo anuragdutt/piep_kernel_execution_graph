@@ -1,0 +1,38 @@
+command   python -m pytest -v --color=no tests/test_predict.py
+started   2026-12-27T10:23:33+00:00
+commit    5dd96d112e69d584f9395737033e533e81235e71
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 1473 MiB, 1 %, 48, 83.63 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 407 MiB, 0 %, 44, 47.24 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 34, 21.55 W, 210 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 22.83 W, 210 MHz, 405 MHz
+
+10:23:39  ============================= test session starts ==============================
+10:23:39  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+10:23:39  cachedir: .pytest_cache
+10:23:39  rootdir: /home/adutt/piep_kernel_execution_graph
+10:23:39  collecting ... collected 11 items
+10:23:39  
+10:23:39  tests/test_predict.py::test_split_keeps_settings_together PASSED         [  9%]
+10:23:39  tests/test_predict.py::test_leave_one_out_never_trains_on_what_it_tests PASSED [ 18%]
+10:23:39  tests/test_predict.py::test_energy_is_never_a_feature PASSED             [ 27%]
+10:23:39  tests/test_predict.py::test_regressors_learn_and_do_not_leak[<lambda>0] PASSED [ 36%]
+10:23:42  tests/test_predict.py::test_regressors_learn_and_do_not_leak[<lambda>1] PASSED [ 45%]
+10:23:42  tests/test_predict.py::test_tuning_picks_the_best_of_what_it_tried PASSED [ 54%]
+10:23:42  tests/test_predict.py::test_alpha_beta_are_recovered[0.0] PASSED         [ 63%]
+10:23:42  tests/test_predict.py::test_alpha_beta_are_recovered[0.05] PASSED        [ 72%]
+10:23:42  tests/test_predict.py::test_context_weights PASSED                       [ 81%]
+10:23:42  tests/test_predict.py::test_parts_of_a_run PASSED                        [ 90%]
+10:23:44  tests/test_predict.py::test_composition_learns_the_weights PASSED        [100%]
+10:23:44  
+10:23:44  ============================== 11 passed in 5.02s ==============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 613 MiB, 10 %, 49, 85.95 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 613 MiB, 10 %, 45, 81.97 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 615 MiB, 11 %, 36, 71.77 W, 1800 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 613 MiB, 12 %, 35, 71.36 W, 1800 MHz, 7600 MHz
+ended     2026-12-27T10:23:45+00:00, 12 s, exit code 0: finished
