@@ -1,0 +1,20 @@
+command   python -m experiments.run_model --model vicuna-7b --mode tp --gpus 4 --samples 30 --shortest-full-sample 5.0 --warm-up setting --stretch 30.0 --longest-warm-up 600.0 --idle-seconds 30.0 --clock-interval 0.5 --data-dir data/collection
+started   2026-12-27T20:33:17+00:00
+commit    e96830c91d2db217f25abc3d5d403d23b517e0f8
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 70, 102.78 W, 0 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 66, 86.03 W, 480 MHz, 5000 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 68, 95.09 W, 480 MHz, 5000 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 65, 91.27 W, 315 MHz, 810 MHz
+
+20:33:51  nothing to do: every setting has its samples
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 57, 29.76 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 53, 23.09 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 54, 19.38 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 51, 19.51 W, 0 MHz, 405 MHz
+ended     2026-12-27T20:33:51+00:00, 34 s, exit code 0: finished

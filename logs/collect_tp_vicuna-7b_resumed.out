@@ -74,3 +74,10 @@ nothing to do: every setting has its rounds
 pushed: Data: vicuna-7b tp, pass 1 of 2
 nothing to do: every size has its samples
 nothing to do: every size has its samples
+pushed: Data: communication tp, pass 2 of 2
+nothing to do: every setting has its samples
+nothing to do: every setting has its samples
+writing data/collection/2026-12-27_20-30-47_modules-vicuna-7b-tp4
+vicuna-7b tp4 batch 64 decode head length 1 context 512: 1 samples of 12105 calls
+finished data/collection/2026-12-27_20-30-47_modules-vicuna-7b-tp4
+nothing to do: every setting has its samples
