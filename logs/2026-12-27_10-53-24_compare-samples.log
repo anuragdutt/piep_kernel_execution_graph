@@ -1,0 +1,25 @@
+command   python -m experiments.compare_samples --old data/collection --new data/memory_check --limit 0.5
+started   2026-12-27T10:53:24+00:00
+commit    488bfa172ffd9a338d9611bd50da9e82ca5fb3f0
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 75, 114.47 W, 1860 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 69, 96.11 W, 1860 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 17.21 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 19.51 W, 0 MHz, 405 MHz
+
+10:53:35  setting                                                     old  new  wall energy         time   GPU energy
+10:53:35  vicuna-7b tp gpus 2 mlp prefill batch 8 length 512 context 512   12    8       -0.52%       -0.41%       -0.23%   ABOVE THE LIMIT
+10:53:35  vicuna-7b tp gpus 2 mlp decode batch 8 length 1 context 512   46    8       +0.64%       -0.15%       -0.04%   ABOVE THE LIMIT
+10:53:35  vicuna-7b tp gpus 2 full batch 64 prompt 512 new_tokens 512   30    8       -0.51%       -0.30%       -0.36%   ABOVE THE LIMIT
+10:53:35  vicuna-7b tp gpus 2 prefill batch 64 prompt 512 new_tokens 1   30    8       -0.24%       -0.23%       +0.84%
+10:53:35  4 settings, 3 differ by more than 0.5 %
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 66, 30.89 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 62, 24.47 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 15.88 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 18.07 W, 0 MHz, 405 MHz
+ended     2026-12-27T10:53:35+00:00, 11 s, exit code 1: FAILED
