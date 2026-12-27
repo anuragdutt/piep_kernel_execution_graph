@@ -1,0 +1,24 @@
+command   python -m experiments.run_modules --model vicuna-7b --mode tp --gpus 2 --batches 16 --phases decode --modules attention --contexts 1024 2048 --samples 1 --sample-seconds 2 3 --warm-up none --longest-warm-up 60 --idle-seconds 1 --clock-interval 0.5 --data-dir data/spot_tests
+started   2026-12-27T22:06:13+00:00
+commit    8839da27377db6760ffb3e93ac1f61eefbcb677b
+changes   ['M launchers/spot_tests.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 67, 79.65 W, 210 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 63, 64.36 W, 0 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 15.87 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 17.82 W, 0 MHz, 405 MHz
+
+22:06:16  writing data/spot_tests/2026-12-27_22-06-14_modules-vicuna-7b-tp2
+22:07:00  vicuna-7b tp2 batch 16 decode attention length 1 context 1024: 1 samples of 7552 calls
+22:07:08  vicuna-7b tp2 batch 16 decode attention length 1 context 2048: 1 samples of 4704 calls
+22:07:10  WARNING: wall power is unusable in 2 windows, for example: only 0 meter readings in 1.0 s
+22:07:10  finished data/spot_tests/2026-12-27_22-06-14_modules-vicuna-7b-tp2
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 73, 114.81 W, 375 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 67, 83.36 W, 405 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 16.84 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 18.64 W, 0 MHz, 405 MHz
+ended     2026-12-27T22:07:11+00:00, 58 s, exit code 0: finished
