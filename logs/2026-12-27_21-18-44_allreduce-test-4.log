@@ -1,0 +1,30 @@
+command   python -m experiments.allreduce_test --model vicuna-7b --gpus 4 --batches 8 16 32 64 --context 1024 --samples 30 --warm-up setting --stretch 30.0 --longest-warm-up 600.0 --idle-seconds 30.0 --clock-interval 0.5 --data-dir data/allreduce_test
+started   2026-12-27T21:18:44+00:00
+commit    63ca350c2b366d2d5ab6f50905bb21875f73ca1d
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 74, 114.74 W, 405 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 69, 97.36 W, 1860 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 16.20 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 19.27 W, 0 MHz, 405 MHz
+
+21:18:48  writing data/allreduce_test/2026-12-27_21-18-46_allreduce-vicuna-7b-tp4
+21:25:36  vicuna-7b tp4 batch 8 context 1024 with AllReduce: 30 samples of 341 steps
+21:29:50  vicuna-7b tp4 batch 8 context 1024 without AllReduce: 30 samples of 382 steps
+21:34:38  vicuna-7b tp4 batch 16 context 1024 with AllReduce: 30 samples of 283 steps
+21:39:19  vicuna-7b tp4 batch 16 context 1024 without AllReduce: 30 samples of 393 steps
+21:44:11  vicuna-7b tp4 batch 32 context 1024 with AllReduce: 30 samples of 243 steps
+21:48:53  vicuna-7b tp4 batch 32 context 1024 without AllReduce: 30 samples of 339 steps
+21:53:52  vicuna-7b tp4 batch 64 context 1024 with AllReduce: 30 samples of 155 steps
+21:58:03  vicuna-7b tp4 batch 64 context 1024 without AllReduce: 30 samples of 232 steps
+21:58:06  WARNING: wall power is unusable in 2 windows, for example: 1 wall readings are below the power of the GPUs and the CPU
+21:58:06  finished data/allreduce_test/2026-12-27_21-18-46_allreduce-vicuna-7b-tp4
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 73, 104.08 W, 360 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 68, 87.88 W, 0 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 70, 94.49 W, 300 MHz, 810 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 67, 83.15 W, 0 MHz, 810 MHz
+ended     2026-12-27T21:58:06+00:00, 2362 s, exit code 0: finished

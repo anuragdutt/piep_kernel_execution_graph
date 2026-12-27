@@ -1,0 +1,29 @@
+command   python -m experiments.allreduce_test --model vicuna-7b --gpus 2 --batches 8 16 32 64 --context 1024 --samples 30 --warm-up setting --stretch 30.0 --longest-warm-up 600.0 --idle-seconds 30.0 --clock-interval 0.5 --data-dir data/allreduce_test
+started   2026-12-27T20:40:12+00:00
+commit    63ca350c2b366d2d5ab6f50905bb21875f73ca1d
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 27.40 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 37, 21.67 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 37, 16.30 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 19.14 W, 0 MHz, 405 MHz
+
+20:40:14  writing data/allreduce_test/2026-12-27_20-40-13_allreduce-vicuna-7b-tp2
+20:48:03  vicuna-7b tp2 batch 8 context 1024 with AllReduce: 30 samples of 316 steps
+20:52:15  vicuna-7b tp2 batch 8 context 1024 without AllReduce: 30 samples of 332 steps
+20:56:28  vicuna-7b tp2 batch 16 context 1024 with AllReduce: 30 samples of 242 steps
+21:00:39  vicuna-7b tp2 batch 16 context 1024 without AllReduce: 30 samples of 257 steps
+21:04:54  vicuna-7b tp2 batch 32 context 1024 with AllReduce: 30 samples of 175 steps
+21:09:04  vicuna-7b tp2 batch 32 context 1024 without AllReduce: 30 samples of 188 steps
+21:13:59  vicuna-7b tp2 batch 64 context 1024 with AllReduce: 30 samples of 121 steps
+21:18:40  vicuna-7b tp2 batch 64 context 1024 without AllReduce: 30 samples of 132 steps
+21:18:44  finished data/allreduce_test/2026-12-27_20-40-13_allreduce-vicuna-7b-tp2
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 75, 114.74 W, 1875 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 69, 97.36 W, 1860 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 17.34 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 19.27 W, 0 MHz, 405 MHz
+ended     2026-12-27T21:18:44+00:00, 2312 s, exit code 0: finished
