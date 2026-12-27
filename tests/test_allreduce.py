@@ -38,8 +38,12 @@ def test_time_without_a_kernel():
 def make_steps(folder, allreduce, watts, seconds_per_step, gpus=2, changes=()):
     """Four samples of 6 s at a constant wall power."""
     folder.mkdir(parents=True)
-    (folder / "run.json").write_text(json.dumps(dict(uncommitted_changes=list(changes))))
-    (folder / "wall.csv").write_text("unix_time_s,wall_power_w\n" + "".join(f"{t},{watts}\n" for t in range(26)))
+    (folder / "run.json").write_text(json.dumps(dict(label=folder.name, uncommitted_changes=list(changes))))
+    readings = {"unix_time_s": range(26), "wall_power_w": watts, "cpu_util_pct": 10, "ram_used_pct": 5, "cpu_clock_mhz": 3000}
+    for g in range(gpus):
+        readings.update({f"gpu{g}_{k}": v for k, v in dict(util_pct=90, mem_util_pct=50, sm_clock_mhz=1800 if allreduce else 1600,
+                                                          mem_clock_mhz=7600, mem_used_mib=20000).items()})
+    pd.DataFrame(readings).to_csv(folder / "wall.csv", index=False)
     setting = dict(model="vicuna-7b", gpus=gpus, batch=8, context=1024, allreduce=allreduce)
     with open(folder / "windows.jsonl", "w") as f:
         for i in range(4):
@@ -60,6 +64,9 @@ def test_comparison_with_known_numbers(tmp_path):
     data = pd.DataFrame([dict(base, kind="module", module=m, phase="decode", sequence_length=c) for m in ("embedding", "norm", "mlp", "head") for c in (512,)]
                         + [dict(base, kind="module", module="attention", phase="decode", sequence_length=c, energy_per_call_j=e)
                            for c, e in ((512, 9.0), (1024, 0.08), (2048, 9.0))]
+                        + [dict(base, kind="prefill", phase="prefill", prompt=512, energy_per_call_j=100, execution_time_s=0.1),
+                           dict(base, kind="model", phase="full", prompt=512, new_tokens=1024, energy_per_call_j=100 + 1023 * 25, execution_time_s=0.1 + 1023 * 0.025),
+                           dict(base, kind="model", phase="full", prompt=512, new_tokens=512, energy_per_call_j=1e6)]  # another average context
                         + [dict(kind="communication", mode="tp", module="allreduce", num_gpus=2, phase="decode", message_bytes=8 * 4096 * 2, wall_power_w=700)])
     inside = pd.DataFrame([dict(model="vicuna-7b", mode="tp", gpus=2, batch=8, prompt=p, phase="decode", operation="allreduce",
                                 message_bytes=8 * 4096 * 2, observed_us=us) for p, us in ((512, 40), (1024, 60))])
@@ -68,5 +75,6 @@ def test_comparison_with_known_numbers(tmp_path):
     expected = dict(with_j=20, without_j=12, allreduce_in_step_j=8, with_ms=20, without_ms=15, allreduce_in_step_ms=5,
                     modules_alone_j=0.08 * calls, modules_alone_ms=0.1 * calls, allreduce_in_sum_ms=64 * 0.05, allreduce_in_sum_j=64 * 50e-6 * 700,
                     modules_error_pct=100 * (0.08 * calls / 12 - 1), sum_error_pct=100 * ((0.08 * calls + 2.24) / 20 - 1),
+                    whole_run_j=25, whole_run_ms=25, whole_run_w=1000, step_error_pct=-20, with_gpu_w=300, with_clock_mhz=1800, without_clock_mhz=1600,
                     compute_with_ms=8, communication_with_ms=2, communication_without_ms=0, idle_without_ms=1, samples_with=4)
     assert {k: row[k] for k in expected} == pytest.approx(expected, rel=0.01)
