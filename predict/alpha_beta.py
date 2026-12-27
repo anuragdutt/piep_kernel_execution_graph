@@ -29,7 +29,7 @@ def shortest(transfers):
 
 def calibrate(transfers, powers, waiting):
     """transfers: transfers.csv. powers: samples of kind "communication" with module, num_gpus, phase, wall_power_w and
-    idle_loaded_w. waiting: inside.csv. Returns {(operation, gpus, phase): numbers}."""
+    idle_empty_w. waiting: inside.csv. Returns {(operation, gpus, phase): numbers}."""
     out = {}
     for key, rows in transfers.assign(seconds=shortest(transfers)).groupby(KEY):
         operation, gpus, phase = key
@@ -38,7 +38,7 @@ def calibrate(transfers, powers, waiting):
         w = waiting[(waiting["operation"] == operation) & (waiting["gpus"] == gpus) & (waiting["phase"] == phase)]
         out[key] = dict(alpha_s=alpha, beta_s_per_byte=beta, bandwidth_bytes_per_s=1 / beta if beta else float("inf"),
                         waiting_s=float(w["waiting_us"].mean()) / 1e6 if len(w) else 0.0,
-                        power_w=float(p["wall_power_w"].mean()), idle_w=float(p["idle_loaded_w"].mean()))
+                        power_w=float(p["wall_power_w"].mean()), idle_w=float(p["idle_empty_w"].mean()))
     return out
 
 

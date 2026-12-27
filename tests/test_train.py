@@ -43,7 +43,7 @@ def datasets(tmp_path_factory):
             runtime.update({f"{metric}_{s}": noisy(value) if s != "std" else 1.0 for s in ("mean", "std", "min", "max")})
         if w["kind"] == "communication":
             runtime["effective_bandwidth_bytes_per_s"] = static["bytes_transferred"] / seconds
-        energy = dict(sample_id=name, wall_power_w=joules / seconds, idle_loaded_w=IDLE, energy_per_call_j=joules,
+        energy = dict(sample_id=name, wall_power_w=joules / seconds, idle_empty_w=IDLE, energy_per_call_j=joules,
                       energy_above_idle_per_call_j=joules - IDLE * seconds)
         rows.append((static, runtime, energy))
 

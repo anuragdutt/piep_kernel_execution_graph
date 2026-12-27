@@ -57,7 +57,7 @@ def matrix(rows):
 
 
 def idle_energy(rows):
-    return (rows["idle_loaded_w"] * rows["execution_time_s"]).to_numpy(float)
+    return (rows["idle_empty_w"] * rows["execution_time_s"]).to_numpy(float)
 
 
 def train_regressors(modules, part, tries, processes, family_of_all=None):
@@ -74,7 +74,7 @@ def run_examples(runs, modules, regressors, calibration, calls, contexts):
     A run with a module that was not measured, or that no regressor knows (Mixtral's MLP when Mixtral is left out), is
     named and left out."""
     keys = ["model", "num_gpus", "module", "phase", "batch_size", "sequence_length"]
-    profile = modules.groupby(keys)[[*FEATURES, "idle_loaded_w"]].mean()
+    profile = modules.groupby(keys)[[*FEATURES, "idle_empty_w"]].mean()
     full = runs[runs["kind"] == "model"].groupby(["model", "family", "mode", "num_gpus", "batch_size", "prompt", "new_tokens"])
     prefill = runs[runs["kind"] == "prefill"].groupby(["model", "num_gpus", "batch_size", "prompt"])["energy_per_call_j"].mean()
     out = []

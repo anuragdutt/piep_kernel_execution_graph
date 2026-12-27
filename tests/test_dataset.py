@@ -23,7 +23,8 @@ def make_run(data, label, powers, changes=(), gpu_util=90):
         f.write(",".join(head) + "\n")
         for t in range(0, 5 + 6 * len(powers) + 3):
             f.write(",".join(map(str, [t, level(t), 10, 5, 3000] + [gpu_util, 50, 1800, 7600, 20000] * 2)) + "\n")
-    lines = [dict(kind="idle_loaded", start=0, end=5, seconds=5, gpu_energy_j=[100, 100], cpu_energy_j=200)]
+    lines = [dict(kind="idle_empty", start=0, end=5, seconds=5, gpu_energy_j=[100, 100], cpu_energy_j=200),
+             dict(kind="idle_loaded", start=5, end=11, seconds=6, gpu_energy_j=[100, 100], cpu_energy_j=200)]  # not used as idle
     for i, _ in enumerate(powers):
         lines.append(dict(kind="module", model="vicuna-7b", mode="tp", gpus=2, module="attention", phase="decode", batch=8,
                           length=1, context=512, calls=1000, sample=i, start=5 + 6 * i, end=11 + 6 * i, seconds=6,

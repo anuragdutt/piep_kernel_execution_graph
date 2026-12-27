@@ -49,7 +49,7 @@ def test_leave_one_out_never_trains_on_what_it_tests():
 
 def test_energy_is_never_a_feature():
     data.check_features(data.ALL_FEATURES)
-    for name in ("wall_energy_j", "energy_per_call_j", "idle_loaded_w"):
+    for name in ("wall_energy_j", "energy_per_call_j", "idle_loaded_w", "idle_empty_w"):
         with pytest.raises(AssertionError):
             data.check_features([name])
 
@@ -84,7 +84,7 @@ def test_alpha_beta_are_recovered(noise):
             t = (alpha + beta * volume("allreduce", 4, size)) * (1 + noise * RNG.normal()) * 1e6
             rows.append(dict(operation="allreduce", gpus=4, phase="decode", message_bytes=size, gpu0_us=t, gpu1_us=t + 3,
                              gpu2_us=t + 1, gpu3_us=t + 9))  # GPU 0 arrived last
-    powers = pd.DataFrame([dict(module="allreduce", num_gpus=4, phase="decode", wall_power_w=800.0, idle_loaded_w=500.0)])
+    powers = pd.DataFrame([dict(module="allreduce", num_gpus=4, phase="decode", wall_power_w=800.0, idle_empty_w=500.0)])
     waiting = pd.DataFrame([dict(operation="allreduce", gpus=4, phase="decode", waiting_us=30.0)])
     c = alpha_beta.calibrate(pd.DataFrame(rows), powers, waiting)["allreduce", 4, "decode"]
     assert c["alpha_s"] == pytest.approx(alpha, rel=0.02) and c["beta_s_per_byte"] == pytest.approx(beta, rel=0.02)

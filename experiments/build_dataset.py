@@ -123,12 +123,12 @@ def runtime_row(sample, w, readings, static):
 
 
 def energy_row(sample, w, idle):
-    loaded = idle.get("idle_loaded")
-    above = w["wall_energy_j"] - loaded * w["seconds"] if loaded else None
+    empty = idle.get("idle_empty")  # agreed on 27 December 2026: idle is the empty server, with its GPUs asleep
+    above = w["wall_energy_j"] - empty * w["seconds"] if empty else None
     return dict(sample_id=sample, calls=w["calls"], seconds=w["seconds"], wall_power_w=w["wall_power_w"],
-                idle_loaded_w=loaded, idle_empty_w=idle.get("idle_empty"), wall_energy_j=w["wall_energy_j"],
+                idle_empty_w=empty, idle_loaded_w=idle.get("idle_loaded"), wall_energy_j=w["wall_energy_j"],
                 energy_per_call_j=w["wall_energy_j"] / w["calls"],
-                energy_above_idle_per_call_j=above / w["calls"] if loaded else None,
+                energy_above_idle_per_call_j=above / w["calls"] if empty else None,
                 cpu_energy_per_call_j=w["cpu_energy_j"] / w["calls"], all_gpus_energy_per_call_j=sum(w["gpu_energy_j"]) / w["calls"])
 
 
