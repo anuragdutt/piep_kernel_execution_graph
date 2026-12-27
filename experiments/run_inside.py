@@ -4,16 +4,19 @@
     python -m experiments.run_inside --model vicuna-7b --mode tp --gpus 2 --prefills 20 --decode-steps 320 \\
         --full-runs 3 --data-dir data/collection
 
-inside.csv has one row per communication, times in microseconds on the server's clock:
+inside.csv has one row per communication, times in microseconds:
   observed   what the paper calls the observed duration, waiting included
              AllReduce, AllGather: from the moment a GPU arrives until it is done, mean over the GPUs
              PP: from the end of the last forward kernel on one GPU to the start of the first one on the next GPU
-  transfer   from the moment the last GPU arrives until all are done (PP: the sender's kernel)
-  waiting    AllReduce, AllGather: how long a GPU waits for the last one, mean over the GPUs. PP: observed - transfer
+  transfer   the duration on the GPU that arrived last and so waited for nobody, which is the shortest (PP: the sender's kernel)
+  waiting    observed - transfer
+  per_gpu    AllReduce, AllGather: the duration on every GPU
   gap        AllReduce: from the last forward kernel before it to the first one after it, mean over the GPUs. It also
              holds the time in which Python has not yet started the next kernel
 
-TP and PP: kernel start and end times from the GPU profiler (CUPTI, as in nsys). It sometimes loses a kernel; such a
+TP and PP: kernel start and end times from the GPU profiler (CUPTI, as in nsys). Its clocks drift apart by up to several
+hundred microseconds within a round, so times of different GPUs are never compared for an AllReduce. PP still does that
+and must be corrected before it is used. The profiler sometimes loses a kernel; such a
 round is thrown away and repeated. Decode steps are spread evenly over the context lengths of a full run.
 DP: --full-runs complete runs, because the GPUs drift apart over the whole run before the one AllGather.
 Settings whose rounds are all in --data-dir already are skipped.
@@ -36,7 +39,7 @@ from .workload import MODELS, fill_cache, gpu_kernels, prepare, prompts, share
 
 STEPS = 32  # decode steps per profiled round
 COLUMNS = ["model", "mode", "gpus", "phase", "batch", "prompt", "context", "operation", "message_bytes", "round", "event",
-           "observed_us", "transfer_us", "waiting_us", "gap_us"]
+           "observed_us", "transfer_us", "waiting_us", "gap_us", "per_gpu_us"]
 
 
 def neighbours(kernels):
@@ -57,11 +60,10 @@ def mean(values):
 
 def meeting(per_gpu):
     """Row values of a communication in which all GPUs take part, from [(before, start, end, after)] per GPU."""
-    last = max(k[1] for k in per_gpu)
+    took = [(k[2] - k[1]) / 1e3 for k in per_gpu]
     gaps = [k[3] - k[0] for k in per_gpu if k[0] is not None and k[3] is not None]
-    return dict(observed_us=mean(k[2] - k[1] for k in per_gpu) / 1e3, transfer_us=(max(k[2] for k in per_gpu) - last) / 1e3,
-                waiting_us=mean(last - k[1] for k in per_gpu) / 1e3,
-                gap_us=mean(gaps) / 1e3 if len(gaps) == len(per_gpu) else None)
+    return dict(observed_us=mean(took), transfer_us=min(took), waiting_us=mean(took) - min(took),
+                gap_us=mean(gaps) / 1e3 if len(gaps) == len(per_gpu) else None, per_gpu_us=" ".join(f"{t:.2f}" for t in took))
 
 
 def tp_rows(all_kernels, passes, per_pass):
@@ -137,7 +139,10 @@ def finished(args):
         if not file.exists() or json.loads(info.read_text())["uncommitted_changes"]:
             continue
         with open(file) as f:
-            for r in csv.DictReader(f):
+            rows = csv.DictReader(f)
+            if "per_gpu_us" not in rows.fieldnames:
+                continue  # from before 27 December 2026: waiting times spoiled by the drift of the profiler's clocks
+            for r in rows:
                 if (r["model"], r["mode"], r["gpus"]) == (args.model, args.mode, str(args.gpus)):
                     rounds.setdefault((int(r["batch"]), int(r["prompt"])), set()).add((r["phase"], r["context"], r["round"]))
     need = ({"end": args.full_runs * len(args.new_tokens)} if args.mode == "dp" else

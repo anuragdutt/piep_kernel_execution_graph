@@ -172,7 +172,12 @@ def collect(data_dir, limit):
         for name, table in tables.items():
             if (file.parent / f"{name}.csv").exists():
                 with open(file.parent / f"{name}.csv") as f:
-                    table += [{"run": info["label"], **r} for r in csv.DictReader(f)]
+                    rows = csv.DictReader(f)
+                    if name == "inside" and "per_gpu_us" not in rows.fieldnames:
+                        rejected.append(dict(sample_id=f"{info['label']}/inside.csv", setting="",
+                                             reason="waiting times spoiled by the drift of the profiler's clocks"))
+                        continue
+                    table += [{"run": info["label"], **r} for r in rows]
     if limit is not None:
         far = outliers(samples, limit)
         rejected += [dict(sample_id=s["sample_id"], setting=s["setting"], reason=far[s["sample_id"]])
