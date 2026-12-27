@@ -531,3 +531,21 @@ vicuna-7b tp4 batch 32 prompt 1024: done
 vicuna-7b tp4 batch 64 prompt 512: done
 vicuna-7b tp4 batch 64 prompt 1024: done
 finished data/collection/2026-12-27_09-51-07_inside-vicuna-7b-tp4
+pushed: Data: vicuna-7b tp, pass 1 of 2
+writing data/collection/2026-12-27_10-13-09_communication-tp2
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/adutt/piep_kernel_execution_graph/launchers/collect.py", line 181, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/launchers/collect.py", line 158, in main
+    step(f"collect communication {mode}{gpus}", "experiments.run_communication", "--mode", mode, "--gpus", gpus,
+  File "/home/adutt/piep_kernel_execution_graph/launchers/collect.py", line 147, in step
+    if log.run(label, module, *arguments):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/launchers/runs.py", line 95, in run
+    for line in process.stdout:
+  File "/home/adutt/piep_kernel_execution_graph/launchers/runs.py", line 136, in stop
+    raise KeyboardInterrupt
+KeyboardInterrupt
