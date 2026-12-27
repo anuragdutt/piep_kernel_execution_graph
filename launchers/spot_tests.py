@@ -6,6 +6,9 @@
     python -m launchers.spot_tests weights --models all --blocks 4 --full-gpus 4      # with the published weights
     python -m launchers.spot_tests measure --model vicuna-7b                          # a few samples of everything, in
                                                                                       # data/spot_tests
+    python -m launchers.spot_tests largest --model vicuna-7b --mode tp --gpus 2       # do the largest settings fit
+    python -m launchers.spot_tests repeat --model vicuna-7b --mode tp --gpus 2 ...    # finished settings once more, and
+                                                                                      # is their energy the same
     python -m launchers.spot_tests clocks --rounds 5 --seconds 20                     # cost of tracking the GPU clocks
     python -m launchers.spot_tests content --rounds 3 --seconds 6                     # AllReduce on zeros and on numbers
 
@@ -17,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from engine.models import MODELS
+from experiments.settings import BATCHES, GPUS, MODES, NEW_TOKENS, PROMPTS
 
 from .runs import Log, stop_on_terminate
 
@@ -59,6 +63,28 @@ def measure_a_little(log, args):
     return failed
 
 
+def largest(log, args):
+    """The settings that need the most memory, briefly. The timing runs use the prefill and the KV cache of whole runs."""
+    where = ["--model", args.model, "--mode", args.mode, "--gpus", args.gpus, "--batches", max(BATCHES), "--data-dir", SPOT_DATA]
+    steps = [("inside", "experiments.run_inside", ["--prompts", max(PROMPTS), "--prefills", 2, "--decode-steps", 64, "--full-runs", 1]),
+             ("modules", "experiments.run_modules", ["--lengths", max(PROMPTS), "--contexts", max(PROMPTS) + max(NEW_TOKENS), "--samples", 1,
+                                                     "--warm-up", "none", "--longest-warm-up", 60, "--idle-seconds", 3, "--clock-interval", 0.5])]
+    return [name for name, module, rest in steps if log.run(f"largest {name} {args.mode}{args.gpus}", module, *where, *rest)]
+
+
+def repeat(log, args):
+    """Measure finished settings again and compare. The settings of the measurement have to be those of the old data."""
+    where = ["--model", args.model, "--mode", args.mode, "--gpus", args.gpus, "--samples", args.samples, "--warm-up", "setting", "--stretch",
+             args.stretch, "--longest-warm-up", args.longest_warm_up, "--idle-seconds", args.idle_seconds, "--clock-interval",
+             args.clock_interval, "--data-dir", args.new]
+    steps = [("repeat modules", "experiments.run_modules", [*where, "--batches", *args.module_batches, "--modules", *args.modules,
+                                                            "--lengths", *args.lengths, "--contexts", *args.contexts]),
+             ("repeat runs", "experiments.run_model", [*where, "--batches", *args.run_batches, "--prompts", *args.prompts, "--new-tokens",
+                                                       *args.new_tokens, "--shortest-full-sample", args.shortest_full_sample]),
+             ("compare samples", "experiments.compare_samples", ["--old", args.old, "--new", args.new, "--limit", args.limit])]
+    return [name for name, module, rest in steps if log.run(name, module, *rest)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     kinds = parser.add_subparsers(dest="kind", required=True)
@@ -75,6 +101,21 @@ def main():
     measure.add_argument("--gpus", type=int, nargs="+", choices=[2, 4], default=[2, 4])
     measure.add_argument("--programs", nargs="+", choices=["modules", "runs", "communication", "inside"],
                          default=["modules", "runs", "communication", "inside"])
+    big = kinds.add_parser("largest", help="the settings that need the most memory")
+    again = kinds.add_parser("repeat", help="measure finished settings again and compare their energy")
+    for p in (big, again):
+        p.add_argument("--model", choices=MODELS, required=True)
+        p.add_argument("--mode", choices=MODES, required=True)
+        p.add_argument("--gpus", type=int, choices=GPUS, required=True)
+    again.add_argument("--old", default="data/collection")
+    again.add_argument("--new", required=True, help="folder for the new samples")
+    again.add_argument("--limit", type=float, required=True, help="largest difference of the energy, in percent")
+    for name in ("--module-batches", "--lengths", "--contexts", "--run-batches", "--prompts", "--new-tokens"):
+        again.add_argument(name, type=int, nargs="+", required=True)
+    again.add_argument("--modules", nargs="+", required=True)
+    again.add_argument("--samples", type=int, required=True, help="per setting")
+    for name in ("--shortest-full-sample", "--stretch", "--longest-warm-up", "--idle-seconds", "--clock-interval"):
+        again.add_argument(name, type=float, required=True, help="as in the old data")
     clocks = kinds.add_parser("clocks", help="experiments/clock_test.py")
     clocks.add_argument("--gpus", type=int, default=2)
     clocks.add_argument("--rounds", type=int, required=True)
@@ -96,6 +137,8 @@ def main():
         failed += [f"content test {g}" for g in args.gpus
                    if log.run(f"content test {g}", "experiments.content_test", "--gpus", g, "--sizes", 65536, 33554432, "--rounds",
                               args.rounds, "--seconds", args.seconds, "--data-dir", SPOT_DATA)]
+    elif args.kind in ("largest", "repeat"):
+        failed += (largest if args.kind == "largest" else repeat)(log, args)
     elif args.kind == "measure":
         failed += measure_a_little(log, args)
     else:
