@@ -1,0 +1,32 @@
+command   python -m pytest -v --color=no tests/test_dataset.py
+started   2026-12-27T20:34:36+00:00
+commit    5bf24f88f11b104d4d405e232b362a694c9c3fec
+changes   ['M launchers/spot_tests.py', ' M tests/workers.py', '?? experiments/allreduce_test.py', '?? experiments/compare_allreduce.py', '?? tests/test_allreduce.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 48, 28.19 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 22.28 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 17.33 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 1 %, 42, 18.77 W, 0 MHz, 405 MHz
+
+20:34:42  ============================= test session starts ==============================
+20:34:42  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+20:34:42  cachedir: .pytest_cache
+20:34:42  rootdir: /home/adutt/piep_kernel_execution_graph
+20:34:42  collecting ... collected 5 items
+20:34:42  
+20:34:42  tests/test_dataset.py::test_files_are_joined_and_energy_is_right PASSED  [ 20%]
+20:34:42  tests/test_dataset.py::test_clocks_come_from_the_finer_file PASSED       [ 40%]
+20:34:42  tests/test_dataset.py::test_bad_samples_are_listed_not_used PASSED       [ 60%]
+20:34:42  tests/test_dataset.py::test_outliers PASSED                              [ 80%]
+20:34:42  tests/test_dataset.py::test_archive_is_refused PASSED                    [100%]
+20:34:42  
+20:34:42  ============================== 5 passed in 0.04s ===============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 47, 28.14 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 43, 22.48 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 17.32 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 19.05 W, 0 MHz, 405 MHz
+ended     2026-12-27T20:34:43+00:00, 7 s, exit code 0: finished

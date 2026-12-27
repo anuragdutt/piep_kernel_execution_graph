@@ -1,0 +1,31 @@
+command   python -m pytest -v --color=no tests/test_allreduce.py
+started   2026-12-27T20:39:20+00:00
+commit    299b1a8a62ab41ec710b846f0e937a3ef01d1aa5
+changes   ['M experiments/compare_allreduce.py', ' M tests/test_allreduce.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 27.53 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 40, 22.12 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 17.00 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 38, 19.38 W, 0 MHz, 405 MHz
+
+20:39:25  ============================= test session starts ==============================
+20:39:25  platform linux -- Python 3.11.18, pytest-8.4.1, pluggy-1.7.0 -- /home/adutt/anaconda3/envs/piep-rebuild/bin/python
+20:39:25  cachedir: .pytest_cache
+20:39:25  rootdir: /home/adutt/piep_kernel_execution_graph
+20:39:25  collecting ... collected 4 items
+20:39:25  
+20:39:29  tests/test_allreduce.py::test_only_the_allreduces_disappear[2] PASSED    [ 25%]
+20:39:32  tests/test_allreduce.py::test_only_the_allreduces_disappear[4] PASSED    [ 50%]
+20:39:32  tests/test_allreduce.py::test_time_without_a_kernel PASSED               [ 75%]
+20:39:32  tests/test_allreduce.py::test_comparison_with_known_numbers PASSED       [100%]
+20:39:32  
+20:39:32  ============================== 4 passed in 7.46s ===============================
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 46, 81.85 W, 1800 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 77.60 W, 1800 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 42, 72.69 W, 1800 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 39, 81.89 W, 1800 MHz, 7600 MHz
+ended     2026-12-27T20:39:34+00:00, 14 s, exit code 0: finished

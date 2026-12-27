@@ -1,0 +1,36 @@
+command   python -m experiments.compare_allreduce --data-dir data/spot_tests --datasets datasets --outliers 3.0 --out /dev/shm/spot_allreduce
+started   2026-12-27T20:37:32+00:00
+commit    299b1a8a62ab41ec710b846f0e937a3ef01d1aa5
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 68, 100.72 W, 0 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 64, 80.49 W, 0 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 66, 100.20 W, 315 MHz, 5000 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 63, 88.47 W, 345 MHz, 5000 MHz
+
+20:37:35  0 outliers left out
+20:37:35  
+20:37:35  samples and power
+20:37:35   gpus  batch  samples_with  samples_without  with_w  without_w
+20:37:35      4     64             2                2  1448.6     1567.5
+20:37:35  
+20:37:35  joules per step
+20:37:35   gpus  batch  with_j  without_j  allreduce_in_step_j  modules_alone_j  allreduce_in_sum_j
+20:37:35      4     64  56.818     40.353               16.465           42.417              11.054
+20:37:35  
+20:37:35  milliseconds per step
+20:37:35   gpus  batch  with_ms  without_ms  allreduce_in_step_ms  modules_alone_ms  allreduce_in_sum_ms  compute_with_ms  communication_with_ms  idle_with_ms  compute_without_ms  communication_without_ms  idle_without_ms
+20:37:35      4     64   39.221      25.744                13.477            26.973               14.455           24.676                 13.357         1.011              25.032                       0.0            0.916
+20:37:35  
+20:37:35  percent
+20:37:35   gpus  batch  modules_error_pct  sum_error_pct
+20:37:35      4     64                5.1           -5.9
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 66, 31.43 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 62, 24.91 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 64, 32.75 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 61, 28.79 W, 0 MHz, 405 MHz
+ended     2026-12-27T20:37:35+00:00, 3 s, exit code 0: finished

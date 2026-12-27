@@ -1,0 +1,26 @@
+command   python -m experiments.build_dataset --data-dir data/collection --outliers 3 --out datasets
+started   2026-12-27T20:34:36+00:00
+commit    5bf24f88f11b104d4d405e232b362a694c9c3fec
+changes   ['M launchers/spot_tests.py', ' M tests/workers.py', '?? experiments/allreduce_test.py', '?? experiments/compare_allreduce.py', '?? tests/test_allreduce.py']
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 48, 28.19 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 22.28 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 45, 17.33 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 1 %, 42, 18.77 W, 0 MHz, 405 MHz
+
+20:35:38  datasets/static_features.csv: 6789 rows
+20:35:38  datasets/runtime_features.csv: 6789 rows
+20:35:38  datasets/energy.csv: 6789 rows
+20:35:38  datasets/rejected.csv: 193 rows
+20:35:38  datasets/runs.csv: 15 rows
+20:35:39  datasets/transfers.csv: 59000 rows
+20:35:40  datasets/inside.csv: 348160 rows
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 42, 27.34 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 38, 21.98 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 39, 16.22 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 19.10 W, 0 MHz, 405 MHz
+ended     2026-12-27T20:35:41+00:00, 65 s, exit code 0: finished

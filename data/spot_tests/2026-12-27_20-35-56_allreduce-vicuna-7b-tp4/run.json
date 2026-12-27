@@ -1,0 +1,69 @@
+{
+ "label": "2026-12-27_20-35-56_allreduce-vicuna-7b-tp4",
+ "command": [
+  "/home/adutt/piep_kernel_execution_graph/experiments/allreduce_test.py",
+  "--model",
+  "vicuna-7b",
+  "--gpus",
+  "4",
+  "--batches",
+  "64",
+  "--context",
+  "1024",
+  "--samples",
+  "2",
+  "--warm-up",
+  "setting",
+  "--stretch",
+  "5.0",
+  "--longest-warm-up",
+  "10.0",
+  "--idle-seconds",
+  "3.0",
+  "--clock-interval",
+  "0.5",
+  "--data-dir",
+  "data/spot_tests"
+ ],
+ "settings": {
+  "model": "vicuna-7b",
+  "gpus": 4,
+  "batches": [
+   64
+  ],
+  "context": 1024,
+  "samples": 2,
+  "sample_seconds": [
+   5,
+   6
+  ],
+  "warm_up": "setting",
+  "change": 0.01,
+  "stretch": 5.0,
+  "longest_warm_up": 10.0,
+  "idle_seconds": 3.0,
+  "clock_interval": 0.5,
+  "data_dir": "data/spot_tests"
+ },
+ "commit": "299b1a8a62ab41ec710b846f0e937a3ef01d1aa5",
+ "uncommitted_changes": [],
+ "host": "guppy.fsl.cs.sunysb.edu",
+ "kernel": "6.8.0-163-generic",
+ "python": "3.11.18",
+ "torch": "2.7.1+cu126",
+ "cuda": "12.6",
+ "nccl": [
+  2,
+  26,
+  2
+ ],
+ "transformers": "4.55.4",
+ "driver": "550.163.01",
+ "meters": {
+  "usb-FTDI_FT232R_USB_UART_A600438w-if00-port0": "ttyUSB1",
+  "usb-FTDI_FT232R_USB_UART_A600438N-if00-port0": "ttyUSB0"
+ },
+ "nccl_environment": {},
+ "cuda_memory_setting": "expandable_segments:True",
+ "started": "2026-12-27T20:35:58+00:00"
+}
