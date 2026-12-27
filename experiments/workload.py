@@ -82,13 +82,13 @@ def fits_on_paper(engine, batch, longest_pass, max_len, gpu_bytes):
 
 
 class Keep:
-    """Stands in for a module during one pass and keeps its input."""
+    """Stands in for a module during one pass and keeps its input, on the GPU or, during the pass, on the CPU."""
 
-    def __init__(self, module):
-        self.module, self.input = module, None
+    def __init__(self, module, on_cpu=False):
+        self.module, self.on_cpu, self.input = module, on_cpu, None
 
     def __call__(self, x, *rest):
-        self.input = x
+        self.input = x.cpu() if self.on_cpu else x
         return self.module(x, *rest)
 
 
@@ -96,8 +96,9 @@ class Keep:
 def module_calls(engine, module, tokens, pos):
     """[function without arguments], each one call of `module` with its own weights and the input it gets in the pass
     over `tokens` at position `pos`. The pass is run once to collect the inputs. If they do not all fit into memory,
-    only some blocks are used, evenly spaced; the list has the same length on every GPU. Empty if this GPU does not run
-    the module. The KV cache must already hold the tokens before `pos`; a call writes the same values again."""
+    only some blocks are used, evenly spaced; the list has the same length on every GPU. If not even one block's inputs
+    fit next to the pass, they wait on the CPU until it is over. Empty if this GPU does not run the module. The KV cache
+    must already hold the tokens before `pos`; a call writes the same values again."""
     if module == "embedding":
         engine.forward(tokens, pos)
         return [lambda: engine.embedding(tokens)] if engine.embedding else []
@@ -113,18 +114,20 @@ def module_calls(engine, module, tokens, pos):
     torch.cuda.empty_cache()
     room = free_bytes() - pass_bytes(engine, *tokens.shape) - MARGIN
     size = tokens.numel() * engine.config.hidden * 2 * len(names)
-    count = smallest_on_all(engine, max(1, min(len(engine.blocks), room // size)))
+    fit = smallest_on_all(engine, min(len(engine.blocks), room // size))
+    count = max(1, fit)
     chosen = [i * len(engine.blocks) // count for i in range(count)]
     kept = []
     for i in chosen:
         for name in names:
-            keep = Keep(getattr(engine.blocks[i], name))
+            keep = Keep(getattr(engine.blocks[i], name), on_cpu=fit < 1)
             setattr(engine.blocks[i], name, keep)
             kept.append((engine.blocks[i], name, keep, engine.caches[i]))
     engine.forward(tokens, pos)
     calls = []
     for block, name, keep, cache in kept:
         setattr(block, name, keep.module)
+        keep.input = keep.input.cuda()  # no copy if it is there already
         rest = (pos, cache) if name == "attention" else ()
         calls.append(lambda f=keep.module, x=keep.input, rest=rest: f(x, *rest))
     return calls

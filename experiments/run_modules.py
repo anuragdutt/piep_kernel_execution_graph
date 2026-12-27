@@ -95,6 +95,7 @@ def run(rank, gpus, args, folder, missing):
             if rank == 0:
                 print(f"{args.model} {args.mode}{gpus} batch {batch} {phase} {module} length {length} context {context}: "
                       f"{samples} samples of {rounds * count} calls", flush=True)
+            calls = None  # frees the inputs, before those of the next module are collected
 
 
 def main():

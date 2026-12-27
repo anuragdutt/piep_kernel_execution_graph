@@ -64,6 +64,23 @@ def test_module_calls_use_the_inputs_of_a_real_pass(tiny_model):
     assert all(torch.equal(c.k, k) and torch.equal(c.v, v) for c, (k, v) in zip(engine.caches, before))
 
 
+def test_module_calls_when_memory_is_tight(tiny_model, monkeypatch):
+    """The inputs of one block that wait on the CPU during the pass are the same, and back on the GPU for the calls."""
+    kind, folder, _ = tiny_model
+    engine = engine_for(folder)
+    tokens = torch.randint(0, 500, (8, 128), device="cuda")
+    with torch.inference_mode():
+        for module, inputs in (("norm", 2), ("attention", 1), (MODULES[kind], 1)):
+            monkeypatch.undo()
+            expected = [call() for call in workload.module_calls(engine, module, tokens, 0)[:inputs]]
+            monkeypatch.setattr(workload, "free_bytes", lambda: 0)
+            on_cpu, keep = [], workload.Keep
+            monkeypatch.setattr(workload, "Keep", lambda m, on_cpu=False, seen=on_cpu: seen.append(on_cpu) or keep(m, on_cpu))
+            calls = workload.module_calls(engine, module, tokens, 0)
+            assert on_cpu == [True] * inputs and len(calls) == inputs
+            assert all(torch.equal(call(), y) for call, y in zip(calls, expected))
+
+
 @pytest.mark.parametrize("name", ["vicuna-7b", "qwen-8b"])
 def test_memory_estimate(name):
     engine = Engine(name, "tp", 0, 1, max_len=1032, blocks=2)
