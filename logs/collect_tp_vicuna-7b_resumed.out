@@ -1,0 +1,10 @@
+                                   settings  samples   hours
+tp communication                         58     1740     4.0
+tp vicuna-7b modules                    216     3800    10.3
+tp vicuna-7b prefill runs                16      480     1.1
+tp vicuna-7b full runs                   32      960       ?
+total without full runs: 0.6 days
+writing data/collection/2026-12-27_16-30-29_communication-tp2
+allreduce on 2 GPUs, decode, 163840 bytes: 1000 timed, 1 samples of 126525 to 126525
+finished data/collection/2026-12-27_16-30-29_communication-tp2
+nothing to do: every size has its samples
