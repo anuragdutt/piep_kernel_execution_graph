@@ -85,3 +85,4 @@ accepts runs of committed code.
 The engine runs only the operations written in `engine/layers.py`, in FP16, with greedy decoding and one batch at a time.
 The KV cache is allocated once and written in place. Transformers is used to check its outputs, not to run it. NCCL runs
 with its defaults, except that AllReduce is fixed to a ring (`NCCL_ALGO=Ring`), because Eq. 2 holds only for a ring.
+PyTorch reserves GPU memory with `expandable_segments`, so that settings that nearly fill a GPU still run.

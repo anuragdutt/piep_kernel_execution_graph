@@ -31,6 +31,9 @@ No dataset is recorded in this phase. A spot test takes seconds to about a minut
 4. **While it runs:** it waits if someone else uses a GPU, repeats rejected samples, and continues where it left off after an interruption. Data and logs are pushed after each model.
 5. **No code changes:** the measuring code stays fixed during phase 2. If a bug forces a change, I tell you which data has to be measured again.
 
+**Changes during phase 2**
+- **27 December, memory setting (agreed):** PyTorch's `expandable_segments` is on from here on. Before, the largest settings of Vicuna-7B ended with "out of memory", because the free memory was in pieces that were too small. It changes how GPU memory is reserved, not what the GPUs compute. Finished settings were measured again to check that (`data/memory_check`); the limit was a difference of 0.5% in energy.
+
 **Phase 2 is finished when:** every setting has its samples or a listed reason why not. Training the predictors on the real data comes after that.
 
 ## Time (from the spot tests of 26 December; larger models estimated)
@@ -59,7 +62,7 @@ With the suggestions below, everything takes about 34 days of measuring:
 9. **TP, PP and DP:** separate predictors, with 1,000 samples each per module, phase and family.
 10. **These two plans:** in `docs/` of the repository.
 11. **GPU clocks:** read every 0.5 s.
-12. **Idle power:** 30 s before each program.
+12. **Idle power:** 30 s before each program. **Decided 27 December:** idle means the empty server with its GPUs asleep.
 13. **Longest warm-up:** gives up after 10 minutes and notes it in the data.
 14. **Waiting times inside real runs:** per setting 20 prefills, 320 decode steps, and 3 full runs for DP.
 15. **Replacing rejected samples:** everything is gone over twice.
