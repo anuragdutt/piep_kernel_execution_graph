@@ -272,6 +272,25 @@ def read_wall(folder):
     return out
 
 
+def read_own_power(folder):
+    """{unix time: watts that the GPUs and the CPU drew since the reading before}, from their energy counters in the same
+    file. Empty if only the meters were logged."""
+    file = next(iter([*Path(folder).glob("wall.csv"), *Path(folder).glob("*_wall.csv")]))
+    out, before = {}, None
+    with open(file) as f:
+        rows = csv.DictReader(f)
+        counters = [name for name in rows.fieldnames or [] if name.endswith("_energy_j")]
+        for r in rows if counters else []:
+            try:
+                time_s, joules = float(r["unix_time_s"]), sum(float(r[name]) for name in counters)
+            except (TypeError, ValueError):
+                continue
+            if before and time_s > before[0]:
+                out[time_s] = (joules - before[1]) / (time_s - before[0])
+            before = time_s, joules
+    return out
+
+
 def mean_power(wall, start, end):
     """Mean of the readings that describe only this time: each one covers the second before it arrives."""
     watts = [p for t, p in wall if start + 1 <= t <= end]
@@ -289,7 +308,7 @@ def read_windows(folder):
     the length. Kind "model" (whole runs, prefill and decode): integrated over the readings."""
     if not (Path(folder) / "windows.jsonl").exists():
         return []  # a program that measures no energy, or one that was stopped before its first window
-    wall, windows = read_wall(folder), []
+    wall, own, windows = read_wall(folder), read_own_power(folder), []
     for line in open(Path(folder) / "windows.jsonl"):
         w = json.loads(line)
         if w["kind"] in ("warm_up", "skipped"):
@@ -303,8 +322,10 @@ def read_windows(folder):
         elif watts:
             w["wall_power_w"] = sum(watts) / len(watts)
             w["wall_energy_j"] = w["wall_power_w"] * w["seconds"]
-        inside = (sum(w["gpu_energy_j"]) + w["cpu_energy_j"]) / w["seconds"]  # mean power of the GPUs and the CPU
-        w["wall_readings_too_low"] = sum(p <= inside for p in watts)
+        # Each reading is compared with the GPUs and the CPU in the same second. Their mean over the window would be wrong
+        # for whole runs: with 4 GPUs a prefill draws less at the wall than the GPUs and the CPU do on average.
+        inside = (sum(w["gpu_energy_j"]) + w["cpu_energy_j"]) / w["seconds"]  # only for runs that logged just the meters
+        w["wall_readings_too_low"] = sum(p <= own.get(t, inside) for t, p in wall if w["start"] + 1 <= t <= w["end"])
         windows.append(w)
     return windows
 

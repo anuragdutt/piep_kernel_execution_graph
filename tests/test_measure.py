@@ -52,6 +52,24 @@ def test_bad_windows_are_rejected(tmp_path, change, reason):
     assert reason in meter_problem(folder_with(tmp_path, **change))
 
 
+@pytest.mark.parametrize("meters, too_low", [(2, 0), (1, 40)])
+def test_low_readings_are_judged_second_by_second(tmp_path, meters, too_low):
+    """A whole run on 4 GPUs: 10 s of prefill (GPUs and CPU 800 W, wall 1100 W), 30 s of decode (1280 W, 1690 W). The
+    prefill's readings are below the 1160 W of the GPUs and the CPU on average, but there is nothing wrong with them.
+    With one of the two meters missing, every reading is wrong."""
+    rows, gpu, cpu = "unix_time_s,wall_power_w,gpu0_energy_j,cpu_energy_j\n", 0, 0
+    for t in range(100, 150):
+        decode = t > 115
+        gpu, cpu = gpu + (1150 if decode else 680), cpu + (130 if decode else 120)
+        rows += f"{t},{(1690 if decode else 1100) * meters / 2},{gpu},{cpu}\n"
+    (tmp_path / "wall.csv").write_text(rows)
+    (tmp_path / "windows.jsonl").write_text(json.dumps(dict(
+        kind="model", start=105.0, end=145.0, seconds=40.0, gpu_energy_j=[10 * 680 + 30 * 1150], cpu_energy_j=10 * 120 + 30 * 130,
+        other_gpu_processes=[])) + "\n")
+    w = read_windows(tmp_path)[0]
+    assert w["wall_readings_too_low"] == too_low and bool(meter_problem(w)) == bool(too_low)
+
+
 def test_warm_up_rule():
     assert not has_settled([900], 0.01) and not has_settled([900, 950], 0.01) and not has_settled([900, None], 0.01)
     assert has_settled([900, 950, 955], 0.01)
