@@ -16,10 +16,13 @@ inside.csv has one row per communication, times in microseconds on the server's 
 TP and PP: kernel start and end times from the GPU profiler (CUPTI, as in nsys). It sometimes loses a kernel; such a
 round is thrown away and repeated. Decode steps are spread evenly over the context lengths of a full run.
 DP: --full-runs complete runs, because the GPUs drift apart over the whole run before the one AllGather.
+Settings whose rounds are all in --data-dir already are skipped.
 """
 import argparse
 import csv
+import json
 import time
+from pathlib import Path
 
 import torch
 import torch.distributed as dist
@@ -126,7 +129,23 @@ def rounds_of(engine, function, passes, number, tries):
     raise RuntimeError(f"the profiler lost kernels in too many rounds: {done} of {number} complete after {tries}")
 
 
-def run(rank, gpus, args, folder):
+def finished(args):
+    """{(batch, prompt)} that earlier runs of committed code have measured completely."""
+    rounds = {}
+    for info in Path(args.data_dir).glob("*/run.json"):
+        file = info.parent / "inside.csv"
+        if not file.exists() or json.loads(info.read_text())["uncommitted_changes"]:
+            continue
+        with open(file) as f:
+            for r in csv.DictReader(f):
+                if (r["model"], r["mode"], r["gpus"]) == (args.model, args.mode, str(args.gpus)):
+                    rounds.setdefault((int(r["batch"]), int(r["prompt"])), set()).add((r["phase"], r["context"], r["round"]))
+    need = ({"end": args.full_runs * len(args.new_tokens)} if args.mode == "dp" else
+            {"prefill": args.prefills, "decode": max(1, args.decode_steps // STEPS)})
+    return {setting for setting, found in rounds.items() if all(sum(r[0] == p for r in found) >= n for p, n in need.items())}
+
+
+def run(rank, gpus, args, folder, missing):
     windows = Windows(folder, rank, gpus)
     engine = Engine(args.model, args.mode, rank, gpus, max_len=max(args.prompts) + max(args.new_tokens))
     writer = None
@@ -143,6 +162,8 @@ def run(rank, gpus, args, folder):
 
     for batch in args.batches:
         for length in args.prompts:
+            if (batch, length) not in missing:
+                continue
             max_len = length + max(args.new_tokens)
             if not prepare(engine, share(engine, batch), length, max_len):
                 windows.note("skipped", model=args.model, mode=args.mode, gpus=gpus, batch=batch, prompt=length,
@@ -193,10 +214,15 @@ def main():
     parser.add_argument("--full-runs", type=int, required=True, help="DP: complete runs per setting")
     parser.add_argument("--data-dir", required=True)
     args = parser.parse_args()
+    done = finished(args)
+    missing = [(b, p) for b in args.batches for p in args.prompts if (b, p) not in done]
+    if not missing:
+        print("nothing to do: every setting has its rounds")
+        return
     require_free_gpus()
     with Run(f"inside_{args.model}_{args.mode}{args.gpus}", vars(args), args.data_dir) as r:
         print("writing", r.folder, flush=True)
-        launch(run, args.gpus, args, r.folder)
+        launch(run, args.gpus, args, r.folder, missing)
     print("finished", r.folder)
 
 

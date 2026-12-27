@@ -1,5 +1,9 @@
 """Waiting and transition times from made-up kernel times (ns), and that a lost kernel is noticed."""
-from experiments.run_inside import neighbours, pp_rows, tp_rows
+import argparse
+import csv
+import json
+
+from experiments.run_inside import COLUMNS, finished, neighbours, pp_rows, tp_rows
 
 F, C = False, True
 
@@ -26,3 +30,22 @@ def test_pipeline_transitions():
 
 def test_neighbours_at_the_ends():
     assert neighbours([(C, 5, 6)]) == [(None, 5, 6, None)]
+
+
+def test_finished_settings_are_found(tmp_path):
+    def folder(name, rows, changes=()):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "run.json").write_text(json.dumps(dict(uncommitted_changes=list(changes))))
+        with open(tmp_path / name / "inside.csv", "w", newline="") as f:
+            writer = csv.DictWriter(f, COLUMNS)
+            writer.writeheader()
+            for phase, batch, context, number in rows:
+                writer.writerow(dict(model="vicuna-7b", mode="tp", gpus=2, phase=phase, batch=batch, prompt=512, context=context, round=number))
+    whole = lambda batch: [("prefill", batch, 512, i) for i in range(20)] + [("decode", batch, 512 + i, i) for i in range(10)]  # noqa: E731
+    folder("a", whole(8) + whole(16)[:-1])  # batch 16 was stopped before its last decode round
+    folder("b", whole(32), changes=[" M engine/layers.py"])
+    args = argparse.Namespace(data_dir=tmp_path, model="vicuna-7b", mode="tp", gpus=2, prefills=20, decode_steps=320, full_runs=3,
+                              new_tokens=[512, 1024])
+    assert finished(args) == {(8, 512)}
+    args.gpus = 4
+    assert finished(args) == set()
