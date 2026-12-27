@@ -8,3 +8,66 @@ writing data/collection/2026-12-27_16-30-29_communication-tp2
 allreduce on 2 GPUs, decode, 163840 bytes: 1000 timed, 1 samples of 126525 to 126525
 finished data/collection/2026-12-27_16-30-29_communication-tp2
 nothing to do: every size has its samples
+pushed: Data: communication tp, pass 1 of 2
+writing data/collection/2026-12-27_16-33-29_modules-vicuna-7b-tp2
+vicuna-7b tp2 batch 32 prefill norm length 1024 context 1024: 12 samples of 704 calls
+vicuna-7b tp2 batch 32 prefill attention length 1024 context 1024: 12 samples of 224 calls
+vicuna-7b tp2 batch 32 prefill mlp length 1024 context 1024: 12 samples of 128 calls
+vicuna-7b tp2 batch 32 prefill head length 1024 context 1024: 12 samples of 12250 calls
+vicuna-7b tp2 batch 32 decode embedding length 1 context 512: 46 samples of 658986 calls
+vicuna-7b tp2 batch 32 decode norm length 1 context 512: 46 samples of 112832 calls
+vicuna-7b tp2 batch 32 decode attention length 1 context 512: 17 samples of 15488 calls
+vicuna-7b tp2 batch 32 decode attention length 1 context 1024: 17 samples of 9568 calls
+vicuna-7b tp2 batch 32 decode attention length 1 context 2048: 17 samples of 5472 calls
+vicuna-7b tp2 batch 32 decode mlp length 1 context 512: 46 samples of 20896 calls
+vicuna-7b tp2 batch 32 decode head length 1 context 512: 46 samples of 12248 calls
+vicuna-7b tp2 batch 64 prefill embedding length 128 context 128: 12 samples of 16462 calls
+vicuna-7b tp2 batch 64 prefill norm length 128 context 128: 12 samples of 2880 calls
+vicuna-7b tp2 batch 64 prefill attention length 128 context 128: 12 samples of 896 calls
+vicuna-7b tp2 batch 64 prefill mlp length 128 context 128: 12 samples of 544 calls
+vicuna-7b tp2 batch 64 prefill head length 128 context 128: 12 samples of 12088 calls
+vicuna-7b tp2 batch 64 prefill embedding length 256 context 256: 12 samples of 8295 calls
+vicuna-7b tp2 batch 64 prefill norm length 256 context 256: 12 samples of 1440 calls
+vicuna-7b tp2 batch 64 prefill attention length 256 context 256: 12 samples of 450 calls
+vicuna-7b tp2 batch 64 prefill mlp length 256 context 256: 12 samples of 270 calls
+vicuna-7b tp2 batch 64 prefill head length 256 context 256: 12 samples of 12088 calls
+vicuna-7b tp2 batch 64 prefill embedding length 512 context 512: 12 samples of 4172 calls
+vicuna-7b tp2 batch 64 prefill norm length 512 context 512: 12 samples of 730 calls
+vicuna-7b tp2 batch 64 prefill attention length 512 context 512: 12 samples of 230 calls
+vicuna-7b tp2 batch 64 prefill mlp length 512 context 512: 12 samples of 140 calls
+vicuna-7b tp2 batch 64 prefill head length 512 context 512: 12 samples of 12088 calls
+vicuna-7b tp2 batch 64 prefill embedding length 1024 context 1024: 12 samples of 2094 calls
+vicuna-7b tp2 batch 64 prefill norm length 1024 context 1024: 12 samples of 366 calls
+vicuna-7b tp2 batch 64 prefill attention length 1024 context 1024: 12 samples of 116 calls
+vicuna-7b tp2 batch 64 prefill mlp length 1024 context 1024: 12 samples of 72 calls
+vicuna-7b tp2 batch 64 prefill head length 1024 context 1024: 12 samples of 12092 calls
+vicuna-7b tp2 batch 64 decode embedding length 1 context 512: 46 samples of 668390 calls
+vicuna-7b tp2 batch 64 decode norm length 1 context 512: 46 samples of 112256 calls
+vicuna-7b tp2 batch 64 decode attention length 1 context 512: 17 samples of 9920 calls
+vicuna-7b tp2 batch 64 decode attention length 1 context 1024: 17 samples of 5696 calls
+vicuna-7b tp2 batch 64 decode attention length 1 context 2048: 17 samples of 3104 calls
+vicuna-7b tp2 batch 64 decode mlp length 1 context 512: 46 samples of 21984 calls
+vicuna-7b tp2 batch 64 decode head length 1 context 512: 46 samples of 12088 calls
+finished data/collection/2026-12-27_16-33-29_modules-vicuna-7b-tp2
+writing data/collection/2026-12-27_18-44-21_model-vicuna-7b-tp2
+vicuna-7b tp2 batch 64 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 64 prompt 1024 prefill, 1 new tokens: 30 samples of 1 runs
+finished data/collection/2026-12-27_18-44-21_model-vicuna-7b-tp2
+writing data/collection/2026-12-27_19-35-50_inside-vicuna-7b-tp2
+vicuna-7b tp2 batch 64 prompt 1024: done
+finished data/collection/2026-12-27_19-35-50_inside-vicuna-7b-tp2
+writing data/collection/2026-12-27_19-41-30_modules-vicuna-7b-tp4
+vicuna-7b tp4 batch 64 prefill attention length 1024 context 1024: 12 samples of 224 calls
+vicuna-7b tp4 batch 64 prefill mlp length 1024 context 1024: 12 samples of 128 calls
+vicuna-7b tp4 batch 64 prefill head length 1024 context 1024: 12 samples of 12090 calls
+vicuna-7b tp4 batch 64 decode embedding length 1 context 512: 46 samples of 661683 calls
+vicuna-7b tp4 batch 64 decode norm length 1 context 512: 46 samples of 112512 calls
+vicuna-7b tp4 batch 64 decode attention length 1 context 512: 17 samples of 17984 calls
+vicuna-7b tp4 batch 64 decode attention length 1 context 1024: 17 samples of 10464 calls
+vicuna-7b tp4 batch 64 decode attention length 1 context 2048: 17 samples of 5760 calls
+vicuna-7b tp4 batch 64 decode mlp length 1 context 512: 46 samples of 40800 calls
+vicuna-7b tp4 batch 64 decode head length 1 context 512: 46 samples of 12075 calls
+WARNING: wall power is unusable in 1 windows, for example: only 4 meter readings in 6.0 s
+finished data/collection/2026-12-27_19-41-30_modules-vicuna-7b-tp4
+nothing to do: every setting has its samples
+nothing to do: every setting has its rounds

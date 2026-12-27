@@ -1,0 +1,59 @@
+command   python -m experiments.run_modules --model vicuna-7b --mode tp --gpus 2 --contexts 512 1024 2048 --samples embedding/prefill=12 embedding/decode=46 norm/prefill=12 norm/decode=46 attention/prefill=12 attention/decode=17 mlp/prefill=12 mlp/decode=46 head/prefill=12 head/decode=46 --warm-up setting --stretch 30.0 --longest-warm-up 600.0 --idle-seconds 30.0 --clock-interval 0.5 --data-dir data/collection
+started   2026-12-27T16:33:12+00:00
+commit    a3d245cbacab7d6d18eafea35b2621caf04c7ffc
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 44, 28.07 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 42, 22.63 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 15.82 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 18.18 W, 0 MHz, 405 MHz
+
+16:33:31  writing data/collection/2026-12-27_16-33-29_modules-vicuna-7b-tp2
+16:38:45  vicuna-7b tp2 batch 32 prefill norm length 1024 context 1024: 12 samples of 704 calls
+16:41:09  vicuna-7b tp2 batch 32 prefill attention length 1024 context 1024: 12 samples of 224 calls
+16:43:27  vicuna-7b tp2 batch 32 prefill mlp length 1024 context 1024: 12 samples of 128 calls
+16:45:54  vicuna-7b tp2 batch 32 prefill head length 1024 context 1024: 12 samples of 12250 calls
+16:53:13  vicuna-7b tp2 batch 32 decode embedding length 1 context 512: 46 samples of 658986 calls
+16:58:57  vicuna-7b tp2 batch 32 decode norm length 1 context 512: 46 samples of 112832 calls
+17:03:20  vicuna-7b tp2 batch 32 decode attention length 1 context 512: 17 samples of 15488 calls
+17:06:11  vicuna-7b tp2 batch 32 decode attention length 1 context 1024: 17 samples of 9568 calls
+17:09:03  vicuna-7b tp2 batch 32 decode attention length 1 context 2048: 17 samples of 5472 calls
+17:14:48  vicuna-7b tp2 batch 32 decode mlp length 1 context 512: 46 samples of 20896 calls
+17:20:36  vicuna-7b tp2 batch 32 decode head length 1 context 512: 46 samples of 12248 calls
+17:24:15  vicuna-7b tp2 batch 64 prefill embedding length 128 context 128: 12 samples of 16462 calls
+17:26:37  vicuna-7b tp2 batch 64 prefill norm length 128 context 128: 12 samples of 2880 calls
+17:28:57  vicuna-7b tp2 batch 64 prefill attention length 128 context 128: 12 samples of 896 calls
+17:31:17  vicuna-7b tp2 batch 64 prefill mlp length 128 context 128: 12 samples of 544 calls
+17:33:42  vicuna-7b tp2 batch 64 prefill head length 128 context 128: 12 samples of 12088 calls
+17:36:06  vicuna-7b tp2 batch 64 prefill embedding length 256 context 256: 12 samples of 8295 calls
+17:38:28  vicuna-7b tp2 batch 64 prefill norm length 256 context 256: 12 samples of 1440 calls
+17:40:47  vicuna-7b tp2 batch 64 prefill attention length 256 context 256: 12 samples of 450 calls
+17:43:07  vicuna-7b tp2 batch 64 prefill mlp length 256 context 256: 12 samples of 270 calls
+17:45:32  vicuna-7b tp2 batch 64 prefill head length 256 context 256: 12 samples of 12088 calls
+17:47:56  vicuna-7b tp2 batch 64 prefill embedding length 512 context 512: 12 samples of 4172 calls
+17:50:21  vicuna-7b tp2 batch 64 prefill norm length 512 context 512: 12 samples of 730 calls
+17:52:44  vicuna-7b tp2 batch 64 prefill attention length 512 context 512: 12 samples of 230 calls
+17:55:07  vicuna-7b tp2 batch 64 prefill mlp length 512 context 512: 12 samples of 140 calls
+17:57:35  vicuna-7b tp2 batch 64 prefill head length 512 context 512: 12 samples of 12088 calls
+18:00:36  vicuna-7b tp2 batch 64 prefill embedding length 1024 context 1024: 12 samples of 2094 calls
+18:03:06  vicuna-7b tp2 batch 64 prefill norm length 1024 context 1024: 12 samples of 366 calls
+18:05:35  vicuna-7b tp2 batch 64 prefill attention length 1024 context 1024: 12 samples of 116 calls
+18:08:06  vicuna-7b tp2 batch 64 prefill mlp length 1024 context 1024: 12 samples of 72 calls
+18:10:36  vicuna-7b tp2 batch 64 prefill head length 1024 context 1024: 12 samples of 12092 calls
+18:16:52  vicuna-7b tp2 batch 64 decode embedding length 1 context 512: 46 samples of 668390 calls
+18:22:37  vicuna-7b tp2 batch 64 decode norm length 1 context 512: 46 samples of 112256 calls
+18:26:28  vicuna-7b tp2 batch 64 decode attention length 1 context 512: 17 samples of 9920 calls
+18:29:18  vicuna-7b tp2 batch 64 decode attention length 1 context 1024: 17 samples of 5696 calls
+18:32:09  vicuna-7b tp2 batch 64 decode attention length 1 context 2048: 17 samples of 3104 calls
+18:37:56  vicuna-7b tp2 batch 64 decode mlp length 1 context 512: 46 samples of 21984 calls
+18:43:43  vicuna-7b tp2 batch 64 decode head length 1 context 512: 46 samples of 12088 calls
+18:43:47  finished data/collection/2026-12-27_16-33-29_modules-vicuna-7b-tp2
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 73, 109.63 W, 285 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 69, 91.97 W, 345 MHz, 5000 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 16.00 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 29, 18.21 W, 0 MHz, 405 MHz
+ended     2026-12-27T18:43:47+00:00, 7835 s, exit code 0: finished

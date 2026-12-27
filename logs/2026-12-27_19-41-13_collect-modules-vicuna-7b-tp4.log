@@ -1,0 +1,32 @@
+command   python -m experiments.run_modules --model vicuna-7b --mode tp --gpus 4 --contexts 512 1024 2048 --samples embedding/prefill=12 embedding/decode=46 norm/prefill=12 norm/decode=46 attention/prefill=12 attention/decode=17 mlp/prefill=12 mlp/decode=46 head/prefill=12 head/decode=46 --warm-up setting --stretch 30.0 --longest-warm-up 600.0 --idle-seconds 30.0 --clock-interval 0.5 --data-dir data/collection
+started   2026-12-27T19:41:13+00:00
+commit    a3d245cbacab7d6d18eafea35b2621caf04c7ffc
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 72, 111.97 W, 1875 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 66, 93.64 W, 1875 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 17.06 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 18.18 W, 0 MHz, 405 MHz
+
+19:41:33  writing data/collection/2026-12-27_19-41-30_modules-vicuna-7b-tp4
+19:47:15  vicuna-7b tp4 batch 64 prefill attention length 1024 context 1024: 12 samples of 224 calls
+19:50:18  vicuna-7b tp4 batch 64 prefill mlp length 1024 context 1024: 12 samples of 128 calls
+19:53:28  vicuna-7b tp4 batch 64 prefill head length 1024 context 1024: 12 samples of 12090 calls
+20:00:17  vicuna-7b tp4 batch 64 decode embedding length 1 context 512: 46 samples of 661683 calls
+20:06:34  vicuna-7b tp4 batch 64 decode norm length 1 context 512: 46 samples of 112512 calls
+20:10:57  vicuna-7b tp4 batch 64 decode attention length 1 context 512: 17 samples of 17984 calls
+20:13:48  vicuna-7b tp4 batch 64 decode attention length 1 context 1024: 17 samples of 10464 calls
+20:16:40  vicuna-7b tp4 batch 64 decode attention length 1 context 2048: 17 samples of 5760 calls
+20:22:26  vicuna-7b tp4 batch 64 decode mlp length 1 context 512: 46 samples of 40800 calls
+20:28:14  vicuna-7b tp4 batch 64 decode head length 1 context 512: 46 samples of 12075 calls
+20:28:17  WARNING: wall power is unusable in 1 windows, for example: only 4 meter readings in 6.0 s
+20:28:17  finished data/collection/2026-12-27_19-41-30_modules-vicuna-7b-tp4
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 74, 108.97 W, 345 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 68, 83.60 W, 0 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 73, 115.14 W, 420 MHz, 5000 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 69, 97.88 W, 375 MHz, 5000 MHz
+ended     2026-12-27T20:28:17+00:00, 2824 s, exit code 0: finished
