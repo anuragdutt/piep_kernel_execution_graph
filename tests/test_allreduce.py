@@ -1,0 +1,72 @@
+"""The AllReduce test: skipping the AllReduces changes nothing else, and the comparison finds a known cost."""
+import json
+
+import pandas as pd
+import pytest
+import torch
+
+from engine.launch import launch
+from experiments import compare_allreduce
+from experiments.allreduce_test import per_step
+from predict.composition import catalog
+from tests import tiny, workers
+
+
+@pytest.mark.parametrize("gpus", [2, 4])
+def test_only_the_allreduces_disappear(tmp_path, gpus):
+    tiny.save("llama", tmp_path / "model")
+    launch(workers.steps_without_allreduce, gpus, str(tmp_path / "model"), str(tmp_path))
+    for rank in range(gpus):
+        got = torch.load(tmp_path / f"{gpus}.{rank}")
+        communication = [n for n in got["with"] if "nccl" in n.lower()]
+        assert communication and not any("nccl" in n.lower() for n in got["without"])
+        assert [n for n in got["with"] if "nccl" not in n.lower()] == got["without"] and len(got["without"]) > 40
+        assert got["finite"] and got["same_result_afterwards"] and got["other_result_without"]
+        both = got["rows"]
+        assert both[True]["kernels"] == both[False]["kernels"] + 2 * 4  # 4 blocks
+        assert both[False]["communication_us"] == 0 < both[True]["communication_us"]
+
+
+def test_time_without_a_kernel():
+    """Forward kernels 0-10 and 20-30, an AllReduce 25-45 that overlaps the second one: 10 us of 45 us nothing runs."""
+    row = per_step([(False, 0, 10_000), (False, 20_000, 30_000), (True, 25_000, 45_000)], 1)
+    assert row == dict(steps=1, kernels=3, compute_us=20, communication_us=20, idle_us=10, span_us=45)
+    half = per_step([(False, 0, 10_000), (False, 20_000, 30_000), (True, 25_000, 45_000)], 2)
+    assert half["kernels"] == 1.5 and half["idle_us"] == 5
+
+
+def make_steps(folder, allreduce, watts, seconds_per_step, gpus=2, changes=()):
+    """Four samples of 6 s at a constant wall power."""
+    folder.mkdir(parents=True)
+    (folder / "run.json").write_text(json.dumps(dict(uncommitted_changes=list(changes))))
+    (folder / "wall.csv").write_text("unix_time_s,wall_power_w\n" + "".join(f"{t},{watts}\n" for t in range(26)))
+    setting = dict(model="vicuna-7b", gpus=gpus, batch=8, context=1024, allreduce=allreduce)
+    with open(folder / "windows.jsonl", "w") as f:
+        for i in range(4):
+            f.write(json.dumps(dict(kind="step", **setting, calls=round(6 / seconds_per_step), sample=i, start=6 * i, end=6 * i + 6, seconds=6,
+                                    gpu_energy_j=[900, 900], cpu_energy_j=600, other_gpu_processes=[])) + "\n")
+    pd.DataFrame([dict(setting, gpu=g, steps=32, kernels=10, compute_us=8000, communication_us=2000 * allreduce, idle_us=1000, span_us=9000)
+                  for g in range(gpus)]).to_csv(folder / "kernels.csv", index=False)
+
+
+def test_comparison_with_known_numbers(tmp_path):
+    """The real step takes 20 ms at 1,000 W, without AllReduce 15 ms at 800 W. Every module alone takes 0.1 ms and 0.08 J."""
+    make_steps(tmp_path / "data" / "a", True, 1000, 0.020)
+    make_steps(tmp_path / "data" / "b", False, 800, 0.015)
+    make_steps(tmp_path / "data" / "c", False, 5000, 0.015, changes=[" M engine/layers.py"])  # must not count
+    steps, kernels, far = compare_allreduce.measured_steps(tmp_path / "data", 3)
+    assert len(steps) == 2 and not far
+    base = dict(model="vicuna-7b", mode="tp", num_gpus=2, batch_size=8, energy_per_call_j=0.08, execution_time_s=1e-4)
+    data = pd.DataFrame([dict(base, kind="module", module=m, phase="decode", sequence_length=c) for m in ("embedding", "norm", "mlp", "head") for c in (512,)]
+                        + [dict(base, kind="module", module="attention", phase="decode", sequence_length=c, energy_per_call_j=e)
+                           for c, e in ((512, 9.0), (1024, 0.08), (2048, 9.0))]
+                        + [dict(kind="communication", mode="tp", module="allreduce", num_gpus=2, phase="decode", message_bytes=8 * 4096 * 2, wall_power_w=700)])
+    inside = pd.DataFrame([dict(model="vicuna-7b", mode="tp", gpus=2, batch=8, prompt=p, phase="decode", operation="allreduce",
+                                message_bytes=8 * 4096 * 2, observed_us=us) for p, us in ((512, 40), (1024, 60))])
+    row, = compare_allreduce.compare(steps, kernels, data, inside, catalog()).to_dict("records")
+    calls = 4 * 32 + 3  # two norms, attention and MLP in each of the 32 blocks, then embedding, last norm and head
+    expected = dict(with_j=20, without_j=12, allreduce_in_step_j=8, with_ms=20, without_ms=15, allreduce_in_step_ms=5,
+                    modules_alone_j=0.08 * calls, modules_alone_ms=0.1 * calls, allreduce_in_sum_ms=64 * 0.05, allreduce_in_sum_j=64 * 50e-6 * 700,
+                    modules_error_pct=100 * (0.08 * calls / 12 - 1), sum_error_pct=100 * ((0.08 * calls + 2.24) / 20 - 1),
+                    compute_with_ms=8, communication_with_ms=2, communication_without_ms=0, idle_without_ms=1, samples_with=4)
+    assert {k: row[k] for k in expected} == pytest.approx(expected, rel=0.01)

@@ -11,6 +11,7 @@
                                                                                       # is their energy the same
     python -m launchers.spot_tests clocks --rounds 5 --seconds 20                     # cost of tracking the GPU clocks
     python -m launchers.spot_tests content --rounds 3 --seconds 6                     # AllReduce on zeros and on numbers
+    python -m launchers.spot_tests allreduce --model vicuna-7b --context 1024 ...     # what AllReduce costs in a real step
 
 It goes on after a failure and lists all failures at the end.
 """
@@ -85,6 +86,20 @@ def repeat(log, args):
     return [name for name, module, rest in steps if log.run(name, module, *rest)]
 
 
+def allreduce(log, args):
+    """Real decode steps with and without their AllReduces, then the comparison with the modules measured alone."""
+    failed = []
+    for gpus in args.gpus:
+        if log.run(f"allreduce test {gpus}", "experiments.allreduce_test", "--model", args.model, "--gpus", gpus, "--batches", *args.batches,
+                   "--context", args.context, "--samples", args.samples, "--warm-up", "setting", "--stretch", args.stretch, "--longest-warm-up",
+                   args.longest_warm_up, "--idle-seconds", args.idle_seconds, "--clock-interval", args.clock_interval, "--data-dir", args.data_dir):
+            failed.append(f"allreduce test {gpus}")
+    if log.run("compare allreduce", "experiments.compare_allreduce", "--data-dir", args.data_dir, "--datasets", args.datasets, "--outliers",
+               args.outliers, "--out", args.out):
+        failed.append("compare allreduce")
+    return failed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     kinds = parser.add_subparsers(dest="kind", required=True)
@@ -124,6 +139,18 @@ def main():
     content.add_argument("--gpus", type=int, nargs="+", choices=[2, 4], default=[2, 4])
     content.add_argument("--rounds", type=int, required=True)
     content.add_argument("--seconds", type=float, required=True)
+    reduce = kinds.add_parser("allreduce", help="experiments/allreduce_test.py and compare_allreduce.py")
+    reduce.add_argument("--model", choices=MODELS, required=True)
+    reduce.add_argument("--gpus", type=int, nargs="+", choices=GPUS, default=GPUS)
+    reduce.add_argument("--batches", type=int, nargs="+", default=BATCHES)
+    reduce.add_argument("--context", type=int, required=True, help="tokens in the KV cache after the decode step")
+    reduce.add_argument("--samples", type=int, required=True, help="per setting")
+    for name in ("--stretch", "--longest-warm-up", "--idle-seconds", "--clock-interval"):
+        reduce.add_argument(name, type=float, required=True, help="as in the collection")
+    reduce.add_argument("--outliers", type=float, required=True, help="robust standard deviations from the median")
+    reduce.add_argument("--data-dir", required=True)
+    reduce.add_argument("--datasets", required=True, help="built by launchers.predictors datasets")
+    reduce.add_argument("--out", required=True)
     args = parser.parse_args()
     stop_on_terminate()
     log, failed = Log(), []
@@ -137,6 +164,8 @@ def main():
         failed += [f"content test {g}" for g in args.gpus
                    if log.run(f"content test {g}", "experiments.content_test", "--gpus", g, "--sizes", 65536, 33554432, "--rounds",
                               args.rounds, "--seconds", args.seconds, "--data-dir", SPOT_DATA)]
+    elif args.kind == "allreduce":
+        failed += allreduce(log, args)
     elif args.kind in ("largest", "repeat"):
         failed += (largest if args.kind == "largest" else repeat)(log, args)
     elif args.kind == "measure":

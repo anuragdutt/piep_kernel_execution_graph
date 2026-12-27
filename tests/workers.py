@@ -182,3 +182,30 @@ def one_gpu_fails(rank, gpus):
             raise RuntimeError("made-up failure")
         reduce(x)
     torch.cuda.synchronize()
+
+
+@torch.inference_mode()
+def steps_without_allreduce(rank, gpus, folder, path):
+    """Kernels and results of a decode step with and without its AllReduces, and with them once more."""
+    from engine.check_kernels import kernels
+    from experiments.allreduce_test import allreduces, profile_steps
+    engine = Engine(folder, "tp", rank, gpus, max_len=TOTAL)  # FP16 and the attention kernel of the real runs
+    mine = tokens().cuda()
+    engine.allocate(BATCH)
+    engine.forward(mine, 0)
+    token, pos, out, rows = mine[:, -1:], TOTAL - 1, {}, {}
+    logits = {}
+
+    def several(n):
+        for _ in range(n):
+            engine.forward(token, pos)
+
+    for name, on in (("with", True), ("without", False), ("again", True)):
+        with allreduces(engine, on):
+            logits[name] = engine.logits(token, pos).cpu()
+            out[name] = kernels(lambda: several(1))
+            rows[on] = profile_steps(engine, several, 2 * len(engine.blocks) if on else 0)[rank]
+    out.update(rows=rows, finite=all(bool(torch.isfinite(x).all()) for x in logits.values()),
+               same_result_afterwards=torch.equal(logits["with"], logits["again"]),
+               other_result_without=not torch.equal(logits["with"], logits["without"]))
+    torch.save(out, f"{path}/{gpus}.{rank}")
