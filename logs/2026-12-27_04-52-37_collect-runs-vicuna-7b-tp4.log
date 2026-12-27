@@ -1,0 +1,46 @@
+command   python -m experiments.run_model --model vicuna-7b --mode tp --gpus 4 --samples 30 --shortest-full-sample 5.0 --warm-up setting --stretch 30.0 --longest-warm-up 600.0 --idle-seconds 30.0 --clock-interval 0.5 --data-dir data/collection
+started   2026-12-27T04:52:37+00:00
+commit    2a119fe22c7ac7010274a34ac8beb2d4bb46cc2f
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 77, 115.97 W, 1860 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 69, 96.51 W, 1860 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 73, 113.17 W, 1875 MHz, 7600 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 67, 96.08 W, 1890 MHz, 7600 MHz
+
+04:52:54  writing data/collection/2026-12-27_04-52-52_model-vicuna-7b-tp4
+05:02:07  vicuna-7b tp4 batch 8 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+05:13:56  vicuna-7b tp4 batch 8 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+05:18:16  vicuna-7b tp4 batch 8 prompt 512 prefill, 1 new tokens: 30 samples of 6 runs
+05:25:22  vicuna-7b tp4 batch 8 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+05:37:41  vicuna-7b tp4 batch 8 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+05:42:04  vicuna-7b tp4 batch 8 prompt 1024 prefill, 1 new tokens: 30 samples of 3 runs
+05:50:12  vicuna-7b tp4 batch 16 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+06:02:53  vicuna-7b tp4 batch 16 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+06:07:47  vicuna-7b tp4 batch 16 prompt 512 prefill, 1 new tokens: 30 samples of 3 runs
+06:16:59  vicuna-7b tp4 batch 16 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+06:31:30  vicuna-7b tp4 batch 16 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+06:36:52  vicuna-7b tp4 batch 16 prompt 1024 prefill, 1 new tokens: 30 samples of 2 runs
+06:46:51  vicuna-7b tp4 batch 32 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+07:04:37  vicuna-7b tp4 batch 32 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+07:10:30  vicuna-7b tp4 batch 32 prompt 512 prefill, 1 new tokens: 30 samples of 2 runs
+07:23:56  vicuna-7b tp4 batch 32 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+07:45:19  vicuna-7b tp4 batch 32 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+07:51:11  vicuna-7b tp4 batch 32 prompt 1024 prefill, 1 new tokens: 30 samples of 1 runs
+08:07:43  vicuna-7b tp4 batch 64 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+08:36:59  vicuna-7b tp4 batch 64 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+08:42:16  vicuna-7b tp4 batch 64 prompt 512 prefill, 1 new tokens: 30 samples of 1 runs
+09:04:41  vicuna-7b tp4 batch 64 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+09:41:13  vicuna-7b tp4 batch 64 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+09:50:57  vicuna-7b tp4 batch 64 prompt 1024 prefill, 1 new tokens: 30 samples of 1 runs
+09:51:05  WARNING: wall power is unusable in 115 windows, for example: 11 wall readings are below the power of the GPUs and the CPU
+09:51:05  finished data/collection/2026-12-27_04-52-52_model-vicuna-7b-tp4
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 61, 33.20 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 56, 33.48 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 56, 23.97 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 52, 24.53 W, 0 MHz, 405 MHz
+ended     2026-12-27T09:51:05+00:00, 17908 s, exit code 0: finished

@@ -68,3 +68,466 @@ allreduce on 4 GPUs, prefill, 872415232 bytes: 1000 timed, 30 samples of 23 to 2
 allreduce on 4 GPUs, prefill, 1073741824 bytes: 1000 timed, 30 samples of 18 to 18
 WARNING: wall power is unusable in 1 windows, for example: 10 wall readings are below the power of the GPUs and the CPU
 finished data/collection/2026-12-26_13-06-01_communication-tp4
+pushed: Data: communication tp, pass 1 of 2
+writing data/collection/2026-12-26_15-36-08_modules-vicuna-7b-tp2
+vicuna-7b tp2 batch 8 prefill embedding length 128 context 128: 12 samples of 123829 calls
+vicuna-7b tp2 batch 8 prefill norm length 128 context 128: 12 samples of 22080 calls
+vicuna-7b tp2 batch 8 prefill attention length 128 context 128: 12 samples of 6720 calls
+vicuna-7b tp2 batch 8 prefill mlp length 128 context 128: 12 samples of 3904 calls
+vicuna-7b tp2 batch 8 prefill head length 128 context 128: 12 samples of 11784 calls
+vicuna-7b tp2 batch 8 prefill embedding length 256 context 256: 12 samples of 63198 calls
+vicuna-7b tp2 batch 8 prefill norm length 256 context 256: 12 samples of 11328 calls
+vicuna-7b tp2 batch 8 prefill attention length 256 context 256: 12 samples of 3392 calls
+vicuna-7b tp2 batch 8 prefill mlp length 256 context 256: 12 samples of 2048 calls
+vicuna-7b tp2 batch 8 prefill head length 256 context 256: 12 samples of 11783 calls
+vicuna-7b tp2 batch 8 prefill embedding length 512 context 512: 12 samples of 32323 calls
+vicuna-7b tp2 batch 8 prefill norm length 512 context 512: 12 samples of 5696 calls
+vicuna-7b tp2 batch 8 prefill attention length 512 context 512: 12 samples of 1728 calls
+vicuna-7b tp2 batch 8 prefill mlp length 512 context 512: 12 samples of 1056 calls
+vicuna-7b tp2 batch 8 prefill head length 512 context 512: 12 samples of 11783 calls
+vicuna-7b tp2 batch 8 prefill embedding length 1024 context 1024: 12 samples of 16421 calls
+vicuna-7b tp2 batch 8 prefill norm length 1024 context 1024: 12 samples of 2880 calls
+vicuna-7b tp2 batch 8 prefill attention length 1024 context 1024: 12 samples of 864 calls
+vicuna-7b tp2 batch 8 prefill mlp length 1024 context 1024: 12 samples of 544 calls
+vicuna-7b tp2 batch 8 prefill head length 1024 context 1024: 12 samples of 11783 calls
+vicuna-7b tp2 batch 8 decode embedding length 1 context 512: 46 samples of 657772 calls
+vicuna-7b tp2 batch 8 decode norm length 1 context 512: 46 samples of 109568 calls
+vicuna-7b tp2 batch 8 decode attention length 1 context 512: 17 samples of 30624 calls
+vicuna-7b tp2 batch 8 decode attention length 1 context 1024: 17 samples of 23776 calls
+vicuna-7b tp2 batch 8 decode attention length 1 context 2048: 17 samples of 16576 calls
+vicuna-7b tp2 batch 8 decode mlp length 1 context 512: 46 samples of 24704 calls
+vicuna-7b tp2 batch 8 decode head length 1 context 512: 46 samples of 11751 calls
+vicuna-7b tp2 batch 16 prefill embedding length 128 context 128: 12 samples of 63174 calls
+vicuna-7b tp2 batch 16 prefill norm length 128 context 128: 12 samples of 11392 calls
+vicuna-7b tp2 batch 16 prefill attention length 128 context 128: 12 samples of 3424 calls
+vicuna-7b tp2 batch 16 prefill mlp length 128 context 128: 12 samples of 2048 calls
+vicuna-7b tp2 batch 16 prefill head length 128 context 128: 12 samples of 11570 calls
+vicuna-7b tp2 batch 16 prefill embedding length 256 context 256: 12 samples of 32518 calls
+vicuna-7b tp2 batch 16 prefill norm length 256 context 256: 12 samples of 5696 calls
+vicuna-7b tp2 batch 16 prefill attention length 256 context 256: 12 samples of 1760 calls
+vicuna-7b tp2 batch 16 prefill mlp length 256 context 256: 12 samples of 1056 calls
+vicuna-7b tp2 batch 16 prefill head length 256 context 256: 12 samples of 11584 calls
+vicuna-7b tp2 batch 16 prefill embedding length 512 context 512: 12 samples of 16462 calls
+vicuna-7b tp2 batch 16 prefill norm length 512 context 512: 12 samples of 2880 calls
+vicuna-7b tp2 batch 16 prefill attention length 512 context 512: 12 samples of 864 calls
+vicuna-7b tp2 batch 16 prefill mlp length 512 context 512: 12 samples of 544 calls
+vicuna-7b tp2 batch 16 prefill head length 512 context 512: 12 samples of 11570 calls
+vicuna-7b tp2 batch 16 prefill embedding length 1024 context 1024: 12 samples of 8311 calls
+vicuna-7b tp2 batch 16 prefill norm length 1024 context 1024: 12 samples of 1408 calls
+vicuna-7b tp2 batch 16 prefill attention length 1024 context 1024: 12 samples of 448 calls
+vicuna-7b tp2 batch 16 prefill mlp length 1024 context 1024: 12 samples of 256 calls
+vicuna-7b tp2 batch 16 prefill head length 1024 context 1024: 12 samples of 11569 calls
+vicuna-7b tp2 batch 16 decode embedding length 1 context 512: 46 samples of 484311 calls
+vicuna-7b tp2 batch 16 decode norm length 1 context 512: 46 samples of 109312 calls
+vicuna-7b tp2 batch 16 decode attention length 1 context 512: 17 samples of 21984 calls
+vicuna-7b tp2 batch 16 decode attention length 1 context 1024: 17 samples of 15040 calls
+vicuna-7b tp2 batch 16 decode attention length 1 context 2048: 17 samples of 9376 calls
+vicuna-7b tp2 batch 16 decode mlp length 1 context 512: 46 samples of 23200 calls
+vicuna-7b tp2 batch 16 decode head length 1 context 512: 46 samples of 11573 calls
+vicuna-7b tp2 batch 32 prefill embedding length 128 context 128: 12 samples of 32382 calls
+vicuna-7b tp2 batch 32 prefill norm length 128 context 128: 12 samples of 5696 calls
+vicuna-7b tp2 batch 32 prefill attention length 128 context 128: 12 samples of 1760 calls
+vicuna-7b tp2 batch 32 prefill mlp length 128 context 128: 12 samples of 1056 calls
+vicuna-7b tp2 batch 32 prefill head length 128 context 128: 12 samples of 12174 calls
+vicuna-7b tp2 batch 32 prefill embedding length 256 context 256: 12 samples of 16445 calls
+vicuna-7b tp2 batch 32 prefill norm length 256 context 256: 12 samples of 2880 calls
+vicuna-7b tp2 batch 32 prefill attention length 256 context 256: 12 samples of 896 calls
+vicuna-7b tp2 batch 32 prefill mlp length 256 context 256: 12 samples of 544 calls
+vicuna-7b tp2 batch 32 prefill head length 256 context 256: 12 samples of 12173 calls
+vicuna-7b tp2 batch 32 prefill embedding length 512 context 512: 12 samples of 8283 calls
+vicuna-7b tp2 batch 32 prefill norm length 512 context 512: 12 samples of 1408 calls
+vicuna-7b tp2 batch 32 prefill attention length 512 context 512: 12 samples of 448 calls
+vicuna-7b tp2 batch 32 prefill mlp length 512 context 512: 12 samples of 256 calls
+vicuna-7b tp2 batch 32 prefill head length 512 context 512: 12 samples of 12173 calls
+vicuna-7b tp2 batch 32 prefill embedding length 1024 context 1024: 12 samples of 4167 calls
+[rank1]:[E1226 19:05:54.849287497 ProcessGroupNCCL.cpp:632] [Rank 1] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=208850, OpType=ALLREDUCE, NumelIn=134217728, NumelOut=134217728, Timeout(ms)=300000) ran for 300066 milliseconds before timing out.
+[rank1]:[E1226 19:05:54.850267681 ProcessGroupNCCL.cpp:2271] [PG ID 0 PG GUID 0(default_pg) Rank 1]  failure detected by watchdog at work sequence id: 208850 PG status: last enqueued work: 208857, last completed work: 208849
+[rank1]:[E1226 19:05:54.850277179 ProcessGroupNCCL.cpp:670] Stack trace of the failed collective not found, potentially because FlightRecorder is disabled. You can enable it by setting TORCH_NCCL_TRACE_BUFFER_SIZE to a non-zero value.
+[rank1]:[E1226 19:05:54.850312336 ProcessGroupNCCL.cpp:2106] [PG ID 0 PG GUID 0(default_pg) Rank 1] First PG on this rank to signal dumping.
+[rank1]:[E1226 19:05:54.036820669 ProcessGroupNCCL.cpp:1746] [PG ID 0 PG GUID 0(default_pg) Rank 1] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 208857, last completed NCCL work: 208849.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank1]:[E1226 19:05:54.036973350 ProcessGroupNCCL.cpp:1536] [PG ID 0 PG GUID 0(default_pg) Rank 1] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1
+[rank1]:[E1226 19:05:54.039316856 ProcessGroupNCCL.cpp:684] [Rank 1] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[rank1]:[E1226 19:05:54.039328267 ProcessGroupNCCL.cpp:698] [Rank 1] To avoid data inconsistency, we are taking the entire process down.
+[rank1]:[E1226 19:05:54.057627911 ProcessGroupNCCL.cpp:1899] [PG ID 0 PG GUID 0(default_pg) Rank 1] Process group watchdog thread terminated with exception: [Rank 1] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=208850, OpType=ALLREDUCE, NumelIn=134217728, NumelOut=134217728, Timeout(ms)=300000) ran for 300066 milliseconds before timing out.
+Exception raised from checkTimeout at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:635 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7368045785e8 in /home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x23d (0x7367af3cba6d in /home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/lib/libtorch_cuda.so)
+frame #2: c10d::ProcessGroupNCCL::watchdogHandler() + 0xc80 (0x7367af3cd7f0 in /home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10d::ProcessGroupNCCL::ncclCommWatchdog() + 0x14d (0x7367af3ceefd in /home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xecdb4 (0x73679f0ecdb4 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #5: <unknown function> + 0x9c874 (0x73680589c874 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x129b0c (0x736805929b0c in /lib/x86_64-linux-gnu/libc.so.6)
+
+terminate called after throwing an instance of 'c10::DistBackendError'
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 1] Process group watchdog thread terminated with exception: [Rank 1] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=208850, OpType=ALLREDUCE, NumelIn=134217728, NumelOut=134217728, Timeout(ms)=300000) ran for 300066 milliseconds before timing out.
+Exception raised from checkTimeout at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:635 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7368045785e8 in /home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x23d (0x7367af3cba6d in /home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/lib/libtorch_cuda.so)
+frame #2: c10d::ProcessGroupNCCL::watchdogHandler() + 0xc80 (0x7367af3cd7f0 in /home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10d::ProcessGroupNCCL::ncclCommWatchdog() + 0x14d (0x7367af3ceefd in /home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xecdb4 (0x73679f0ecdb4 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #5: <unknown function> + 0x9c874 (0x73680589c874 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x129b0c (0x736805929b0c in /lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from ncclCommWatchdog at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:1905 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7368045785e8 in /home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x11b4abe (0x7367af39dabe in /home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/lib/libtorch_cuda.so)
+frame #2: <unknown function> + 0xe07bed (0x7367aeff0bed in /home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: <unknown function> + 0xecdb4 (0x73679f0ecdb4 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #4: <unknown function> + 0x9c874 (0x73680589c874 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #5: <unknown function> + 0x129b0c (0x736805929b0c in /lib/x86_64-linux-gnu/libc.so.6)
+
+W1226 19:05:55.903000 828942 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 829084 via signal SIGTERM
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_modules.py", line 133, in <module>
+    main()
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_modules.py", line 128, in main
+    launch(run, args.gpus, args, r.folder, missing)
+  File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 38, in launch
+    mp.spawn(_process, args=(function, gpus, store.port, args), nprocs=gpus, join=True)
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 340, in spawn
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 296, in start_processes
+    while not context.join():
+              ^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 196, in join
+    raise ProcessExitedException(
+torch.multiprocessing.spawn.ProcessExitedException: process 1 terminated with signal SIGABRT
+writing data/collection/2026-12-26_19-06-04_model-vicuna-7b-tp2
+vicuna-7b tp2 batch 8 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 8 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 8 prompt 512 prefill, 1 new tokens: 30 samples of 13 runs
+vicuna-7b tp2 batch 8 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 8 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 8 prompt 1024 prefill, 1 new tokens: 30 samples of 6 runs
+vicuna-7b tp2 batch 16 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 16 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 16 prompt 512 prefill, 1 new tokens: 30 samples of 6 runs
+vicuna-7b tp2 batch 16 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 16 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 16 prompt 1024 prefill, 1 new tokens: 30 samples of 3 runs
+vicuna-7b tp2 batch 32 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 32 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 32 prompt 512 prefill, 1 new tokens: 30 samples of 3 runs
+vicuna-7b tp2 batch 32 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 32 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 32 prompt 1024 prefill, 1 new tokens: 30 samples of 2 runs
+vicuna-7b tp2 batch 64 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 64 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp2 batch 64 prompt 512 prefill, 1 new tokens: 30 samples of 2 runs
+vicuna-7b tp2 batch 64 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+W1226 23:41:25.504000 855248 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 855402 via signal SIGTERM
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_model.py", line 94, in <module>
+    main()
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_model.py", line 89, in main
+    launch(run, args.gpus, args, r.folder, missing)
+  File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 38, in launch
+    mp.spawn(_process, args=(function, gpus, store.port, args), nprocs=gpus, join=True)
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 340, in spawn
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 296, in start_processes
+    while not context.join():
+              ^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 215, in join
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+torch.multiprocessing.spawn.ProcessRaisedException: 
+
+-- Process 0 terminated with the following error:
+Traceback (most recent call last):
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 90, in _wrap
+    fn(i, *args)
+  File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 27, in _process
+    function(rank, gpus, *args)
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_model.py", line 48, in run
+    calls = windows.repeats(once, args.shortest_full_sample)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/experiments/measure.py", line 239, in repeats
+    return max(1, math.ceil(seconds / self.seconds_per_call(run)))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/experiments/measure.py", line 243, in seconds_per_call
+    run(1)  # the first call includes one-time setup
+    ^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/experiments/measure.py", line 238, in run
+    function()
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_model.py", line 45, in once
+    engine.generate(prompt, new) if phase == "full" else engine.prefill(prompt)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 146, in generate
+    tokens = [self.prefill(prompt)]
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 138, in prefill
+    return self.forward(prompt, 0)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 122, in forward
+    x = self._hidden(tokens, pos)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 114, in _hidden
+    x = block(x, pos, cache)
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 33, in __call__
+    y = self.mlp(self.norm2(x))
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/layers.py", line 96, in __call__
+    return F.linear(F.silu(gate).mul_(up), self.down)
+                    ^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/nn/functional.py", line 2380, in silu
+    return torch._C._nn.silu(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 688.00 MiB. GPU 0 has a total capacity of 44.55 GiB of which 243.25 MiB is free. Including non-PyTorch memory, this process has 44.30 GiB memory in use. Of the allocated memory 41.90 GiB is allocated by PyTorch, and 1.92 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+
+writing data/collection/2026-12-26_23-41-29_inside-vicuna-7b-tp2
+vicuna-7b tp2 batch 8 prompt 512: done
+vicuna-7b tp2 batch 8 prompt 1024: done
+vicuna-7b tp2 batch 16 prompt 512: done
+vicuna-7b tp2 batch 16 prompt 1024: done
+vicuna-7b tp2 batch 32 prompt 512: done
+vicuna-7b tp2 batch 32 prompt 1024: done
+vicuna-7b tp2 batch 64 prompt 512: done
+W1226 23:52:52.305000 895240 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 895326 via signal SIGTERM
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_inside.py", line 204, in <module>
+    main()
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_inside.py", line 199, in main
+    launch(run, args.gpus, args, r.folder)
+  File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 38, in launch
+    mp.spawn(_process, args=(function, gpus, store.port, args), nprocs=gpus, join=True)
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 340, in spawn
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 296, in start_processes
+    while not context.join():
+              ^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 215, in join
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+torch.multiprocessing.spawn.ProcessRaisedException: 
+
+-- Process 0 terminated with the following error:
+Traceback (most recent call last):
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 90, in _wrap
+    fn(i, *args)
+  File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 27, in _process
+    function(rank, gpus, *args)
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_inside.py", line 164, in run
+    tokens = fill_cache(engine, prompt, max_len)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/experiments/workload.py", line 138, in fill_cache
+    new = engine.forward(tokens[0], 0)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 122, in forward
+    x = self._hidden(tokens, pos)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 114, in _hidden
+    x = block(x, pos, cache)
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 33, in __call__
+    y = self.mlp(self.norm2(x))
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/layers.py", line 96, in __call__
+    return F.linear(F.silu(gate).mul_(up), self.down)
+                    ^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/nn/functional.py", line 2380, in silu
+    return torch._C._nn.silu(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 688.00 MiB. GPU 0 has a total capacity of 44.55 GiB of which 235.25 MiB is free. Including non-PyTorch memory, this process has 44.31 GiB memory in use. Of the allocated memory 41.91 GiB is allocated by PyTorch, and 1.92 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+
+writing data/collection/2026-12-26_23-53-01_modules-vicuna-7b-tp4
+vicuna-7b tp4 batch 8 prefill embedding length 128 context 128: 12 samples of 123963 calls
+vicuna-7b tp4 batch 8 prefill norm length 128 context 128: 12 samples of 22144 calls
+vicuna-7b tp4 batch 8 prefill attention length 128 context 128: 12 samples of 12352 calls
+vicuna-7b tp4 batch 8 prefill mlp length 128 context 128: 12 samples of 6816 calls
+vicuna-7b tp4 batch 8 prefill head length 128 context 128: 12 samples of 11733 calls
+vicuna-7b tp4 batch 8 prefill embedding length 256 context 256: 12 samples of 63349 calls
+vicuna-7b tp4 batch 8 prefill norm length 256 context 256: 12 samples of 11392 calls
+vicuna-7b tp4 batch 8 prefill attention length 256 context 256: 12 samples of 6816 calls
+vicuna-7b tp4 batch 8 prefill mlp length 256 context 256: 12 samples of 4064 calls
+vicuna-7b tp4 batch 8 prefill head length 256 context 256: 12 samples of 11732 calls
+vicuna-7b tp4 batch 8 prefill embedding length 512 context 512: 12 samples of 32345 calls
+vicuna-7b tp4 batch 8 prefill norm length 512 context 512: 12 samples of 5696 calls
+vicuna-7b tp4 batch 8 prefill attention length 512 context 512: 12 samples of 3488 calls
+vicuna-7b tp4 batch 8 prefill mlp length 512 context 512: 12 samples of 2080 calls
+vicuna-7b tp4 batch 8 prefill head length 512 context 512: 12 samples of 11731 calls
+vicuna-7b tp4 batch 8 prefill embedding length 1024 context 1024: 12 samples of 16486 calls
+vicuna-7b tp4 batch 8 prefill norm length 1024 context 1024: 12 samples of 2880 calls
+vicuna-7b tp4 batch 8 prefill attention length 1024 context 1024: 12 samples of 1664 calls
+vicuna-7b tp4 batch 8 prefill mlp length 1024 context 1024: 12 samples of 1056 calls
+vicuna-7b tp4 batch 8 prefill head length 1024 context 1024: 12 samples of 11732 calls
+vicuna-7b tp4 batch 8 decode embedding length 1 context 512: 46 samples of 645978 calls
+vicuna-7b tp4 batch 8 decode norm length 1 context 512: 46 samples of 110080 calls
+vicuna-7b tp4 batch 8 decode attention length 1 context 512: 17 samples of 37728 calls
+vicuna-7b tp4 batch 8 decode attention length 1 context 1024: 17 samples of 37728 calls
+vicuna-7b tp4 batch 8 decode attention length 1 context 2048: 17 samples of 30176 calls
+vicuna-7b tp4 batch 8 decode mlp length 1 context 512: 46 samples of 47104 calls
+vicuna-7b tp4 batch 8 decode head length 1 context 512: 46 samples of 11733 calls
+vicuna-7b tp4 batch 16 prefill embedding length 128 context 128: 12 samples of 63286 calls
+vicuna-7b tp4 batch 16 prefill norm length 128 context 128: 12 samples of 11392 calls
+vicuna-7b tp4 batch 16 prefill attention length 128 context 128: 12 samples of 6848 calls
+vicuna-7b tp4 batch 16 prefill mlp length 128 context 128: 12 samples of 4064 calls
+vicuna-7b tp4 batch 16 prefill head length 128 context 128: 12 samples of 11541 calls
+vicuna-7b tp4 batch 16 prefill embedding length 256 context 256: 12 samples of 32439 calls
+vicuna-7b tp4 batch 16 prefill norm length 256 context 256: 12 samples of 5696 calls
+vicuna-7b tp4 batch 16 prefill attention length 256 context 256: 12 samples of 3552 calls
+vicuna-7b tp4 batch 16 prefill mlp length 256 context 256: 12 samples of 2080 calls
+vicuna-7b tp4 batch 16 prefill head length 256 context 256: 12 samples of 11542 calls
+vicuna-7b tp4 batch 16 prefill embedding length 512 context 512: 12 samples of 16464 calls
+vicuna-7b tp4 batch 16 prefill norm length 512 context 512: 12 samples of 2880 calls
+vicuna-7b tp4 batch 16 prefill attention length 512 context 512: 12 samples of 1696 calls
+vicuna-7b tp4 batch 16 prefill mlp length 512 context 512: 12 samples of 1056 calls
+vicuna-7b tp4 batch 16 prefill head length 512 context 512: 12 samples of 11541 calls
+vicuna-7b tp4 batch 16 prefill embedding length 1024 context 1024: 12 samples of 8328 calls
+vicuna-7b tp4 batch 16 prefill norm length 1024 context 1024: 12 samples of 1408 calls
+vicuna-7b tp4 batch 16 prefill attention length 1024 context 1024: 12 samples of 896 calls
+vicuna-7b tp4 batch 16 prefill mlp length 1024 context 1024: 12 samples of 544 calls
+vicuna-7b tp4 batch 16 prefill head length 1024 context 1024: 12 samples of 11542 calls
+vicuna-7b tp4 batch 16 decode embedding length 1 context 512: 46 samples of 484158 calls
+vicuna-7b tp4 batch 16 decode norm length 1 context 512: 46 samples of 110912 calls
+vicuna-7b tp4 batch 16 decode attention length 1 context 512: 17 samples of 38752 calls
+vicuna-7b tp4 batch 16 decode attention length 1 context 1024: 17 samples of 29984 calls
+vicuna-7b tp4 batch 16 decode attention length 1 context 2048: 17 samples of 19488 calls
+vicuna-7b tp4 batch 16 decode mlp length 1 context 512: 46 samples of 40320 calls
+vicuna-7b tp4 batch 16 decode head length 1 context 512: 46 samples of 11548 calls
+vicuna-7b tp4 batch 32 prefill embedding length 128 context 128: 12 samples of 32450 calls
+vicuna-7b tp4 batch 32 prefill norm length 128 context 128: 12 samples of 5696 calls
+vicuna-7b tp4 batch 32 prefill attention length 128 context 128: 12 samples of 3552 calls
+vicuna-7b tp4 batch 32 prefill mlp length 128 context 128: 12 samples of 2080 calls
+vicuna-7b tp4 batch 32 prefill head length 128 context 128: 12 samples of 12226 calls
+vicuna-7b tp4 batch 32 prefill embedding length 256 context 256: 12 samples of 16481 calls
+vicuna-7b tp4 batch 32 prefill norm length 256 context 256: 12 samples of 2880 calls
+vicuna-7b tp4 batch 32 prefill attention length 256 context 256: 12 samples of 1728 calls
+vicuna-7b tp4 batch 32 prefill mlp length 256 context 256: 12 samples of 1056 calls
+vicuna-7b tp4 batch 32 prefill head length 256 context 256: 12 samples of 12228 calls
+vicuna-7b tp4 batch 32 prefill embedding length 512 context 512: 12 samples of 8324 calls
+vicuna-7b tp4 batch 32 prefill norm length 512 context 512: 12 samples of 1408 calls
+vicuna-7b tp4 batch 32 prefill attention length 512 context 512: 12 samples of 896 calls
+vicuna-7b tp4 batch 32 prefill mlp length 512 context 512: 12 samples of 544 calls
+vicuna-7b tp4 batch 32 prefill head length 512 context 512: 12 samples of 12228 calls
+vicuna-7b tp4 batch 32 prefill embedding length 1024 context 1024: 12 samples of 4189 calls
+vicuna-7b tp4 batch 32 prefill norm length 1024 context 1024: 12 samples of 704 calls
+vicuna-7b tp4 batch 32 prefill attention length 1024 context 1024: 12 samples of 448 calls
+vicuna-7b tp4 batch 32 prefill mlp length 1024 context 1024: 12 samples of 256 calls
+vicuna-7b tp4 batch 32 prefill head length 1024 context 1024: 12 samples of 12230 calls
+vicuna-7b tp4 batch 32 decode embedding length 1 context 512: 46 samples of 671593 calls
+vicuna-7b tp4 batch 32 decode norm length 1 context 512: 46 samples of 109312 calls
+vicuna-7b tp4 batch 32 decode attention length 1 context 512: 17 samples of 28320 calls
+vicuna-7b tp4 batch 32 decode attention length 1 context 1024: 17 samples of 17792 calls
+vicuna-7b tp4 batch 32 decode attention length 1 context 2048: 17 samples of 10336 calls
+vicuna-7b tp4 batch 32 decode mlp length 1 context 512: 46 samples of 43712 calls
+vicuna-7b tp4 batch 32 decode head length 1 context 512: 46 samples of 12203 calls
+vicuna-7b tp4 batch 64 prefill embedding length 128 context 128: 12 samples of 16551 calls
+vicuna-7b tp4 batch 64 prefill norm length 128 context 128: 12 samples of 2880 calls
+vicuna-7b tp4 batch 64 prefill attention length 128 context 128: 12 samples of 1760 calls
+vicuna-7b tp4 batch 64 prefill mlp length 128 context 128: 12 samples of 1056 calls
+vicuna-7b tp4 batch 64 prefill head length 128 context 128: 12 samples of 12058 calls
+vicuna-7b tp4 batch 64 prefill embedding length 256 context 256: 12 samples of 8344 calls
+vicuna-7b tp4 batch 64 prefill norm length 256 context 256: 12 samples of 1408 calls
+vicuna-7b tp4 batch 64 prefill attention length 256 context 256: 12 samples of 928 calls
+vicuna-7b tp4 batch 64 prefill mlp length 256 context 256: 12 samples of 544 calls
+vicuna-7b tp4 batch 64 prefill head length 256 context 256: 12 samples of 12058 calls
+vicuna-7b tp4 batch 64 prefill embedding length 512 context 512: 12 samples of 4189 calls
+vicuna-7b tp4 batch 64 prefill norm length 512 context 512: 12 samples of 704 calls
+vicuna-7b tp4 batch 64 prefill attention length 512 context 512: 12 samples of 460 calls
+vicuna-7b tp4 batch 64 prefill mlp length 512 context 512: 12 samples of 256 calls
+vicuna-7b tp4 batch 64 prefill head length 512 context 512: 12 samples of 12059 calls
+vicuna-7b tp4 batch 64 prefill embedding length 1024 context 1024: 12 samples of 2106 calls
+vicuna-7b tp4 batch 64 prefill norm length 1024 context 1024: 12 samples of 342 calls
+W1227 04:52:34.825000 897333 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 897478 via signal SIGTERM
+W1227 04:52:34.827000 897333 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 897479 via signal SIGTERM
+W1227 04:52:34.827000 897333 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 897480 via signal SIGTERM
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_modules.py", line 133, in <module>
+    main()
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_modules.py", line 128, in main
+    launch(run, args.gpus, args, r.folder, missing)
+  File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 38, in launch
+    mp.spawn(_process, args=(function, gpus, store.port, args), nprocs=gpus, join=True)
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 340, in spawn
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 296, in start_processes
+    while not context.join():
+              ^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 215, in join
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+torch.multiprocessing.spawn.ProcessRaisedException: 
+
+-- Process 3 terminated with the following error:
+Traceback (most recent call last):
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 90, in _wrap
+    fn(i, *args)
+  File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 27, in _process
+    function(rank, gpus, *args)
+  File "/home/adutt/piep_kernel_execution_graph/experiments/run_modules.py", line 70, in run
+    calls = module_calls(engine, module, tokens[:, pos:context], pos)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/experiments/workload.py", line 124, in module_calls
+    engine.forward(tokens, pos)
+  File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 122, in forward
+    x = self._hidden(tokens, pos)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 114, in _hidden
+    x = block(x, pos, cache)
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 29, in __call__
+    y = self.attention(self.norm1(x), pos, cache)
+                       ^^^^^^^^^^^^^
+  File "/home/adutt/piep_kernel_execution_graph/engine/layers.py", line 25, in __call__
+    y = y * torch.rsqrt(y.pow(2).mean(-1, keepdim=True) + self.eps)
+                        ^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1024.00 MiB. GPU 3 has a total capacity of 44.55 GiB of which 879.25 MiB is free. Including non-PyTorch memory, this process has 43.68 GiB memory in use. Of the allocated memory 40.56 GiB is allocated by PyTorch, and 2.68 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+
+writing data/collection/2026-12-27_04-52-52_model-vicuna-7b-tp4
+vicuna-7b tp4 batch 8 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 8 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 8 prompt 512 prefill, 1 new tokens: 30 samples of 6 runs
+vicuna-7b tp4 batch 8 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 8 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 8 prompt 1024 prefill, 1 new tokens: 30 samples of 3 runs
+vicuna-7b tp4 batch 16 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 16 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 16 prompt 512 prefill, 1 new tokens: 30 samples of 3 runs
+vicuna-7b tp4 batch 16 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 16 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 16 prompt 1024 prefill, 1 new tokens: 30 samples of 2 runs
+vicuna-7b tp4 batch 32 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 32 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 32 prompt 512 prefill, 1 new tokens: 30 samples of 2 runs
+vicuna-7b tp4 batch 32 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 32 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 32 prompt 1024 prefill, 1 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 64 prompt 512 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 64 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 64 prompt 512 prefill, 1 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 64 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 64 prompt 1024 full, 1024 new tokens: 30 samples of 1 runs
+vicuna-7b tp4 batch 64 prompt 1024 prefill, 1 new tokens: 30 samples of 1 runs
+WARNING: wall power is unusable in 115 windows, for example: 11 wall readings are below the power of the GPUs and the CPU
+finished data/collection/2026-12-27_04-52-52_model-vicuna-7b-tp4
+writing data/collection/2026-12-27_09-51-07_inside-vicuna-7b-tp4
+vicuna-7b tp4 batch 8 prompt 512: done
+vicuna-7b tp4 batch 8 prompt 1024: done
+vicuna-7b tp4 batch 16 prompt 512: done
+vicuna-7b tp4 batch 16 prompt 1024: done
+vicuna-7b tp4 batch 32 prompt 512: done
+vicuna-7b tp4 batch 32 prompt 1024: done
+vicuna-7b tp4 batch 64 prompt 512: done
+vicuna-7b tp4 batch 64 prompt 1024: done
+finished data/collection/2026-12-27_09-51-07_inside-vicuna-7b-tp4

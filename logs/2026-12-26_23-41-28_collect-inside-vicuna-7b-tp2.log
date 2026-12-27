@@ -1,0 +1,76 @@
+command   python -m experiments.run_inside --model vicuna-7b --mode tp --gpus 2 --prefills 20 --decode-steps 320 --full-runs 3 --data-dir data/collection
+started   2026-12-26T23:41:28+00:00
+commit    2a119fe22c7ac7010274a34ac8beb2d4bb46cc2f
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 76, 115.69 W, 1860 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 70, 97.42 W, 1860 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 17.99 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 19.22 W, 0 MHz, 405 MHz
+
+23:41:31  writing data/collection/2026-12-26_23-41-29_inside-vicuna-7b-tp2
+23:42:24  vicuna-7b tp2 batch 8 prompt 512: done
+23:43:24  vicuna-7b tp2 batch 8 prompt 1024: done
+23:44:29  vicuna-7b tp2 batch 16 prompt 512: done
+23:45:56  vicuna-7b tp2 batch 16 prompt 1024: done
+23:47:34  vicuna-7b tp2 batch 32 prompt 512: done
+23:49:59  vicuna-7b tp2 batch 32 prompt 1024: done
+23:52:47  vicuna-7b tp2 batch 64 prompt 512: done
+23:52:52  W1226 23:52:52.305000 895240 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 895326 via signal SIGTERM
+23:52:54  Traceback (most recent call last):
+23:52:54    File "<frozen runpy>", line 198, in _run_module_as_main
+23:52:54    File "<frozen runpy>", line 88, in _run_code
+23:52:54    File "/home/adutt/piep_kernel_execution_graph/experiments/run_inside.py", line 204, in <module>
+23:52:54      main()
+23:52:54    File "/home/adutt/piep_kernel_execution_graph/experiments/run_inside.py", line 199, in main
+23:52:54      launch(run, args.gpus, args, r.folder)
+23:52:54    File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 38, in launch
+23:52:54      mp.spawn(_process, args=(function, gpus, store.port, args), nprocs=gpus, join=True)
+23:52:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 340, in spawn
+23:52:54      return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+23:52:54             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23:52:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 296, in start_processes
+23:52:54      while not context.join():
+23:52:54                ^^^^^^^^^^^^^^
+23:52:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 215, in join
+23:52:54      raise ProcessRaisedException(msg, error_index, failed_process.pid)
+23:52:54  torch.multiprocessing.spawn.ProcessRaisedException: 
+23:52:54  
+23:52:54  -- Process 0 terminated with the following error:
+23:52:54  Traceback (most recent call last):
+23:52:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 90, in _wrap
+23:52:54      fn(i, *args)
+23:52:54    File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 27, in _process
+23:52:54      function(rank, gpus, *args)
+23:52:54    File "/home/adutt/piep_kernel_execution_graph/experiments/run_inside.py", line 164, in run
+23:52:54      tokens = fill_cache(engine, prompt, max_len)
+23:52:54               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23:52:54    File "/home/adutt/piep_kernel_execution_graph/experiments/workload.py", line 138, in fill_cache
+23:52:54      new = engine.forward(tokens[0], 0)
+23:52:54            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23:52:54    File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 122, in forward
+23:52:54      x = self._hidden(tokens, pos)
+23:52:54          ^^^^^^^^^^^^^^^^^^^^^^^^^
+23:52:54    File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 114, in _hidden
+23:52:54      x = block(x, pos, cache)
+23:52:54          ^^^^^^^^^^^^^^^^^^^^
+23:52:54    File "/home/adutt/piep_kernel_execution_graph/engine/engine.py", line 33, in __call__
+23:52:54      y = self.mlp(self.norm2(x))
+23:52:54          ^^^^^^^^^^^^^^^^^^^^^^^
+23:52:54    File "/home/adutt/piep_kernel_execution_graph/engine/layers.py", line 96, in __call__
+23:52:54      return F.linear(F.silu(gate).mul_(up), self.down)
+23:52:54                      ^^^^^^^^^^^^
+23:52:54    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/nn/functional.py", line 2380, in silu
+23:52:54      return torch._C._nn.silu(input)
+23:52:54             ^^^^^^^^^^^^^^^^^^^^^^^^
+23:52:54  torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 688.00 MiB. GPU 0 has a total capacity of 44.55 GiB of which 235.25 MiB is free. Including non-PyTorch memory, this process has 44.31 GiB memory in use. Of the allocated memory 41.91 GiB is allocated by PyTorch, and 1.92 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+23:52:54  
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 72, 112.10 W, 1875 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 66, 94.80 W, 1860 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 18.05 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 19.00 W, 0 MHz, 405 MHz
+ended     2026-12-26T23:52:54+00:00, 687 s, exit code 1: FAILED
