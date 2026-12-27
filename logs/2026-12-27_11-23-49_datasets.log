@@ -1,0 +1,26 @@
+command   python -m experiments.build_dataset --data-dir data/collection --outliers 3 --out /dev/shm/partial/datasets
+started   2026-12-27T11:23:49+00:00
+commit    8896e333755e80681d198212035c96f7627665fc
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 37, 26.36 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 21.61 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 15.85 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 18.26 W, 0 MHz, 405 MHz
+
+11:24:41  /dev/shm/partial/datasets/static_features.csv: 5617 rows
+11:24:41  /dev/shm/partial/datasets/runtime_features.csv: 5617 rows
+11:24:41  /dev/shm/partial/datasets/energy.csv: 5617 rows
+11:24:41  /dev/shm/partial/datasets/rejected.csv: 274 rows
+11:24:41  /dev/shm/partial/datasets/runs.csv: 9 rows
+11:24:41  /dev/shm/partial/datasets/transfers.csv: 58000 rows
+11:24:43  /dev/shm/partial/datasets/inside.csv: 326400 rows
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 26.32 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 21.74 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 15.74 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 18.07 W, 0 MHz, 405 MHz
+ended     2026-12-27T11:24:43+00:00, 54 s, exit code 0: finished

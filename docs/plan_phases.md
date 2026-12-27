@@ -33,6 +33,11 @@ No dataset is recorded in this phase. A spot test takes seconds to about a minut
 
 **Changes during phase 2**
 - **27 December, memory setting (agreed):** PyTorch's `expandable_segments` is on from here on. Before, the largest settings of Vicuna-7B ended with "out of memory", because the free memory was in pieces that were too small. It changes how GPU memory is reserved, not what the GPUs compute. Finished settings were measured again to check that (`data/memory_check`); the limit was a difference of 0.5% in energy.
+  - **Result, above the limit:** against pass 1, three of four settings differ by 0.51 to 0.64%. The old setting measured on the same day (`data/memory_check_old_setting`) also differs from pass 1, by 0.55 to 0.78%. The two settings measured on the same day agree within 0.1% in three cases; the batch-64 prefill differs by 1.0% at the wall, but by 0.1% in time and 0.3% in GPU energy (the latter in the other direction). So energy drifts by up to about 0.8% from day to day, and 0.5% was too tight. Whether to go on is the user's decision.
+- **27 December, module inputs:** the inputs of one module stayed on the GPU while those of the next were collected, which also led to "out of memory". They are now freed first. If not even one block's inputs fit next to the pass, they wait on the CPU during it. The measured samples are not affected.
+- **27 December, a GPU that fails** now ends the run at once with its error. Before, it hung in PyTorch's clean-up (the freeze of 26 December, 19:00 UTC, looked like this).
+- **27 December, check of the meter readings:** each reading is now compared with the GPUs' and the CPU's power in the same second, not with their mean over the run. The old check rejected 114 good whole runs on 4 GPUs, because a prefill draws less than the run's average. Nothing had to be measured again.
+- **27 December, first look at the 10% check** (Vicuna-7B TP, settings complete after pass 1, `results/sums`): all 8 whole runs on 2 GPUs are within 10%, but only 2 of 12 on 4 GPUs (-15.5 to +13.5%). Prefill is 6 to 9% too low everywhere. The other models wait until this is settled.
 
 **Phase 2 is finished when:** every setting has its samples or a listed reason why not. Training the predictors on the real data comes after that.
 

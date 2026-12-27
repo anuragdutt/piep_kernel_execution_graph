@@ -1,0 +1,51 @@
+command   python -m predict.check_sums --mode tp --datasets /dev/shm/partial/datasets --contexts 512 1024 2048 --limit 10 --out results/sums
+started   2026-12-27T11:24:45+00:00
+commit    8896e333755e80681d198212035c96f7627665fc
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 26.39 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 21.70 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 15.95 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 18.27 W, 0 MHz, 405 MHz
+
+11:24:47  left out: {'model': 'vicuna-7b', 'mode': 'tp', 'gpus': 2, 'batch': 32, 'prompt': 512, 'new_tokens': 512}: no measurement for ('vicuna-7b', 'tp', 2, 'norm', 'decode', 32.0, 512)
+11:24:47  left out: {'model': 'vicuna-7b', 'mode': 'tp', 'gpus': 2, 'batch': 32, 'prompt': 512, 'new_tokens': 1024}: no measurement for ('vicuna-7b', 'tp', 2, 'norm', 'decode', 32.0, 512)
+11:24:47  left out: {'model': 'vicuna-7b', 'mode': 'tp', 'gpus': 2, 'batch': 32, 'prompt': 1024, 'new_tokens': 512}: no measurement for ('vicuna-7b', 'tp', 2, 'norm', 'prefill', 32.0, 1024)
+11:24:47  left out: {'model': 'vicuna-7b', 'mode': 'tp', 'gpus': 2, 'batch': 32, 'prompt': 1024, 'new_tokens': 1024}: no measurement for ('vicuna-7b', 'tp', 2, 'norm', 'prefill', 32.0, 1024)
+11:24:47  left out: {'model': 'vicuna-7b', 'mode': 'tp', 'gpus': 2, 'batch': 64, 'prompt': 512, 'new_tokens': 512}: no measurement for ('vicuna-7b', 'tp', 2, 'embedding', 'prefill', 64.0, 512)
+11:24:47  left out: {'model': 'vicuna-7b', 'mode': 'tp', 'gpus': 2, 'batch': 64, 'prompt': 512, 'new_tokens': 1024}: no measurement for ('vicuna-7b', 'tp', 2, 'embedding', 'prefill', 64.0, 512)
+11:24:47  left out: {'model': 'vicuna-7b', 'mode': 'tp', 'gpus': 2, 'batch': 64, 'prompt': 1024, 'new_tokens': 512}: no measurement for ('vicuna-7b', 'tp', 2, 64.0, 1024.0)
+11:24:47  left out: {'model': 'vicuna-7b', 'mode': 'tp', 'gpus': 4, 'batch': 64, 'prompt': 512, 'new_tokens': 512}: no measurement for ('vicuna-7b', 'tp', 4, 'norm', 'decode', 64.0, 512)
+11:24:47  left out: {'model': 'vicuna-7b', 'mode': 'tp', 'gpus': 4, 'batch': 64, 'prompt': 512, 'new_tokens': 1024}: no measurement for ('vicuna-7b', 'tp', 4, 'norm', 'decode', 64.0, 512)
+11:24:47  left out: {'model': 'vicuna-7b', 'mode': 'tp', 'gpus': 4, 'batch': 64, 'prompt': 1024, 'new_tokens': 512}: no measurement for ('vicuna-7b', 'tp', 4, 'attention', 'prefill', 64.0, 1024)
+11:24:47                          mean   min   max  count
+11:24:47  model     gpus phase                           
+11:24:47  vicuna-7b 2    prefill  -7.4  -8.3  -5.8      8
+11:24:47                 decode   -2.0  -9.0   2.4      8
+11:24:47                 both     -2.3  -8.6   1.9      8
+11:24:47            4    prefill  -7.8  -9.0  -5.5     11
+11:24:47                 decode    5.8 -16.8  15.4     11
+11:24:47                 both      4.5 -15.5  13.5     11
+11:24:47  
+11:24:47  9 of 19 whole runs differ by more than 10 %:
+11:24:47      model mode  gpus  batch  prompt  new_tokens  measured_j  modules_j  communication_j   sum_j  difference_pct
+11:24:47  vicuna-7b   tp     4      8     512         512     12054.2     9463.8           4152.7 13616.5            13.0
+11:24:47  vicuna-7b   tp     4      8     512        1024     23845.4    19291.2           7781.2 27072.4            13.5
+11:24:47  vicuna-7b   tp     4      8    1024         512     13645.8    10541.3           4608.9 15150.2            11.0
+11:24:47  vicuna-7b   tp     4      8    1024        1024     25768.2    21093.8           8161.1 29254.9            13.5
+11:24:47  vicuna-7b   tp     4     16     512         512     14733.0    11684.0           4683.9 16367.9            11.1
+11:24:47  vicuna-7b   tp     4     16     512        1024     28787.1    24090.0           8311.3 32401.3            12.6
+11:24:47  vicuna-7b   tp     4     32     512         512     22310.5    14883.2           5179.9 20063.1           -10.1
+11:24:47  vicuna-7b   tp     4     32     512        1024     47388.3    31811.4           8245.6 40057.0           -15.5
+11:24:47  vicuna-7b   tp     4     32    1024         512     31285.6    19642.6           7214.0 26856.6           -14.2
+11:24:47  
+11:24:47  whole runs within 10 %: 10 of 19
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 36, 26.39 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 21.74 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 15.83 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 18.38 W, 0 MHz, 405 MHz
+ended     2026-12-27T11:24:48+00:00, 3 s, exit code 1: FAILED
