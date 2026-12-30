@@ -1,0 +1,101 @@
+command   python -m experiments.run_steps --model vicuna-7b --gpus 4 --context 1024 --samples 10 --warm-up setting --stretch 30.0 --longest-warm-up 600.0 --idle-seconds 30.0 --clock-interval 0.5 --data-dir data/collection
+started   2026-12-30T08:42:29+00:00
+commit    16a48769edb9f8cb4dac009ac95480da095da5b7
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 76, 116.71 W, 1875 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 71, 96.54 W, 1860 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 17.10 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 29, 19.09 W, 0 MHz, 405 MHz
+
+08:42:50  writing data/collection/2026-12-30_08-42-48_steps-vicuna-7b-tp4
+08:47:37  vicuna-7b tp4 batch 8 context 1024 with AllReduce: 10 samples of 340 steps
+08:49:56  vicuna-7b tp4 batch 8 context 1024 without AllReduce: 10 samples of 385 steps
+08:52:16  GPU 2 failed:
+08:52:16  Traceback (most recent call last):
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 38, in _process
+08:52:16      function(rank, gpus, *args)
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 113, in run
+08:52:16      rows = profile_steps(engine, several, 2 * len(engine.blocks) if on else 0)
+08:52:16             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 78, in profile_steps
+08:52:16      raise RuntimeError(f"the profiler lost kernels in {TRIES} rounds, the last time it found {found}")
+08:52:16  RuntimeError: the profiler lost kernels in 5 rounds, the last time it found [(2048, 31101), (2048, 31104), (2048, 31102), (2048, 31104)]
+08:52:16  GPU 0 failed:
+08:52:16  Traceback (most recent call last):
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 38, in _process
+08:52:16      function(rank, gpus, *args)
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 113, in run
+08:52:16      rows = profile_steps(engine, several, 2 * len(engine.blocks) if on else 0)
+08:52:16             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 78, in profile_steps
+08:52:16      raise RuntimeError(f"the profiler lost kernels in {TRIES} rounds, the last time it found {found}")
+08:52:16  RuntimeError: the profiler lost kernels in 5 rounds, the last time it found [(2048, 31101), (2048, 31104), (2048, 31102), (2048, 31104)]
+08:52:16  GPU 1 failed:
+08:52:16  Traceback (most recent call last):
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 38, in _process
+08:52:16      function(rank, gpus, *args)
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 113, in run
+08:52:16      rows = profile_steps(engine, several, 2 * len(engine.blocks) if on else 0)
+08:52:16             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 78, in profile_steps
+08:52:16      raise RuntimeError(f"the profiler lost kernels in {TRIES} rounds, the last time it found {found}")
+08:52:16  RuntimeError: the profiler lost kernels in 5 rounds, the last time it found [(2048, 31101), (2048, 31104), (2048, 31102), (2048, 31104)]
+08:52:16  
+08:52:16  
+08:52:16  
+08:52:16  GPU 3 failed:
+08:52:16  Traceback (most recent call last):
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 38, in _process
+08:52:16      function(rank, gpus, *args)
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 113, in run
+08:52:16      rows = profile_steps(engine, several, 2 * len(engine.blocks) if on else 0)
+08:52:16             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+08:52:16    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 78, in profile_steps
+08:52:16      raise RuntimeError(f"the profiler lost kernels in {TRIES} rounds, the last time it found {found}")
+08:52:16  RuntimeError: the profiler lost kernels in 5 rounds, the last time it found [(2048, 31101), (2048, 31104), (2048, 31102), (2048, 31104)]
+08:52:16  
+08:52:16  W1230 08:52:16.745000 1574228 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 1574401 via signal SIGTERM
+08:52:16  W1230 08:52:16.747000 1574228 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 1574402 via signal SIGTERM
+08:52:16  W1230 08:52:16.747000 1574228 site-packages/torch/multiprocessing/spawn.py:169] Terminating process 1574403 via signal SIGTERM
+08:52:18  Traceback (most recent call last):
+08:52:18    File "<frozen runpy>", line 198, in _run_module_as_main
+08:52:18    File "<frozen runpy>", line 88, in _run_code
+08:52:18    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 144, in <module>
+08:52:18      main()
+08:52:18    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 139, in main
+08:52:18      launch(run, args.gpus, args, r.folder, missing)
+08:52:18    File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 54, in launch
+08:52:18      mp.spawn(_process, args=(function, gpus, store.port, args), nprocs=gpus, join=True)
+08:52:18    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 340, in spawn
+08:52:18      return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+08:52:18             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+08:52:18    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 296, in start_processes
+08:52:18      while not context.join():
+08:52:18                ^^^^^^^^^^^^^^
+08:52:18    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 215, in join
+08:52:18      raise ProcessRaisedException(msg, error_index, failed_process.pid)
+08:52:18  torch.multiprocessing.spawn.ProcessRaisedException: 
+08:52:18  
+08:52:18  -- Process 0 terminated with the following error:
+08:52:18  Traceback (most recent call last):
+08:52:18    File "/home/adutt/anaconda3/envs/piep-rebuild/lib/python3.11/site-packages/torch/multiprocessing/spawn.py", line 90, in _wrap
+08:52:18      fn(i, *args)
+08:52:18    File "/home/adutt/piep_kernel_execution_graph/engine/launch.py", line 38, in _process
+08:52:18      function(rank, gpus, *args)
+08:52:18    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 113, in run
+08:52:18      rows = profile_steps(engine, several, 2 * len(engine.blocks) if on else 0)
+08:52:18             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+08:52:18    File "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py", line 78, in profile_steps
+08:52:18      raise RuntimeError(f"the profiler lost kernels in {TRIES} rounds, the last time it found {found}")
+08:52:18  RuntimeError: the profiler lost kernels in 5 rounds, the last time it found [(2048, 31101), (2048, 31104), (2048, 31102), (2048, 31104)]
+08:52:18  
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 70, 101.08 W, 330 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 63, 87.72 W, 345 MHz, 5000 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 68, 99.28 W, 345 MHz, 5000 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 62, 83.55 W, 360 MHz, 5000 MHz
+ended     2026-12-30T08:52:19+00:00, 590 s, exit code 1: FAILED

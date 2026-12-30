@@ -1,0 +1,29 @@
+command   python -m experiments.run_model --model vicuna-7b --mode tp --gpus 2 --samples 30 --shortest-full-sample 5.0 --warm-up setting --stretch 30.0 --longest-warm-up 600.0 --idle-seconds 30.0 --clock-interval 0.5 --data-dir data/collection
+started   2026-12-30T03:19:25+00:00
+commit    16a48769edb9f8cb4dac009ac95480da095da5b7
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 42, 27.93 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 38, 22.17 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 15.89 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 17.69 W, 0 MHz, 405 MHz
+
+03:20:00  writing data/collection/2026-12-30_03-19-58_model-vicuna-7b-tp2
+03:35:33  vicuna-7b tp2 batch 8 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+03:42:52  vicuna-7b tp2 batch 8 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+03:59:10  vicuna-7b tp2 batch 16 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+04:08:46  vicuna-7b tp2 batch 16 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+04:30:17  vicuna-7b tp2 batch 32 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+04:44:36  vicuna-7b tp2 batch 32 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+05:16:54  vicuna-7b tp2 batch 64 prompt 512 full, 1024 new tokens: 30 samples of 1 runs
+05:39:21  vicuna-7b tp2 batch 64 prompt 1024 full, 512 new tokens: 30 samples of 1 runs
+05:39:26  finished data/collection/2026-12-30_03-19-58_model-vicuna-7b-tp2
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 72, 111.85 W, 315 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 66, 94.22 W, 270 MHz, 5000 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 16.01 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 18.73 W, 0 MHz, 405 MHz
+ended     2026-12-30T05:39:26+00:00, 8401 s, exit code 0: finished

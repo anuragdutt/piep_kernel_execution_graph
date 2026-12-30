@@ -1,0 +1,29 @@
+command   python -m experiments.run_steps --model vicuna-7b --gpus 2 --context 1024 --samples 10 --warm-up setting --stretch 30.0 --longest-warm-up 600.0 --idle-seconds 30.0 --clock-interval 0.5 --data-dir data/collection
+started   2026-12-30T08:21:38+00:00
+commit    16a48769edb9f8cb4dac009ac95480da095da5b7
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 64, 99.78 W, 0 MHz, 810 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 58, 82.85 W, 0 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 59, 98.48 W, 495 MHz, 5000 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 55, 83.42 W, 360 MHz, 5000 MHz
+
+08:21:59  writing data/collection/2026-12-30_08-21-57_steps-vicuna-7b-tp2
+08:26:46  vicuna-7b tp2 batch 8 context 1024 with AllReduce: 10 samples of 316 steps
+08:28:58  vicuna-7b tp2 batch 8 context 1024 without AllReduce: 10 samples of 331 steps
+08:31:10  vicuna-7b tp2 batch 16 context 1024 with AllReduce: 10 samples of 241 steps
+08:33:21  vicuna-7b tp2 batch 16 context 1024 without AllReduce: 10 samples of 256 steps
+08:35:40  vicuna-7b tp2 batch 32 context 1024 with AllReduce: 10 samples of 175 steps
+08:37:50  vicuna-7b tp2 batch 32 context 1024 without AllReduce: 10 samples of 187 steps
+08:40:15  vicuna-7b tp2 batch 64 context 1024 with AllReduce: 10 samples of 121 steps
+08:42:25  vicuna-7b tp2 batch 64 context 1024 without AllReduce: 10 samples of 132 steps
+08:42:29  finished data/collection/2026-12-30_08-21-57_steps-vicuna-7b-tp2
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 77, 116.71 W, 1860 MHz, 7600 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 71, 96.54 W, 1860 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 17.10 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 29, 19.09 W, 0 MHz, 405 MHz
+ended     2026-12-30T08:42:29+00:00, 1251 s, exit code 0: finished
