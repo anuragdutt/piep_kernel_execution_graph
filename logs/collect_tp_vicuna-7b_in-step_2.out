@@ -54,3 +54,6 @@ vicuna-7b tp4 batch 32 context 1024 without AllReduce: 10 samples of 338 steps
 vicuna-7b tp4 batch 64 context 1024 with AllReduce: 10 samples of 153 steps
 vicuna-7b tp4 batch 64 context 1024 without AllReduce: 10 samples of 232 steps
 finished data/collection/2026-12-30_10-20-19_steps-vicuna-7b-tp4
+pushed: Data: vicuna-7b tp, pass 1 of 2
+nothing to do: every size has its samples
+nothing to do: every size has its samples
