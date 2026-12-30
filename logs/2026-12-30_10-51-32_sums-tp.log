@@ -1,0 +1,29 @@
+command   python -m predict.check_sums --mode tp --datasets datasets --contexts 512 1024 2048 --limit 10 --out results/sums
+started   2026-12-30T10:51:32+00:00
+commit    2feee01c7b408242903b9ee445fb2f0589b1f6e2
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 37, 26.56 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 21.56 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 32, 16.14 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 17.67 W, 0 MHz, 405 MHz
+
+10:51:35                          mean  min  max  count
+10:51:35  model     gpus phase                         
+10:51:35  vicuna-7b 2    prefill  -3.6 -8.4  5.8     16
+10:51:35                 decode   -0.4 -4.0  3.1     16
+10:51:35                 both     -0.5 -2.7  2.2     16
+10:51:35            4    prefill  -7.1 -9.1 -4.3     16
+10:51:35                 decode   -0.9 -9.3  6.8     16
+10:51:35                 both     -1.8 -9.3  3.7     16
+10:51:35  
+10:51:35  whole runs within 10 %: 32 of 32
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 37, 26.60 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 35, 21.71 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 16.26 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 17.74 W, 0 MHz, 405 MHz
+ended     2026-12-30T10:51:35+00:00, 3 s, exit code 0: finished
