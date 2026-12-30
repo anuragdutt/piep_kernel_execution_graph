@@ -1,0 +1,9 @@
+                                   settings  samples   hours
+tp communication                         58     1740     4.0
+tp vicuna-7b modules                    216     3800    10.3
+tp vicuna-7b decode steps                16      480     1.7
+tp vicuna-7b prefill runs                16      480     1.1
+tp vicuna-7b full runs                   32      960       ?
+total without full runs: 0.7 days
+nothing to do: every size has its samples
+nothing to do: every size has its samples
