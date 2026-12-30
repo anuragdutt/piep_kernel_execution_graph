@@ -76,7 +76,7 @@ def test_comparison_with_known_numbers(tmp_path):
                            dict(base, kind="model", phase="full", prompt=512, new_tokens=512, energy_per_call_j=1e6)]  # another average context
                         + [dict(kind="communication", mode="tp", module="allreduce", num_gpus=2, phase="decode", message_bytes=8 * 4096 * 2, wall_power_w=700)])
     inside = pd.DataFrame([dict(model="vicuna-7b", mode="tp", gpus=2, batch=8, prompt=p, phase="decode", operation="allreduce",
-                                message_bytes=8 * 4096 * 2, observed_us=us) for p, us in ((512, 40), (1024, 60))])
+                                message_bytes=8 * 4096 * 2, observed_us=us, events=640) for p, us in ((512, 40), (1024, 60))])
     row, = compare_allreduce.compare(steps, kernels, data, inside, catalog()).to_dict("records")
     calls = 4 * 32 + 3  # two norms, attention and MLP in each of the 32 blocks, then embedding, last norm and head
     expected = dict(with_j=20, without_j=12, allreduce_in_step_j=8, with_ms=20, without_ms=15, allreduce_in_step_ms=5,

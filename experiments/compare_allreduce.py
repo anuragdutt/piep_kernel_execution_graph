@@ -24,7 +24,7 @@ import pandas as pd
 
 from engine.models import load_config
 from predict.composition import catalog
-from predict.data import load
+from predict.data import load, mean_duration
 
 from .build_dataset import load_run, outliers, problem, resource_readings
 
@@ -75,7 +75,7 @@ def compare(steps, kernels, data, inside, calls):
     contexts = sorted(data[(data["kind"] == "module") & (data["module"] == "attention") & (data["phase"] == "decode")]["sequence_length"].unique())
     power = data[data["kind"] == "communication"].groupby(["num_gpus", "phase", "message_bytes"])["wall_power_w"].mean()
     inside = inside[(inside["mode"] == "tp") & (inside["phase"] == "decode")]
-    duration = inside.groupby(["model", "gpus", "batch", "message_bytes"])["observed_us"].mean() / 1e6
+    duration = mean_duration(inside, ["model", "gpus", "batch", "message_bytes"], "observed_us") / 1e6
     profile = kernels.groupby([*SETTING, "allreduce"])[["compute_us", "communication_us", "idle_us"]].mean() / 1e3
     out, runs = [], whole_run_steps(data)
     for setting in dict.fromkeys(i[:-1] for i in steps.index):

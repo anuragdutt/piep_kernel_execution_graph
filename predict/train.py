@@ -22,7 +22,7 @@ from joblib import Parallel, delayed
 
 from . import alpha_beta
 from .composition import COMMUNICATION, Composition, Example, catalog, parts_of_run
-from .data import ALL_FEATURES, FEATURES, TARGETS, leave_out, load, mape, split_by_setting
+from .data import ALL_FEATURES, FEATURES, TARGETS, leave_out, load, mape, mean_duration, split_by_setting
 from .regressors import candidates, tune
 
 ONE_REGRESSOR = ["family", "module", "phase"]
@@ -137,7 +137,7 @@ def check_communication(calibration, inside, mode_operations):
         real = inside[(inside["operation"] == operation) & (inside["gpus"] == gpus) & (inside["phase"] == phase)]
         error = None
         if len(real):
-            mean = real.groupby("message_bytes")["observed_us"].mean() / 1e6
+            mean = mean_duration(real, ["message_bytes"], "observed_us") / 1e6
             error = mape([alpha_beta.seconds(c, operation, gpus, s) for s in mean.index], mean)
         rows.append(dict(operation=operation, gpus=gpus, phase=phase, **c, mape_inside_real_runs=error))
     return rows

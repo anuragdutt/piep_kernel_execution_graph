@@ -72,7 +72,7 @@ def datasets(tmp_path_factory):
                                     sizes.add((gpus, p.phase, p.message_bytes))
                                     if new == NEW_TOKENS[0]:
                                         inside.append(dict(model=model, mode="tp", gpus=gpus, batch=batch, prompt=prompt, operation="allreduce",
-                                                           phase=p.phase, message_bytes=p.message_bytes, waiting_us=0.0,
+                                                           phase=p.phase, message_bytes=p.message_bytes, waiting_us=0.0, events=32,
                                                            observed_us=transfer_seconds(gpus, p.message_bytes) * 1e6))
                                 else:
                                     j = compute(c, p.module, gpus, batch, p.length if p.phase == "prefill" else 1, p.length)[1]

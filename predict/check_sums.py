@@ -17,7 +17,7 @@ from pathlib import Path
 import pandas as pd
 
 from .composition import COMMUNICATION, catalog, parts_of_run
-from .data import load
+from .data import load, mean_duration
 
 
 def allreduce_in_step(steps):
@@ -35,7 +35,7 @@ def sums(data, inside, steps, calls, contexts):
     modules = data[data["kind"] == "module"].groupby(
         ["model", "mode", "num_gpus", "module", "phase", "batch_size", "sequence_length"])["energy_per_call_j"].mean()
     power = data[data["kind"] == "communication"].groupby(["module", "num_gpus", "phase", "message_bytes"])["wall_power_w"].mean()
-    duration = inside.groupby(["model", "mode", "gpus", "batch", "prompt", "operation", "phase", "message_bytes"])["observed_us"].mean() / 1e6
+    duration = mean_duration(inside, ["model", "mode", "gpus", "batch", "prompt", "operation", "phase", "message_bytes"], "observed_us") / 1e6
     setting = ["model", "mode", "num_gpus", "batch_size", "prompt"]
     prefills = data[data["kind"] == "prefill"].groupby(setting)["energy_per_call_j"].mean()
     full = data[data["kind"] == "model"].groupby([*setting, "new_tokens"])["energy_per_call_j"].mean()

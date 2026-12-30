@@ -28,6 +28,13 @@ def load(folder):
     return data
 
 
+def mean_duration(inside, keys, column):
+    """Mean of `column` over the single communications, for every combination of `keys`. A row of inside.csv is the mean
+    over `events` of them."""
+    total = inside.assign(total=inside[column] * inside["events"]).groupby(keys)[["total", "events"]].sum()
+    return total["total"] / total["events"]
+
+
 def check_features(names):
     bad = [n for n in names if "wall" in n or "idle" in n or n.startswith("energy")]
     assert not bad, f"measured wall energy must never be a feature: {bad}"

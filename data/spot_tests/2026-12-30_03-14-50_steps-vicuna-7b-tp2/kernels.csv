@@ -1,0 +1,5 @@
+model,gpus,batch,context,allreduce,gpu,steps,kernels,compute_us,communication_us,idle_us,span_us
+vicuna-7b,2,8,1024,True,0,32,1036.00,17401.06,4757.60,1403.60,23562.26
+vicuna-7b,2,8,1024,True,1,32,1036.00,17439.79,1396.93,4810.98,23647.69
+vicuna-7b,2,8,1024,False,0,32,972.00,17445.51,0.00,736.03,18181.54
+vicuna-7b,2,8,1024,False,1,32,972.00,17403.71,0.00,693.04,18096.75

@@ -2,11 +2,14 @@
 import csv
 import json
 
+import pandas as pd
 import pytest
 
 from experiments.build_dataset import build
+from experiments.run_inside import COLUMNS
 from experiments.measure import good_samples
 from experiments.settings import run_cache
+from predict.data import mean_duration
 
 ENERGY_WORDS = ("wall", "idle")
 
@@ -91,6 +94,26 @@ def test_runs_with_another_cache_length_are_left_out(tmp_path):
     assert sum("1536 tokens instead of 2048" in r["reason"] for r in read(tmp_path / "out", "rejected")) == 2
     keys = ("model", "prompt", "new_tokens", "cache")
     assert good_samples(tmp_path / "data", "model", keys) == {("vicuna-7b", 512, 1024, 1536): 2, ("vicuna-7b", 512, 1024, 2048): 2}
+
+
+def test_communication_in_runs_is_averaged_per_round(tmp_path):
+    """The mean over all communications must be the same from the short table as from the raw file."""
+    make_run(tmp_path / "data", "a", [800])
+    make_run(tmp_path / "data", "b", [800])
+    raw = [dict(model="vicuna-7b", mode="tp", gpus=2, phase="decode", batch=8, prompt=512, context=512 + n, operation="allreduce",
+                message_bytes=65536, round=n, event=i, observed_us=10 * n + i, transfer_us=8, waiting_us=10 * n + i - 8, gap_us="",
+                per_gpu_us="1 2") for n, events in ((0, 2), (1, 6)) for i in range(events)]
+    for name, columns in (("a", COLUMNS), ("b", [c for c in COLUMNS if c != "per_gpu_us"])):  # b: from before the correction
+        with open(tmp_path / "data" / name / "inside.csv", "w", newline="") as f:
+            writer = csv.DictWriter(f, columns, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(raw)
+    build(tmp_path / "data", None, tmp_path / "out")
+    rows = read(tmp_path / "out", "inside")
+    assert [(r["run"], r["round"], r["events"], r["observed_us"], r["gap_us"]) for r in rows] == [("a", "0", "2", "0.5", ""), ("a", "1", "6", "12.5", "")]
+    mean = mean_duration(pd.DataFrame(rows).astype({"observed_us": float, "events": int}), ["message_bytes"], "observed_us")
+    assert list(mean) == [pytest.approx(sum(r["observed_us"] for r in raw) / 8)]
+    assert "drift" in read(tmp_path / "out", "rejected")[-1]["reason"]
 
 
 def test_outliers(tmp_path):

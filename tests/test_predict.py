@@ -85,7 +85,7 @@ def test_alpha_beta_are_recovered(noise):
             rows.append(dict(operation="allreduce", gpus=4, phase="decode", message_bytes=size, gpu0_us=t, gpu1_us=t + 3,
                              gpu2_us=t + 1, gpu3_us=t + 9))  # GPU 0 arrived last
     powers = pd.DataFrame([dict(module="allreduce", num_gpus=4, phase="decode", wall_power_w=800.0, idle_empty_w=500.0)])
-    waiting = pd.DataFrame([dict(operation="allreduce", gpus=4, phase="decode", waiting_us=30.0)])
+    waiting = pd.DataFrame([dict(operation="allreduce", gpus=4, phase="decode", waiting_us=us, events=n) for us, n in ((10.0, 1), (40.0, 2))])
     c = alpha_beta.calibrate(pd.DataFrame(rows), powers, waiting)["allreduce", 4, "decode"]
     assert c["alpha_s"] == pytest.approx(alpha, rel=0.02) and c["beta_s_per_byte"] == pytest.approx(beta, rel=0.02)
     assert c["waiting_s"] == pytest.approx(30e-6)

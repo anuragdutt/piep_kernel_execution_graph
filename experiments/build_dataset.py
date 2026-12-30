@@ -9,7 +9,9 @@ Every sample has an ID, <run folder>#<line in windows.jsonl>, which joins the fi
   energy.csv            measured wall energy, kept apart so that it cannot slip in as a feature
   rejected.csv          every sample that was left out, with the reason
   steps.csv             energy and time that the AllReduces add to a real TP decode step, one row per program start
-  transfers.csv, inside.csv   durations of single transfers, and of the communication inside real runs
+  transfers.csv         durations of single transfers
+  inside.csv            durations of the communication inside real runs: the means of every profiled round, over `events`
+                        communications. The single ones stay in the raw files; for 12 models they would be too large for GitHub
   runs.csv              the run folders used: commit, command and SHA-256 of the meter file
 
 Values "per call" are for one call of a module, one transfer, one prefill or one complete run. A sample is rejected if
@@ -153,6 +155,22 @@ def outliers(samples, limit):
     return out
 
 
+ROUND = ("run", "model", "mode", "gpus", "phase", "batch", "prompt", "context", "operation", "message_bytes", "round")
+DURATIONS = ("observed_us", "transfer_us", "waiting_us", "gap_us")
+
+
+def rounds(rows):
+    """One row per profiled round and message size, with the number of communications and their mean durations."""
+    groups = {}
+    for r in rows:
+        groups.setdefault(tuple(r[k] for k in ROUND), []).append(r)
+    out = []
+    for key, events in groups.items():
+        values = {name: [float(r[name]) for r in events if r[name]] for name in DURATIONS}
+        out.append(dict(zip(ROUND, key), events=len(events), **{name: statistics.fmean(v) if v else None for name, v in values.items()}))
+    return out
+
+
 def step_rows(steps):
     """What the AllReduces add to a decode step: the mean step with them minus the mean step without them, for every
     program start and setting. steps: [(static, None, energy)] as made by collect()."""
@@ -209,7 +227,8 @@ def collect(data_dir, limit):
                         rejected.append(dict(sample_id=f"{info['label']}/inside.csv", setting="",
                                              reason="waiting times spoiled by the drift of the profiler's clocks"))
                         continue
-                    table += [{"run": info["label"], **r} for r in rows]
+                    rows = [{"run": info["label"], **r} for r in rows]
+                    table += rounds(rows) if name == "inside" else rows
     if limit is not None:
         far = outliers([*samples, *steps], limit)
         rejected += [dict(sample_id=s["sample_id"], setting=s["setting"], reason=far[s["sample_id"]])
