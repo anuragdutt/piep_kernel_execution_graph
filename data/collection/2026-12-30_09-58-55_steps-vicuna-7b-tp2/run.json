@@ -1,0 +1,70 @@
+{
+ "label": "2026-12-30_09-58-55_steps-vicuna-7b-tp2",
+ "command": [
+  "/home/adutt/piep_kernel_execution_graph/experiments/run_steps.py",
+  "--model",
+  "vicuna-7b",
+  "--gpus",
+  "2",
+  "--context",
+  "1024",
+  "--samples",
+  "30",
+  "--warm-up",
+  "setting",
+  "--stretch",
+  "30.0",
+  "--longest-warm-up",
+  "600.0",
+  "--idle-seconds",
+  "30.0",
+  "--clock-interval",
+  "0.5",
+  "--data-dir",
+  "data/collection"
+ ],
+ "settings": {
+  "model": "vicuna-7b",
+  "gpus": 2,
+  "batches": [
+   8,
+   16,
+   32,
+   64
+  ],
+  "context": 1024,
+  "samples": 30,
+  "sample_seconds": [
+   5,
+   6
+  ],
+  "warm_up": "setting",
+  "change": 0.01,
+  "stretch": 30.0,
+  "longest_warm_up": 600.0,
+  "idle_seconds": 30.0,
+  "clock_interval": 0.5,
+  "data_dir": "data/collection"
+ },
+ "commit": "cf726761fcf6331dd14e9990d194643ca147fbc1",
+ "uncommitted_changes": [],
+ "host": "guppy.fsl.cs.sunysb.edu",
+ "kernel": "6.8.0-163-generic",
+ "python": "3.11.18",
+ "torch": "2.7.1+cu126",
+ "cuda": "12.6",
+ "nccl": [
+  2,
+  26,
+  2
+ ],
+ "transformers": "4.55.4",
+ "driver": "550.163.01",
+ "meters": {
+  "usb-FTDI_FT232R_USB_UART_A600438w-if00-port0": "ttyUSB1",
+  "usb-FTDI_FT232R_USB_UART_A600438N-if00-port0": "ttyUSB0"
+ },
+ "nccl_environment": {},
+ "cuda_memory_setting": "expandable_segments:True",
+ "started": "2026-12-30T09:58:56+00:00"
+}

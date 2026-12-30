@@ -1,0 +1,20 @@
+command   python -m experiments.run_inside --model vicuna-7b --mode tp --gpus 4 --prefills 20 --decode-steps 320 --full-runs 3 --data-dir data/collection
+started   2026-12-30T09:15:52+00:00
+commit    cf726761fcf6331dd14e9990d194643ca147fbc1
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 27.72 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 37, 21.89 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 16.47 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 29, 18.02 W, 0 MHz, 405 MHz
+
+09:15:54  nothing to do: every setting has its rounds
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 41, 27.57 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 37, 21.83 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 16.43 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 29, 18.24 W, 0 MHz, 405 MHz
+ended     2026-12-30T09:15:55+00:00, 2 s, exit code 0: finished

@@ -1,0 +1,20 @@
+command   python -m experiments.run_steps --model vicuna-7b --gpus 2 --context 1024 --samples 20 --warm-up setting --stretch 30.0 --longest-warm-up 600.0 --idle-seconds 30.0 --clock-interval 0.5 --data-dir data/collection
+started   2026-12-30T09:35:48+00:00
+commit    cf726761fcf6331dd14e9990d194643ca147fbc1
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 74, 109.23 W, 345 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 68, 89.94 W, 300 MHz, 810 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 71, 95.14 W, 375 MHz, 810 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 67, 83.54 W, 0 MHz, 810 MHz
+
+09:36:06  nothing to do: every setting has its samples
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 63, 30.88 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 59, 24.15 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 60, 22.60 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 58, 19.71 W, 0 MHz, 405 MHz
+ended     2026-12-30T09:36:07+00:00, 19 s, exit code 0: finished

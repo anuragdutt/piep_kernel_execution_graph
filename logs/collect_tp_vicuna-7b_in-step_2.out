@@ -7,3 +7,50 @@ tp vicuna-7b full runs                   32      960       ?
 total without full runs: 0.7 days
 nothing to do: every size has its samples
 nothing to do: every size has its samples
+pushed: Data: communication tp, pass 1 of 2
+nothing to do: every setting has its samples
+nothing to do: every setting has its samples
+nothing to do: every setting has its rounds
+nothing to do: every setting has its samples
+nothing to do: every setting has its samples
+nothing to do: every setting has its rounds
+nothing to do: every setting has its samples
+writing data/collection/2026-12-30_09-16-32_steps-vicuna-7b-tp4
+vicuna-7b tp4 batch 16 context 1024 with AllReduce: 10 samples of 340 steps
+vicuna-7b tp4 batch 16 context 1024 without AllReduce: 10 samples of 391 steps
+vicuna-7b tp4 batch 32 context 1024 with AllReduce: 10 samples of 243 steps
+vicuna-7b tp4 batch 32 context 1024 without AllReduce: 10 samples of 339 steps
+vicuna-7b tp4 batch 64 context 1024 with AllReduce: 10 samples of 154 steps
+vicuna-7b tp4 batch 64 context 1024 without AllReduce: 10 samples of 232 steps
+finished data/collection/2026-12-30_09-16-32_steps-vicuna-7b-tp4
+nothing to do: every setting has its samples
+writing data/collection/2026-12-30_09-36-28_steps-vicuna-7b-tp4
+vicuna-7b tp4 batch 8 context 1024 with AllReduce: 10 samples of 340 steps
+vicuna-7b tp4 batch 8 context 1024 without AllReduce: 10 samples of 385 steps
+vicuna-7b tp4 batch 16 context 1024 with AllReduce: 10 samples of 283 steps
+vicuna-7b tp4 batch 16 context 1024 without AllReduce: 10 samples of 392 steps
+vicuna-7b tp4 batch 32 context 1024 with AllReduce: 10 samples of 245 steps
+vicuna-7b tp4 batch 32 context 1024 without AllReduce: 10 samples of 339 steps
+vicuna-7b tp4 batch 64 context 1024 with AllReduce: 10 samples of 154 steps
+vicuna-7b tp4 batch 64 context 1024 without AllReduce: 10 samples of 232 steps
+finished data/collection/2026-12-30_09-36-28_steps-vicuna-7b-tp4
+writing data/collection/2026-12-30_09-58-55_steps-vicuna-7b-tp2
+vicuna-7b tp2 batch 8 context 1024 with AllReduce: 10 samples of 316 steps
+vicuna-7b tp2 batch 8 context 1024 without AllReduce: 10 samples of 331 steps
+vicuna-7b tp2 batch 16 context 1024 with AllReduce: 10 samples of 242 steps
+vicuna-7b tp2 batch 16 context 1024 without AllReduce: 10 samples of 257 steps
+vicuna-7b tp2 batch 32 context 1024 with AllReduce: 10 samples of 175 steps
+vicuna-7b tp2 batch 32 context 1024 without AllReduce: 10 samples of 187 steps
+vicuna-7b tp2 batch 64 context 1024 with AllReduce: 10 samples of 121 steps
+vicuna-7b tp2 batch 64 context 1024 without AllReduce: 10 samples of 132 steps
+finished data/collection/2026-12-30_09-58-55_steps-vicuna-7b-tp2
+writing data/collection/2026-12-30_10-20-19_steps-vicuna-7b-tp4
+vicuna-7b tp4 batch 8 context 1024 with AllReduce: 10 samples of 343 steps
+vicuna-7b tp4 batch 8 context 1024 without AllReduce: 10 samples of 388 steps
+vicuna-7b tp4 batch 16 context 1024 with AllReduce: 10 samples of 279 steps
+vicuna-7b tp4 batch 16 context 1024 without AllReduce: 10 samples of 394 steps
+vicuna-7b tp4 batch 32 context 1024 with AllReduce: 10 samples of 245 steps
+vicuna-7b tp4 batch 32 context 1024 without AllReduce: 10 samples of 338 steps
+vicuna-7b tp4 batch 64 context 1024 with AllReduce: 10 samples of 153 steps
+vicuna-7b tp4 batch 64 context 1024 without AllReduce: 10 samples of 232 steps
+finished data/collection/2026-12-30_10-20-19_steps-vicuna-7b-tp4
