@@ -1,6 +1,7 @@
 """The AllReduce test: skipping the AllReduces changes nothing else, and the comparison finds a known cost."""
 import json
 import sys
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -35,6 +36,28 @@ def test_time_without_a_kernel():
     assert row == dict(steps=1, kernels=3, compute_us=20, communication_us=20, idle_us=10, span_us=45)
     half = per_step([(False, 0, 10_000), (False, 20_000, 30_000), (True, 25_000, 45_000)], 2)
     assert half["kernels"] == 1.5 and half["idle_us"] == 5
+
+
+@pytest.mark.parametrize("bad_rounds", [0, 2, 99])
+def test_lost_profiler_records_do_not_end_the_program(monkeypatch, capsys, bad_rounds):
+    """3 forward kernels and 2 AllReduces per step. In a bad round this GPU's profiler has lost one forward kernel."""
+    whole = sorted((n % 5 > 2, 1000 * n, 1000 * n + 500) for n in range(5 * run_steps.STEPS))
+    rounds = []
+
+    def kernels(function):
+        function()
+        rounds.append(1)
+        return sorted(whole[1:] if len(rounds) <= bad_rounds else whole, key=lambda k: k[1])
+
+    def all_gather(out, mine):  # the other GPU lost nothing
+        out[:] = [mine, (2 * run_steps.STEPS, 3 * run_steps.STEPS)] if isinstance(mine, tuple) else [mine, mine]
+    monkeypatch.setattr(run_steps, "gpu_kernels", kernels)
+    monkeypatch.setattr(run_steps.dist, "all_gather_object", all_gather)
+    steps = []
+    rows = run_steps.profile_steps(SimpleNamespace(gpus=2, rank=0), steps.append, 2)
+    assert len(rounds) == min(bad_rounds + 1, run_steps.TRIES) and set(steps) == {run_steps.STEPS}
+    assert [r["kernels"] for r in rows] == ([] if bad_rounds == 99 else [5, 5])
+    assert ("no kernel times" in capsys.readouterr().out) == (bad_rounds == 99)
 
 
 def make_steps(folder, allreduce, watts, seconds_per_step, gpus=2, changes=()):
@@ -85,6 +108,8 @@ def test_comparison_with_known_numbers(tmp_path):
                     whole_run_j=25, whole_run_ms=25, whole_run_w=1000, step_error_pct=-20, with_gpu_w=300, with_clock_mhz=1800, without_clock_mhz=1600,
                     compute_with_ms=8, communication_with_ms=2, communication_without_ms=0, idle_without_ms=1, samples_with=4)
     assert {k: row[k] for k in expected} == pytest.approx(expected, rel=0.01)
+    row, = compare_allreduce.compare(steps, kernels[~kernels["allreduce"]], data, inside, catalog()).to_dict("records")
+    assert "compute_with_ms" not in row and row["compute_without_ms"] == 8 and row["with_j"] == pytest.approx(20)  # lost kernel times
 
 
 def test_energy_of_the_allreduces_in_a_step(tmp_path):

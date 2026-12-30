@@ -103,7 +103,8 @@ def compare(steps, kernels, data, inside, calls):
         for name, s in (("with", real), ("without", skipped)):
             row.update({f"{name}_gpu_w": s["gpu_w"], f"{name}_clock_mhz": s["clock_mhz"]})
         for on, name in ((True, "with"), (False, "without")):
-            row.update({f"{k[:-3]}_{name}_ms": v for k, v in profile.loc[(*setting, on)].items()})
+            if (*setting, on) in profile.index:  # the profiler may have lost kernels in every start
+                row.update({f"{k[:-3]}_{name}_ms": v for k, v in profile.loc[(*setting, on)].items()})
         out.append(row)
     return pd.DataFrame(out)
 

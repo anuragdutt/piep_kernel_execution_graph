@@ -16,7 +16,8 @@ compare_allreduce.py sets the results against the modules and AllReduces measure
 
   windows.jsonl   the energy samples, kind "step", with "allreduce" true or false
   kernels.csv     from the GPU profiler, per GPU and step: time in forward kernels, in AllReduce kernels, and without any
-                  kernel (idle_us, the GPU waits for Python). The profiler slows Python down, so idle_us is an upper limit
+                  kernel (idle_us, the GPU waits for Python). The profiler slows Python down, so idle_us is an upper limit.
+                  Only for understanding the results. It has no rows for a setting in which the profiler kept losing kernels
 Settings that already have enough good samples in --data-dir are skipped.
 """
 import argparse
@@ -66,7 +67,8 @@ def per_step(kernels, steps):
 
 
 def profile_steps(engine, several, allreduces_per_step):
-    """[per_step() of every GPU] from one round in which the profiler lost no kernel."""
+    """[per_step() of every GPU] from one round in which the profiler lost no kernel, or [] if there was none. The energy
+    samples do not depend on it, so it must not end the program."""
     for _ in range(TRIES):
         kernels = gpu_kernels(lambda: several(STEPS))
         found = [None] * engine.gpus
@@ -75,7 +77,9 @@ def profile_steps(engine, several, allreduces_per_step):
             rows = [None] * engine.gpus
             dist.all_gather_object(rows, per_step(kernels, STEPS))
             return rows
-    raise RuntimeError(f"the profiler lost kernels in {TRIES} rounds, the last time it found {found}")
+    if engine.rank == 0:
+        print(f"no kernel times: the profiler lost kernels in {TRIES} rounds, the last time it found {found}", flush=True)
+    return []
 
 
 def run(rank, gpus, args, folder, missing):
