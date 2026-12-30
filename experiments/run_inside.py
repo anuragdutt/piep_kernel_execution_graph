@@ -17,7 +17,8 @@ inside.csv has one row per communication, times in microseconds:
 TP and PP: kernel start and end times from the GPU profiler (CUPTI, as in nsys). Its clocks drift apart by up to several
 hundred microseconds within a round, so times of different GPUs are never compared for an AllReduce. PP still does that
 and must be corrected before it is used. The profiler sometimes loses a kernel; such a
-round is thrown away and repeated. Decode steps are spread evenly over the context lengths of a full run.
+round is thrown away and repeated. Decode steps are spread evenly over the context lengths of a full run, and the KV
+cache is allocated as in one.
 DP: --full-runs complete runs, because the GPUs drift apart over the whole run before the one AllGather.
 Settings whose rounds are all in --data-dir already are skipped.
 """
@@ -34,7 +35,7 @@ from engine.engine import Engine
 from engine.launch import launch, require_free_gpus
 
 from .measure import Run, Windows
-from .settings import BATCHES, GPUS, MODES, NEW_TOKENS, PROMPTS
+from .settings import BATCHES, GPUS, MODES, NEW_TOKENS, PROMPTS, run_cache
 from .workload import MODELS, fill_cache, gpu_kernels, prepare, prompts, share
 
 STEPS = 32  # decode steps per profiled round
@@ -169,8 +170,8 @@ def run(rank, gpus, args, folder, missing):
         for length in args.prompts:
             if (batch, length) not in missing:
                 continue
-            max_len = length + max(args.new_tokens)
-            if not prepare(engine, share(engine, batch), length, max_len):
+            end = length + max(args.new_tokens)
+            if not prepare(engine, share(engine, batch), length, run_cache(end)):
                 windows.note("skipped", model=args.model, mode=args.mode, gpus=gpus, batch=batch, prompt=length,
                              reason="does not fit in GPU memory")
                 continue
@@ -187,13 +188,13 @@ def run(rank, gpus, args, folder, missing):
                         write([dict(operation="allgather", event=0, message_bytes=batch * new * 8, **meeting(per_gpu))], "end",
                               batch, length, length + new, number, 1)
                 continue
-            tokens = fill_cache(engine, prompt, max_len)
+            tokens = fill_cache(engine, prompt, end)
             with torch.inference_mode():
                 for number, rows in rounds_of(engine, lambda: engine.forward(prompt, 0), 1, args.prefills, 3 * args.prefills):
                     write(rows, "prefill", batch, length, length, number, length)
                 number_of_rounds = max(1, args.decode_steps // STEPS)
                 for i in range(number_of_rounds):
-                    start = length + i * (max_len - length - STEPS) // max(1, number_of_rounds - 1)
+                    start = length + i * (end - length - STEPS) // max(1, number_of_rounds - 1)
 
                     def steps():
                         token = tokens[:, start:start + 1]

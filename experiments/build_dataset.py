@@ -29,7 +29,7 @@ from engine.models import load_config
 
 from . import features
 from .measure import meter_problem, read_windows
-from .settings import FAMILY
+from .settings import FAMILY, run_cache
 
 GPU_METRICS = {"gpu_util_pct": "util_pct", "gpu_mem_util_pct": "mem_util_pct", "gpu_clock_mhz": "sm_clock_mhz",
                "gpu_mem_clock_mhz": "mem_clock_mhz", "gpu_mem_used_mib": "mem_used_mib"}
@@ -78,6 +78,8 @@ def problem(w, readings):
     """Why this sample cannot be used, or None."""
     if reason := meter_problem(w):
         return reason
+    if w["kind"] == "model" and w["cache"] != (agreed := run_cache(w["prompt"] + w["new_tokens"])):
+        return f"the KV cache was allocated for {w['cache']} tokens instead of {agreed}"
     for name, values in readings.items():
         if min(values) < 0 or max(values) > LIMITS[name]:
             return f"{name} is outside 0 to {LIMITS[name]}: {min(values)} to {max(values)}"

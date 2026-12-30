@@ -6,8 +6,9 @@
 
 A full sample is as many complete runs, from the prompt to the last token, as are needed to reach --shortest-full-sample
 seconds; usually that is one. A prefill sample repeats the prefill for 5 to 6 s. Prompts are the same random tokens in
-every run. Settings that already have enough good samples in --data-dir are skipped, so the same command continues
-after an interruption and replaces rejected samples.
+every run. The KV cache of a full run has the length of settings.run_cache(), that of a prefill just holds its tokens.
+Settings that already have enough good samples in --data-dir are skipped, so the same command continues after an
+interruption and replaces rejected samples.
 """
 import argparse
 
@@ -17,15 +18,16 @@ from engine.engine import Engine
 from engine.launch import launch, require_free_gpus
 
 from .measure import Run, Windows, add_common_arguments, good_samples
-from .settings import BATCHES, GPUS, MODES, NEW_TOKENS, PROMPTS
+from .settings import BATCHES, GPUS, MODES, NEW_TOKENS, PROMPTS, run_cache
 from .workload import MODELS, prepare, prompts, share
 
-KEYS = ("model", "mode", "gpus", "phase", "batch", "prompt", "new_tokens")
+KEYS = ("model", "mode", "gpus", "phase", "batch", "prompt", "new_tokens", "cache")
 
 
 def settings(args):
-    """[(phase, batch, prompt, new tokens)]; a prefill makes one token."""
-    return [(phase, batch, prompt, new) for batch in args.batches for prompt in args.prompts for phase in args.phases
+    """[(phase, batch, prompt, new tokens, KV cache length)]; a prefill makes one token."""
+    return [(phase, batch, prompt, new, args.cache or (prompt + new if phase == "prefill" else run_cache(prompt + new)))
+            for batch in args.batches for prompt in args.prompts for phase in args.phases
             for new in ([1] if phase == "prefill" else args.new_tokens)]
 
 
@@ -34,9 +36,9 @@ def run(rank, gpus, args, folder, missing):
     engine = Engine(args.model, args.mode, rank, gpus, max_len=max(args.prompts) + max(args.new_tokens))
     windows.idle("idle_loaded", args.idle_seconds)
     warm = False
-    for (phase, batch, length, new), samples in missing:
-        setting = dict(model=args.model, mode=args.mode, gpus=gpus, phase=phase, batch=batch, prompt=length, new_tokens=new)
-        if not prepare(engine, share(engine, batch), length, length + new):
+    for (phase, batch, length, new, cache), samples in missing:
+        setting = dict(model=args.model, mode=args.mode, gpus=gpus, phase=phase, batch=batch, prompt=length, new_tokens=new, cache=cache)
+        if not prepare(engine, share(engine, batch), length, cache):
             windows.note("skipped", **setting, reason="does not fit in GPU memory")
             continue
         prompt = prompts(engine, batch, length)
@@ -72,6 +74,7 @@ def main():
     parser.add_argument("--prompts", type=int, nargs="+", default=PROMPTS)
     parser.add_argument("--new-tokens", type=int, nargs="+", default=NEW_TOKENS)
     parser.add_argument("--phases", nargs="+", choices=["full", "prefill"], default=["full", "prefill"])
+    parser.add_argument("--cache", type=int, help="KV cache length instead of the agreed ones, only for checks")
     parser.add_argument("--shortest-full-sample", type=float, required=True, help="seconds")
     add_common_arguments(parser)
     args = parser.parse_args()

@@ -21,7 +21,7 @@ from engine.engine import Engine
 from engine.launch import busy_gpus
 from engine.models import MODELS, load_config
 from experiments.run_communication import OPERATIONS, catalog_sizes
-from experiments.settings import BATCHES, FAMILIES, FAMILY, GPUS, MODES, MODULE_PREFILL_LENGTHS, NEW_TOKENS, PROMPTS
+from experiments.settings import BATCHES, FAMILIES, FAMILY, GPUS, MODES, MODULE_PREFILL_LENGTHS, NEW_TOKENS, PROMPTS, run_cache
 from experiments.workload import fits_on_paper, share
 
 from .runs import Log, save_to_git, stop_on_terminate
@@ -71,7 +71,7 @@ class Plan:
         return out
 
     def run_settings(self, model, mode, gpus):
-        full = [(b, p, n) for b in BATCHES for p in PROMPTS for n in NEW_TOKENS if self.fits(model, mode, gpus, b, p, p + n)]
+        full = [(b, p, n) for b in BATCHES for p in PROMPTS for n in NEW_TOKENS if self.fits(model, mode, gpus, b, p, run_cache(p + n))]
         return full, sorted({(b, p) for b in BATCHES for p in PROMPTS if self.fits(model, mode, gpus, b, p, p + 1)})
 
     def hours(self):

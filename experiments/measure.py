@@ -314,6 +314,8 @@ def read_windows(folder):
         if w["kind"] in ("warm_up", "skipped"):
             windows.append(w)
             continue
+        if w["kind"] in ("model", "prefill") and "prompt" in w:
+            w.setdefault("cache", w["prompt"] + w["new_tokens"])  # runs before 30 December 2026 did not note it
         watts = [p for t, p in wall if w["start"] + 1 <= t <= w["end"]]
         w["wall_readings"], w["wall_power_w"], w["wall_energy_j"] = len(watts), None, None
         if watts and w["kind"] == "model":

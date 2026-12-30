@@ -6,6 +6,7 @@ import pytest
 
 from experiments.build_dataset import build
 from experiments.measure import good_samples
+from experiments.settings import run_cache
 
 ENERGY_WORDS = ("wall", "idle")
 
@@ -72,6 +73,24 @@ def test_bad_samples_are_listed_not_used(tmp_path):
         assert text in reasons
     key = ("vicuna-7b", "attention", 512)
     assert good_samples(tmp_path / "data", "module", ("model", "module", "context"))[key] == 3  # a: 2, c: 1
+
+
+def test_runs_with_another_cache_length_are_left_out(tmp_path):
+    """512 + 1,024 tokens: old runs did not note their cache of 1,536 tokens, the agreed one is 2,048."""
+    assert [run_cache(n) for n in (513, 1024, 1025, 1536, 2048)] == [1024, 1024, 2048, 2048, 2048]
+    with pytest.raises(ValueError):
+        run_cache(2049)
+    for label, cache in (("old", {}), ("new", {"cache": 2048})):
+        make_run(tmp_path / "data", label, [800, 802])
+        file = tmp_path / "data" / label / "windows.jsonl"
+        lines = [json.loads(x) for x in file.read_text().splitlines()]
+        run = dict(kind="model", phase="full", prompt=512, new_tokens=1024, calls=1, **cache)
+        file.write_text("".join(json.dumps(dict(x, **run) if x["kind"] == "module" else x) + "\n" for x in lines))
+    build(tmp_path / "data", None, tmp_path / "out")
+    assert [r["sample_id"].split("#")[0] for r in read(tmp_path / "out", "energy")] == ["new", "new"]
+    assert sum("1536 tokens instead of 2048" in r["reason"] for r in read(tmp_path / "out", "rejected")) == 2
+    keys = ("model", "prompt", "new_tokens", "cache")
+    assert good_samples(tmp_path / "data", "model", keys) == {("vicuna-7b", 512, 1024, 1536): 2, ("vicuna-7b", 512, 1024, 2048): 2}
 
 
 def test_outliers(tmp_path):
