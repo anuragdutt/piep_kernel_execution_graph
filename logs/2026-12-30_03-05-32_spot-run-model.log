@@ -1,0 +1,23 @@
+command   python -m experiments.run_model --model vicuna-7b --mode tp --warm-up none --longest-warm-up 60 --idle-seconds 3 --clock-interval 0.5 --shortest-full-sample 5 --gpus 4 --batches 64 --prompts 512 1024 --phases prefill --samples 3 --data-dir data/spot_tests
+started   2026-12-30T03:05:32+00:00
+commit    0a6783b460e536cb0174c42d37a4cef4fbfb40c0
+changes   none
+GPUs before
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 33, 26.28 W, 0 MHz, 405 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 31, 21.17 W, 0 MHz, 405 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 30, 15.57 W, 0 MHz, 405 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 29, 17.51 W, 0 MHz, 405 MHz
+
+03:05:36  writing data/spot_tests/2026-12-30_03-05-34_model-vicuna-7b-tp4
+03:06:40  vicuna-7b tp4 batch 64 prompt 512 prefill, 1 new tokens: 3 samples of 1 runs
+03:09:04  vicuna-7b tp4 batch 64 prompt 1024 prefill, 1 new tokens: 3 samples of 1 runs
+03:09:11  finished data/spot_tests/2026-12-30_03-05-34_model-vicuna-7b-tp4
+
+GPUs after
+index, name, memory.used [MiB], utilization.gpu [%], temperature.gpu, power.draw [W], clocks.current.sm [MHz], clocks.current.memory [MHz]
+0, NVIDIA RTX A6000, 4 MiB, 0 %, 61, 97.63 W, 390 MHz, 5000 MHz
+1, NVIDIA RTX A6000, 4 MiB, 0 %, 56, 87.92 W, 1890 MHz, 7600 MHz
+2, NVIDIA RTX A6000, 4 MiB, 0 %, 59, 93.49 W, 360 MHz, 5000 MHz
+3, NVIDIA RTX A6000, 4 MiB, 0 %, 54, 82.29 W, 360 MHz, 5000 MHz
+ended     2026-12-30T03:09:11+00:00, 218 s, exit code 0: finished

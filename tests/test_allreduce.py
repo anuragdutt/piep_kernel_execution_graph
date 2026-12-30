@@ -1,13 +1,15 @@
 """The AllReduce test: skipping the AllReduces changes nothing else, and the comparison finds a known cost."""
 import json
+import sys
 
 import pandas as pd
 import pytest
 import torch
 
 from engine.launch import launch
-from experiments import compare_allreduce
-from experiments.allreduce_test import per_step
+from experiments import build_dataset, compare_allreduce, run_steps
+from experiments.run_steps import per_step
+from predict.check_sums import allreduce_in_step
 from predict.composition import catalog
 from tests import tiny, workers
 
@@ -37,19 +39,24 @@ def test_time_without_a_kernel():
 
 def make_steps(folder, allreduce, watts, seconds_per_step, gpus=2, changes=()):
     """Four samples of 6 s at a constant wall power."""
+    allreduces = allreduce if isinstance(allreduce, tuple) else (allreduce,) * 4  # with or without, for every sample
+    allreduce = allreduces[0]
+    if not isinstance(watts, tuple):
+        watts = (watts,) * 4
+    watts = [watts[max(0, min(3, (t - 1) // 6))] for t in range(26)]
     folder.mkdir(parents=True)
-    (folder / "run.json").write_text(json.dumps(dict(label=folder.name, uncommitted_changes=list(changes))))
+    (folder / "run.json").write_text(json.dumps(dict(label=folder.name, commit="x", started="now", command=["x"], uncommitted_changes=list(changes))))
     readings = {"unix_time_s": range(26), "wall_power_w": watts, "cpu_util_pct": 10, "ram_used_pct": 5, "cpu_clock_mhz": 3000}
     for g in range(gpus):
         readings.update({f"gpu{g}_{k}": v for k, v in dict(util_pct=90, mem_util_pct=50, sm_clock_mhz=1800 if allreduce else 1600,
                                                           mem_clock_mhz=7600, mem_used_mib=20000).items()})
     pd.DataFrame(readings).to_csv(folder / "wall.csv", index=False)
-    setting = dict(model="vicuna-7b", gpus=gpus, batch=8, context=1024, allreduce=allreduce)
+    setting = dict(model="vicuna-7b", gpus=gpus, batch=8, context=1024)
     with open(folder / "windows.jsonl", "w") as f:
         for i in range(4):
-            f.write(json.dumps(dict(kind="step", **setting, calls=round(6 / seconds_per_step), sample=i, start=6 * i, end=6 * i + 6, seconds=6,
+            f.write(json.dumps(dict(kind="step", **setting, allreduce=allreduces[i], calls=round(6 / seconds_per_step), sample=i, start=6 * i, end=6 * i + 6, seconds=6,
                                     gpu_energy_j=[900, 900], cpu_energy_j=600, other_gpu_processes=[])) + "\n")
-    pd.DataFrame([dict(setting, gpu=g, steps=32, kernels=10, compute_us=8000, communication_us=2000 * allreduce, idle_us=1000, span_us=9000)
+    pd.DataFrame([dict(setting, allreduce=allreduce, gpu=g, steps=32, kernels=10, compute_us=8000, communication_us=2000 * allreduce, idle_us=1000, span_us=9000)
                   for g in range(gpus)]).to_csv(folder / "kernels.csv", index=False)
 
 
@@ -78,3 +85,39 @@ def test_comparison_with_known_numbers(tmp_path):
                     whole_run_j=25, whole_run_ms=25, whole_run_w=1000, step_error_pct=-20, with_gpu_w=300, with_clock_mhz=1800, without_clock_mhz=1600,
                     compute_with_ms=8, communication_with_ms=2, communication_without_ms=0, idle_without_ms=1, samples_with=4)
     assert {k: row[k] for k in expected} == pytest.approx(expected, rel=0.01)
+
+
+def test_energy_of_the_allreduces_in_a_step(tmp_path):
+    """Two program starts, the second one slower. Steps of 20 ms: 1,000 W with and 800 W without AllReduces is 4 J. Steps of
+    30 ms: 1,000 and 900 W is 3 J. A start with only one kind, or with uncommitted code, does not count."""
+    both = (True, True, False, False)
+    make_steps(tmp_path / "data" / "a", both, (1000, 1000, 800, 800), 0.020)
+    make_steps(tmp_path / "data" / "b", both, (1000, 1000, 900, 900), 0.030)
+    make_steps(tmp_path / "data" / "c", True, 3000, 0.020)
+    make_steps(tmp_path / "data" / "d", both, (5000, 5000, 700, 700), 0.020, changes=[" M engine/layers.py"])
+    build_dataset.build(tmp_path / "data", 3, tmp_path / "out")
+    steps = pd.read_csv(tmp_path / "out" / "steps.csv")
+    assert list(steps["run"]) == ["a", "b"] and list(steps["samples_with"]) == [2, 2] and set(steps["allreduces_per_step"]) == {64}
+    assert list(steps["allreduces_j"]) == pytest.approx([4, 3]) and list(steps["allreduces_s"]) == pytest.approx([0, 0], abs=1e-6)
+    assert allreduce_in_step(steps) == {("vicuna-7b", 2, 8): pytest.approx(3.5 / 64)}
+    steps.loc[1, "samples_without"] = 1  # weighs half as much as the other start
+    assert allreduce_in_step(steps) == {("vicuna-7b", 2, 8): pytest.approx((2 * 4 + 3) / 3 / 64)}
+
+
+def test_samples_are_spread_over_starts(tmp_path, monkeypatch, capsys):
+    """8 good samples with AllReduces and 4 without: both kinds are measured, as often as the rarer one needs."""
+    make_steps(tmp_path / "a", True, 1000, 0.020)
+    make_steps(tmp_path / "b", (True, True, False, False), 1000, 0.020)
+    make_steps(tmp_path / "c", (True, True, False, False), 1000, 0.020)
+    asked = []
+    monkeypatch.setattr(run_steps, "require_free_gpus", lambda: None)
+    monkeypatch.setattr(run_steps, "Run", lambda *a, **k: (_ for _ in ()).throw(SystemExit("starts")))
+
+    def start(samples):
+        monkeypatch.setattr(sys, "argv", f"""run_steps --model vicuna-7b --gpus 2 --batches 8 --context 1024 --samples {samples} --warm-up none
+            --longest-warm-up 60 --idle-seconds 3 --clock-interval 0.5 --data-dir {tmp_path}""".split())
+        run_steps.main()
+    start(4)
+    assert "nothing to do" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="starts"):
+        start(5)

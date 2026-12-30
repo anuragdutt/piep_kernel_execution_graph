@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""What do the AllReduces cost inside a real TP decode step? The same step with them and without them.
+"""Energy of the AllReduces inside a real TP decode step: the same step with them and without them.
 
-    python -m experiments.allreduce_test --model vicuna-7b --gpus 2 --batches 8 16 32 64 --context 1024 --samples 30 \\
-        --warm-up setting --longest-warm-up 600 --idle-seconds 30 --clock-interval 0.5 --data-dir data/allreduce_test
+    python -m experiments.run_steps --model vicuna-7b --gpus 2 --context 1024 --samples 30 \\
+        --warm-up setting --longest-warm-up 600 --idle-seconds 30 --clock-interval 0.5 --data-dir data/collection
+
+An AllReduce that is repeated on its own does not cost what it costs in a step (AllReduce test, 27 December 2026), so its
+decode energy is the difference between the two. build_dataset.py writes it to steps.csv, predict/check_sums.py uses it.
 
 A sample repeats one real decode step for 5 to 6 s, always at the same place: --context tokens in the KV cache after it,
 as when decode attention is measured on its own. In the steps without AllReduce every GPU goes on with its own part of the
 sum. The numbers are then wrong, but every other kernel runs as before, on inputs of the same size; the program checks
-that nothing overflows. compare_allreduce.py sets the results against the modules and AllReduces measured alone.
+that nothing overflows. The speed differs between program starts, so both kinds are always measured in the same start,
+equally often, and the launcher spreads the samples over several starts by asking for 10, then 20, then 30.
+compare_allreduce.py sets the results against the modules and AllReduces measured alone.
 
   windows.jsonl   the energy samples, kind "step", with "allreduce" true or false
   kernels.csv     from the GPU profiler, per GPU and step: time in forward kernels, in AllReduce kernels, and without any
@@ -81,10 +86,7 @@ def run(rank, gpus, args, folder, missing):
     if rank == 0:
         writer = csv.DictWriter(open(folder / "kernels.csv", "w", newline="", buffering=1), COLUMNS, lineterminator="\n")
         writer.writeheader()
-    for batch in args.batches:
-        todo = [(on, n) for (b, on), n in missing if b == batch]
-        if not todo:
-            continue
+    for batch, samples in missing:
         setting = dict(model=args.model, gpus=gpus, batch=batch, context=args.context)
         if not prepare(engine, batch, length, args.context):
             windows.note("skipped", **setting, reason="does not fit in GPU memory")
@@ -95,7 +97,7 @@ def run(rank, gpus, args, folder, missing):
             for _ in range(n):
                 engine.forward(token, pos)
 
-        for on, samples in todo:
+        for on in (True, False):
             with torch.inference_mode(), allreduces(engine, on):
                 if not smallest_on_all(engine, int(torch.isfinite(engine.logits(token, pos)).all())):
                     raise RuntimeError(f"{setting}, allreduce {on}: the numbers overflow, so the power would not be that of real steps")
@@ -125,13 +127,13 @@ def main():
     add_common_arguments(parser)
     args = parser.parse_args()
     have = good_samples(args.data_dir, "step", KEYS)
-    missing = [((batch, on), args.samples - have[args.model, args.gpus, batch, args.context, on]) for batch in args.batches for on in (True, False)]
-    missing = [(s, n) for s, n in missing if n > 0]
+    missing = [(batch, args.samples - min(have[args.model, args.gpus, batch, args.context, on] for on in (True, False))) for batch in args.batches]
+    missing = [(batch, n) for batch, n in missing if n > 0]
     if not missing:
         print("nothing to do: every setting has its samples")
         return
     require_free_gpus()
-    with Run(f"allreduce_{args.model}_tp{args.gpus}", vars(args), args.data_dir, clock_interval=args.clock_interval) as r:
+    with Run(f"steps_{args.model}_tp{args.gpus}", vars(args), args.data_dir, clock_interval=args.clock_interval) as r:
         print("writing", r.folder, flush=True)
         Windows(r.folder).idle("idle_empty", args.idle_seconds)
         launch(run, args.gpus, args, r.folder, missing)

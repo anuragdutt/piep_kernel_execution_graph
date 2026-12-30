@@ -4,7 +4,8 @@
     python -m launchers.collect --modes tp --models vicuna-7b --dry-run ...     # shows the plan and the time it takes
     python -m launchers.collect --modes tp pp dp --models all ...
 
-For every parallelism: communication on 2 and 4 GPUs, then for every model the modules, whole runs and the communication
+For every parallelism: communication on 2 and 4 GPUs, then for every model the modules, whole runs, in TP the decode step
+with and without its AllReduces (--step-samples of each, spread over --step-starts program starts), and the communication
 inside real runs. A regressor is one module, phase and model family; its --samples-per-regressor are spread evenly over
 the family's models, GPU counts, batches and lengths that fit in memory. Values without a default have not been agreed
 on. Every program is logged in logs/, skips what is already measured, and is repeated (--passes) to replace rejected
@@ -88,6 +89,11 @@ class Plan:
                     found = sum(len(self.module_settings(model, mode, g, *name.split("/"))) for g in GPUS)
                     settings, samples = settings + found, samples + found * n
                 rows.append((f"{mode} {model} modules", settings, samples, cost(settings, samples)))
+                if mode == "tp":
+                    settings = 2 * sum(self.fits(model, mode, g, b, min(max(PROMPTS), args.step_context), args.step_context)
+                                       for g in GPUS for b in BATCHES)
+                    rows.append((f"{mode} {model} decode steps", settings, settings * args.step_samples,
+                                 cost(settings * args.step_starts, settings * args.step_samples)))
                 full, prefill = (sum(len(self.run_settings(model, mode, g)[i]) for g in GPUS) for i in (0, 1))
                 rows.append((f"{mode} {model} prefill runs", prefill, prefill * args.model_samples, cost(prefill, prefill * args.model_samples)))
                 rows.append((f"{mode} {model} full runs", full, full * args.model_samples, None))
@@ -113,6 +119,9 @@ def main():
     parser.add_argument("--communication-samples", type=int, required=True, help="energy samples per message size")
     parser.add_argument("--timed", type=int, default=1000, help="timed transfers per message size")
     parser.add_argument("--shortest-full-sample", type=float, required=True, help="seconds; one sample is at least one full run")
+    parser.add_argument("--step-context", type=int, required=True, help="TP: KV cache length of the step with and without AllReduces")
+    parser.add_argument("--step-samples", type=int, required=True, help="TP: samples of the step with, and as many without")
+    parser.add_argument("--step-starts", type=int, required=True, help="TP: program starts over which they are spread")
     parser.add_argument("--warm-up", choices=["setting", "start"], required=True)
     parser.add_argument("--stretch", type=float, default=30)
     parser.add_argument("--sample-seconds", type=float, default=6, help="only for the time estimate")
@@ -160,9 +169,10 @@ def main():
             push(f"communication {mode}")
             for model in args.models:
                 each = [f"{name}={n}" for name, n in plan.samples(model, mode).items() if n]
+                possible = [g for g in GPUS if plan.fits(model, mode, g, min(BATCHES), min(MODULE_PREFILL_LENGTHS), min(MODULE_PREFILL_LENGTHS))]
                 for gpus in GPUS:
                     where = ["--model", model, "--mode", mode, "--gpus", gpus]
-                    if not plan.fits(model, mode, gpus, min(BATCHES), min(MODULE_PREFILL_LENGTHS), min(MODULE_PREFILL_LENGTHS)):
+                    if gpus not in possible:
                         print(f"{model} {mode}{gpus}: does not fit in GPU memory at all")
                         continue
                     step(f"collect modules {model} {mode}{gpus}", "experiments.run_modules", *where, "--contexts", *args.contexts,
@@ -172,6 +182,10 @@ def main():
                     if number == 0:
                         step(f"collect inside {model} {mode}{gpus}", "experiments.run_inside", *where, "--prefills", args.prefills,
                              "--decode-steps", args.decode_steps, "--full-runs", args.full_runs, "--data-dir", args.data_dir)
+                for start in range(args.step_starts if mode == "tp" else 0):
+                    for gpus in possible:
+                        step(f"collect steps {model} {mode}{gpus}", "experiments.run_steps", "--model", model, "--gpus", gpus, "--context",
+                             args.step_context, "--samples", math.ceil(args.step_samples * (start + 1) / args.step_starts), *common)
                 push(f"{model} {mode}")
     print("all steps finished" if not failed else "FAILED in the last pass: " + ", ".join(failed))
     return bool(failed)

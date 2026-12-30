@@ -4,7 +4,7 @@
     python -m experiments.compare_allreduce --data-dir data/allreduce_test --datasets datasets --outliers 3 --out results/allreduce
 
 Writes allreduce.csv with one row per setting, in joules and milliseconds per decode step:
-  with, without         the real step with its AllReduces and with them skipped (allreduce_test.py)
+  with, without         the real step with its AllReduces and with them skipped (run_steps.py)
   whole_run             a decode step of the whole runs whose average context is that of the test: (run - prefill) / steps.
                         It shows whether the repeated step costs what a step of a real run costs
   allreduce_in_step     the difference: what the AllReduces really add to a step
@@ -48,8 +48,8 @@ def measured_steps(data_dir, limit):
             kernels.append(pd.read_csv(info.parent / "kernels.csv"))
     if not rows:
         sys.exit(f"no usable samples in {data_dir}")
-    far = outliers([(dict(setting=tuple(r[k] for k in [*SETTING, "allreduce"]), sample_id=r["id"]), None, dict(energy_per_call_j=r["j"]))
-                    for r in rows], limit)
+    far = outliers([(dict(setting=(r["id"].split("#")[0], *(r[k] for k in [*SETTING, "allreduce"])), sample_id=r["id"]), None,
+                     dict(energy_per_call_j=r["j"])) for r in rows], limit)  # within one program start, as in build_dataset.py
     table = pd.DataFrame([r for r in rows if r["id"] not in far])
     means = table.groupby([*SETTING, "allreduce"])[["j", "ms", "w", "gpu_w", "clock_mhz"]].mean()
     return means.join(table.groupby([*SETTING, "allreduce"]).size().rename("samples")), pd.concat(kernels), far

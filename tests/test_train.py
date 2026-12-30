@@ -47,11 +47,13 @@ def datasets(tmp_path_factory):
                       energy_above_idle_per_call_j=joules - IDLE * seconds)
         rows.append((static, runtime, energy))
 
-    transfers, inside, sizes = [], [], set()
+    transfers, inside, steps, sizes = [], [], [], set()
     for model in MODELS:
         c = load_config(model)
         for gpus in GPUS:
             for batch in BATCHES:
+                steps.append(dict(model=model, gpus=gpus, batch=batch, samples_with=30, samples_without=30, allreduces_per_step=2 * c.blocks,
+                                  allreduces_j=2 * c.blocks * COMMUNICATION_POWER * transfer_seconds(gpus, batch * c.hidden * 2)))
                 for module in ("embedding", "norm", "attention", "mlp", "head"):
                     todo = [("prefill", n, n) for n in MODULE_PREFILL_LENGTHS]
                     todo += [("decode", 1, x) for x in (CONTEXTS if module == "attention" else CONTEXTS[:1])]
@@ -89,6 +91,7 @@ def datasets(tmp_path_factory):
         pd.DataFrame([r[i] for r in rows]).to_csv(folder / f"{name}.csv", index=False)
     pd.DataFrame(transfers).to_csv(folder / "transfers.csv", index=False)
     pd.DataFrame(inside).to_csv(folder / "inside.csv", index=False)
+    pd.DataFrame(steps).to_csv(folder / "steps.csv", index=False)
     return folder
 
 

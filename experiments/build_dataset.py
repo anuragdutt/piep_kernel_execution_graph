@@ -8,6 +8,7 @@ Every sample has an ID, <run folder>#<line in windows.jsonl>, which joins the fi
   runtime_features.csv  measured: utilization, clocks, execution time, GPU energy, effective bandwidth
   energy.csv            measured wall energy, kept apart so that it cannot slip in as a feature
   rejected.csv          every sample that was left out, with the reason
+  steps.csv             energy and time that the AllReduces add to a real TP decode step, one row per program start
   transfers.csv, inside.csv   durations of single transfers, and of the communication inside real runs
   runs.csv              the run folders used: commit, command and SHA-256 of the meter file
 
@@ -15,7 +16,9 @@ Values "per call" are for one call of a module, one transfer, one prefill or one
 a reading is impossible (utilization outside 0 to 100 %, a clock above the hardware's maximum, wall power below that of
 GPUs and CPU), if readings are missing, if another program used a GPU, or if it is an outlier: --outliers N leaves out
 samples whose energy per call is more than N robust standard deviations (1.4826 x median absolute deviation) from the
-median of their setting. The rule does not know any prediction. Runs of uncommitted code are not used at all.
+median of their setting. The rule does not know any prediction. Decode steps (run_steps.py) are compared within their
+program start, because the speed differs between starts and the difference is taken within one. Runs of uncommitted code
+are not used at all.
 """
 import argparse
 import csv
@@ -39,6 +42,7 @@ LIMITS = {"gpu_util_pct": 100, "gpu_mem_util_pct": 100, "cpu_util_pct": 100, "cp
           "gpu_clock_mhz": MACHINE["gpu_max_clock_mhz"], "gpu_mem_clock_mhz": MACHINE["gpu_max_mem_clock_mhz"],
           "cpu_clock_mhz": MACHINE["cpu_max_clock_mhz"], "gpu_mem_used_mib": 49140}
 KINDS = ("module", "communication", "prefill", "model")
+STEP = ("model", "gpus", "batch", "context")  # a setting of run_steps.py
 MODE_OF = {"allreduce": "tp", "transfer": "pp", "token_return": "pp", "allgather": "dp"}
 
 
@@ -149,8 +153,27 @@ def outliers(samples, limit):
     return out
 
 
+def step_rows(steps):
+    """What the AllReduces add to a decode step: the mean step with them minus the mean step without them, for every
+    program start and setting. steps: [(static, None, energy)] as made by collect()."""
+    groups = {}
+    for static, _, energy in steps:
+        both = groups.setdefault((static["run"], *(static[k] for k in STEP)), {True: [], False: []})
+        both[static["allreduce"]].append((energy["energy_per_call_j"], energy["seconds"] / energy["calls"]))
+    rows = []
+    for (run, *setting), both in groups.items():
+        if not both[True] or not both[False]:
+            continue
+        (with_j, with_s), (without_j, without_s) = ([statistics.fmean(x) for x in zip(*both[on])] for on in (True, False))
+        row = dict(zip(STEP, setting), run=run, mode="tp", samples_with=len(both[True]), samples_without=len(both[False]),
+                   with_j=with_j, without_j=without_j, with_s=with_s, without_s=without_s)
+        rows.append(dict(row, allreduces_per_step=2 * load_config(row["model"]).blocks, allreduces_j=with_j - without_j,
+                         allreduces_s=with_s - without_s))
+    return rows
+
+
 def collect(data_dir, limit):
-    samples, rejected, runs, tables = [], [], [], {"transfers": [], "inside": []}
+    samples, rejected, runs, steps, tables = [], [], [], [], {"transfers": [], "inside": []}
     for file in sorted(Path(data_dir).glob("*/run.json")):
         info, reason = load_run(file.parent)
         if reason:
@@ -164,6 +187,13 @@ def collect(data_dir, limit):
             if w["kind"] == "skipped":
                 what = ", ".join(f"{k} {v}" for k, v in w.items() if k not in ("kind", "reason"))
                 rejected.append(dict(sample_id=sample, setting=what, reason=w["reason"]))
+            if w["kind"] == "step":
+                static = dict({k: w[k] for k in STEP}, run=info["label"], allreduce=w["allreduce"], sample_id=sample)
+                static["setting"] = "|".join(map(str, ("step", static["run"], *(w[k] for k in STEP), "with" if w["allreduce"] else "without")))
+                if reason := problem(w, resource_readings(info, w)):
+                    rejected.append(dict(sample_id=sample, setting=static["setting"], reason=reason))
+                else:
+                    steps.append((static, None, energy_row(sample, w, idle)))
             if w["kind"] not in KINDS:
                 continue
             static, readings = static_row(sample, w), resource_readings(info, w)
@@ -181,10 +211,11 @@ def collect(data_dir, limit):
                         continue
                     table += [{"run": info["label"], **r} for r in rows]
     if limit is not None:
-        far = outliers(samples, limit)
+        far = outliers([*samples, *steps], limit)
         rejected += [dict(sample_id=s["sample_id"], setting=s["setting"], reason=far[s["sample_id"]])
-                     for s, _, _ in samples if s["sample_id"] in far]
-        samples = [s for s in samples if s[0]["sample_id"] not in far]
+                     for s, _, _ in [*samples, *steps] if s["sample_id"] in far]
+        samples, steps = ([s for s in table if s[0]["sample_id"] not in far] for table in (samples, steps))
+    tables["steps"] = step_rows(steps)
     return samples, rejected, runs, tables
 
 

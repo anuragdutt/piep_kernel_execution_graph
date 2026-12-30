@@ -188,7 +188,7 @@ def one_gpu_fails(rank, gpus):
 def steps_without_allreduce(rank, gpus, folder, path):
     """Kernels and results of a decode step with and without its AllReduces, and with them once more."""
     from engine.check_kernels import kernels
-    from experiments.allreduce_test import allreduces, profile_steps
+    from experiments.run_steps import allreduces, profile_steps
     engine = Engine(folder, "tp", rank, gpus, max_len=TOTAL)  # FP16 and the attention kernel of the real runs
     mine = tokens().cuda()
     engine.allocate(BATCH)

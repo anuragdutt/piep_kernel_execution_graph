@@ -3,8 +3,10 @@
 
     python -m predict.check_sums --datasets datasets --mode tp --contexts 512 1024 2048 --limit 10 --out results/sums
 
-For every whole-run setting: the calls of every module (catalog/modules.csv) times its measured energy per call, plus every
-communication as its mean duration inside that real run times the wall power measured for that message size. The weights of
+For every whole-run setting: the calls of every module (catalog/modules.csv) times its measured energy per call, plus the
+communication. An AllReduce in decode counts with the energy that it adds to a real step (steps.csv, from run_steps.py),
+every other communication as its mean duration inside that real run times the wall power measured for that message size,
+because no other one has been measured inside a pass. The weights of
 Eq. 4 stay between 0.9 and 1.1, so they cannot repair a difference of more than 10 %: with one, the program ends with exit
 code 1. Writes sums_<mode>.csv.
 """
@@ -18,7 +20,17 @@ from .composition import COMMUNICATION, catalog, parts_of_run
 from .data import load
 
 
-def sums(data, inside, calls, contexts):
+def allreduce_in_step(steps):
+    """{(model, gpus, batch): joules per AllReduce} over the program starts, each weighted with its samples."""
+    if not len(steps):
+        return {}
+    weight = steps[["samples_with", "samples_without"]].min(axis=1)
+    rows = steps.assign(weight=weight, joules=weight * steps["allreduces_j"] / steps["allreduces_per_step"])
+    rows = rows.groupby(["model", "gpus", "batch"])[["joules", "weight"]].sum()
+    return (rows["joules"] / rows["weight"]).to_dict()
+
+
+def sums(data, inside, steps, calls, contexts):
     """One row per whole-run setting and phase: measured energy, sum of the modules, communication, difference in %."""
     modules = data[data["kind"] == "module"].groupby(
         ["model", "mode", "num_gpus", "module", "phase", "batch_size", "sequence_length"])["energy_per_call_j"].mean()
@@ -27,14 +39,16 @@ def sums(data, inside, calls, contexts):
     setting = ["model", "mode", "num_gpus", "batch_size", "prompt"]
     prefills = data[data["kind"] == "prefill"].groupby(setting)["energy_per_call_j"].mean()
     full = data[data["kind"] == "model"].groupby([*setting, "new_tokens"])["energy_per_call_j"].mean()
-    rows, missing = [], []
+    rows, missing, in_step = [], [], allreduce_in_step(steps)
     for (model, mode, gpus, batch, prompt, new), energy in full.items():
         run, total = dict(model=model, mode=mode, gpus=gpus, batch=int(batch), prompt=int(prompt), new_tokens=int(new)), {}
         try:
             before = prefills[model, mode, gpus, batch, prompt]
             for phase, parts in parts_of_run(calls, model, mode, gpus, run["batch"], run["prompt"], run["new_tokens"], contexts).items():
                 for p in parts:
-                    if p.module in COMMUNICATION:
+                    if p.module == "allreduce" and p.phase == "decode":
+                        joules = in_step[model, gpus, batch]
+                    elif p.module in COMMUNICATION:
                         joules = (duration[model, mode, gpus, batch, prompt, p.module, p.phase, p.message_bytes]
                                   * power[p.module, gpus, p.phase, p.message_bytes])
                     else:
@@ -60,8 +74,8 @@ def main():
     parser.add_argument("--limit", type=float, required=True, help="percent; a whole run beyond it makes the check fail")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    data, inside = load(args.datasets), pd.read_csv(args.datasets / "inside.csv")
-    table, missing = sums(data[data["mode"] == args.mode], inside, catalog(), args.contexts)
+    data, inside, steps = load(args.datasets), pd.read_csv(args.datasets / "inside.csv"), pd.read_csv(args.datasets / "steps.csv")
+    table, missing = sums(data[data["mode"] == args.mode], inside, steps, catalog(), args.contexts)
     for line in missing:
         print("left out:", line)
     if not len(table):

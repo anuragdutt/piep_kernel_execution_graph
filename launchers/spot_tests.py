@@ -91,7 +91,7 @@ def allreduce(log, args):
     """Real decode steps with and without their AllReduces, then the comparison with the modules measured alone."""
     failed = []
     for gpus in args.gpus:
-        if log.run(f"allreduce test {gpus}", "experiments.allreduce_test", "--model", args.model, "--gpus", gpus, "--batches", *args.batches,
+        if log.run(f"allreduce test {gpus}", "experiments.run_steps", "--model", args.model, "--gpus", gpus, "--batches", *args.batches,
                    "--context", args.context, "--samples", args.samples, "--warm-up", "setting", "--stretch", args.stretch, "--longest-warm-up",
                    args.longest_warm_up, "--idle-seconds", args.idle_seconds, "--clock-interval", args.clock_interval, "--data-dir", args.data_dir):
             failed.append(f"allreduce test {gpus}")
@@ -140,7 +140,7 @@ def main():
     content.add_argument("--gpus", type=int, nargs="+", choices=[2, 4], default=[2, 4])
     content.add_argument("--rounds", type=int, required=True)
     content.add_argument("--seconds", type=float, required=True)
-    reduce = kinds.add_parser("allreduce", help="experiments/allreduce_test.py and compare_allreduce.py")
+    reduce = kinds.add_parser("allreduce", help="experiments/run_steps.py and compare_allreduce.py")
     reduce.add_argument("--model", choices=MODELS, required=True)
     reduce.add_argument("--gpus", type=int, nargs="+", choices=GPUS, default=GPUS)
     reduce.add_argument("--batches", type=int, nargs="+", default=BATCHES)
@@ -153,7 +153,7 @@ def main():
     reduce.add_argument("--datasets", required=True, help="built by launchers.predictors datasets")
     reduce.add_argument("--out", required=True)
     program = kinds.add_parser("program", help="one measuring program with the arguments after --; the data goes to " + SPOT_DATA)
-    program.add_argument("name", choices=["run_modules", "run_model", "run_communication", "run_inside", "allreduce_test"])
+    program.add_argument("name", choices=["run_modules", "run_model", "run_communication", "run_inside", "run_steps"])
     program.add_argument("arguments", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     stop_on_terminate()
